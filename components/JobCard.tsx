@@ -104,12 +104,12 @@ export default function JobCard({ job, isLoading = false, onError }: JobCardProp
 
               <div className="flex items-center text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
                 <Briefcase className={`w-4 h-4 mr-2 ${iconColorClass.purple} flex-shrink-0`} />
-                <span className="font-medium">Job Type: {job.jobType?.replace('_', ' ') || 'Not specified'}</span>
+                <span className="font-medium">Job Type: {job.jobType?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified'}</span>
               </div>
 
               <div className="flex items-center text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
                 <Clock className={`w-4 h-4 mr-2 ${iconColorClass.pink} flex-shrink-0`} />
-                <span className="font-medium">Experience: {job.experience || 'Not specified'}</span>
+                <span className="font-medium">Experience: {job.experience?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified'}</span>
               </div>
 
               <div className="flex items-center text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
@@ -135,7 +135,7 @@ export default function JobCard({ job, isLoading = false, onError }: JobCardProp
               {job.basicMonthlySalaryUSD !== undefined && job.basicMonthlySalaryUSD !== null && (
                 <div className="flex items-center text-sm font-bold text-cyan-400 mb-2 px-3 py-1 bg-cyan-500/10 rounded-full">
                   <DollarSign className="w-4 h-4 mr-1" />
-                  <span>${job.basicMonthlySalaryUSD.toLocaleString()}</span>
+                  <span>{job.basicMonthlySalaryUSD.toLocaleString()}</span>
                 </div>
               )}
 
