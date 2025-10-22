@@ -18,7 +18,7 @@ export default async function EditJobPage({ params }: EditJobPageProps) {
   return (
     <div className="container-responsive py-8">
       <h1 className="heading-lg mb-6">Edit Job Posting</h1>
-      <JobPostForm job={job} />
+      <JobPostForm employerId={job.employerId} job={job} />
     </div>
   )
 }

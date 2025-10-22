@@ -11,11 +11,11 @@ export default async function Mailbox(){
     redirect('/auth/login')
   }
 
-  const notes = await prisma.notification.findMany({ 
-    orderBy: { createdAt: 'desc' }, 
+  const notes = await prisma.notification.findMany({
+    orderBy: { createdAt: 'desc' },
     take: 200,
     include: {
-      employer: {
+      Employer: {
         select: {
           companyName: true,
           email: true
@@ -54,14 +54,14 @@ export default async function Mailbox(){
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="font-semibold text-foreground text-lg">{note.title}</h3>
                     <div className="flex items-center gap-3">
-                      {note.employer && (
+                      {note.Employer && (
                         <span className="bg-primary/10 text-primary text-xs px-2 py-1 rounded-full">
-                          {note.employer.companyName}
+                          {note.Employer.companyName}
                         </span>
                       )}
                       <span className={`text-xs px-2 py-1 rounded-full ${
-                        note.read 
-                          ? 'bg-muted text-muted-foreground' 
+                        note.read
+                          ? 'bg-muted text-muted-foreground'
                           : 'bg-secondary text-secondary-foreground'
                       }`}>
                         {note.read ? 'Read' : 'Unread'}

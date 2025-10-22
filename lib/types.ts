@@ -52,7 +52,61 @@ export interface Notification {
 }
 
 export interface NotificationWithJob extends Notification {
-  Job?: Job | null;
+  Job?: {
+    id: string;
+    createdAt: Date;
+    employerId: number;
+    status: JobStatus;
+    title: string;
+    slug: string;
+    description: string;
+    location: string;
+    jobType: JobType;
+    salaryType: SalaryType;
+    salary: number;
+    salaryRange?: string | null;
+    vacancies: number;
+    experience: Experience;
+    category: JobCategory;
+    applicantLimit: number;
+    applicationsCount: number;
+    endDate: Date;
+    hiringFrom?: string | null;
+    basicMonthlySalaryUSD?: number | null;
+    transportation: boolean;
+    accommodation: boolean;
+    freeMeals: boolean;
+    bonuses: boolean;
+    companyCar: boolean;
+  } | null;
 }
 
-export type NotificationWithJobPayload = Notification & { Job?: Job | null };
+export type NotificationWithJobPayload = Notification & {
+  Job?: {
+    id: string;
+    createdAt: Date;
+    employerId: number;
+    status: JobStatus;
+    title: string;
+    slug: string;
+    description: string;
+    location: string;
+    jobType: JobType;
+    salaryType: SalaryType;
+    salary: number;
+    salaryRange?: string | null;
+    vacancies: number;
+    experience: Experience;
+    category: JobCategory;
+    applicantLimit: number;
+    applicationsCount: number;
+    endDate: Date;
+    hiringFrom?: string | null;
+    basicMonthlySalaryUSD?: number | null;
+    transportation: boolean;
+    accommodation: boolean;
+    freeMeals: boolean;
+    bonuses: boolean;
+    companyCar: boolean;
+  } | null;
+};
