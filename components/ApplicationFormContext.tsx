@@ -22,18 +22,16 @@ export function ApplicationFormProvider({ children }: ApplicationFormProviderPro
   const [jobSlug, setJobSlug] = useState<string | null>(null)
 
   const showAccessDenied = useCallback(() => {
-    // Create a custom modal-like alert
     const modal = document.createElement('div')
     modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm'
-    const textClass = 'text-gray-300'
     modal.innerHTML = `
-      <div class="glass-dark max-w-sm mx-4 p-6 rounded-2xl border border-white/10 text-center">
-        <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+      <div class="bg-card border border-border max-w-sm mx-4 p-6 rounded-xl text-center shadow-lg">
+        <div class="w-12 h-12 bg-destructive/20 rounded-full flex items-center justify-center mx-auto mb-4">
           <span class="text-2xl">⚠️</span>
         </div>
-        <h3 class="text-lg font-semibold text-white mb-2">Application in Progress</h3>
-        <p class="${textClass} text-sm mb-4">Please complete or cancel your application before accessing other pages.</p>
-        <button onclick="this.closest('.fixed').remove()" class="secondaryButton-dark">
+        <h3 class="text-lg font-semibold text-foreground mb-2">Application in Progress</h3>
+        <p class="text-muted-foreground text-sm mb-4">Please complete or cancel your application before accessing other pages.</p>
+        <button onclick="this.closest('.fixed').remove()" class="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors w-full">
           OK
         </button>
       </div>
@@ -52,19 +50,18 @@ export function ApplicationFormProvider({ children }: ApplicationFormProviderPro
     return new Promise((resolve) => {
       const modal = document.createElement('div')
       modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm'
-      const textClass = 'text-gray-300'
       modal.innerHTML = `
-        <div class="glass-dark max-w-sm mx-4 p-6 rounded-2xl border border-white/10 text-center">
-          <div class="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+        <div class="bg-card border border-border max-w-sm mx-4 p-6 rounded-xl text-center shadow-lg">
+          <div class="w-12 h-12 bg-destructive/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <span class="text-2xl">🚫</span>
           </div>
-          <h3 class="text-lg font-semibold text-white mb-2">Leave Application?</h3>
-          <p class="${textClass} text-sm mb-4">Your progress will be lost if you leave this page.</p>
+          <h3 class="text-lg font-semibold text-foreground mb-2">Leave Application?</h3>
+          <p class="text-muted-foreground text-sm mb-4">Your progress will be lost if you leave this page.</p>
           <div class="flex gap-3 justify-center">
-            <button id="confirm-leave" class="secondaryButton-dark">
+            <button id="confirm-leave" class="bg-destructive text-white px-4 py-2 rounded-lg font-medium hover:bg-destructive/90 transition-colors flex-1">
               Leave
             </button>
-            <button id="cancel-leave" class="secondaryButton-dark">
+            <button id="cancel-leave" class="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors flex-1">
               Stay
             </button>
           </div>

@@ -233,7 +233,7 @@ export default function CandidateProfile() {
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-xl border border-gray-200">
+      <div className="max-w-4xl mx-auto bg-card rounded-lg shadow-sm p-6 border border-border">
         <div className="flex items-center mb-8">
           <User className="h-8 w-8 text-blue-600 mr-3" />
           <h1 className="text-4xl font-bold text-gray-800">
@@ -242,7 +242,7 @@ export default function CandidateProfile() {
         </div>
 
         {isPending && (
-          <div className="mb-8 p-4 bg-job-blue-50-bg border border-blue-200 rounded-lg">
+          <div className="mb-8 p-4 bg-blue-500/20 border-blue-500/50 rounded-lg">
             <p className="text-blue-800">
               Welcome! Please complete your profile to finish registration.
             </p>
@@ -252,7 +252,7 @@ export default function CandidateProfile() {
         {!isEditing && !isPending && (
           <button
             onClick={handleEditClick}
-            className="mb-8 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200 flex items-center"
+            className="mb-8 btn btn-primary"
           >
             <User className="h-4 w-4 mr-2" />
             Edit Profile
@@ -272,7 +272,7 @@ export default function CandidateProfile() {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200"
+                  className="w-full input input-bordered"
                   required
                 />
               ) : (
@@ -311,7 +311,7 @@ export default function CandidateProfile() {
                   name="dob"
                   value={formData.dob}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200"
+                  className="w-full input input-bordered"
                 />
               ) : (
                 <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.dob ? new Date(candidate.dob).toLocaleDateString() : 'Not provided'}</p>
@@ -329,7 +329,7 @@ export default function CandidateProfile() {
                   name="address"
                   value={formData.address}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200"
+                  className="w-full input input-bordered"
                 />
               ) : (
                 <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.address || 'Not provided'}</p>
@@ -349,7 +349,7 @@ export default function CandidateProfile() {
                   name="lastJobPosition"
                   value={formData.lastJobPosition}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200"
+                  className="w-full input input-bordered"
                 />
               ) : (
                 <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.lastJobPosition || 'Not provided'}</p>
@@ -367,7 +367,7 @@ export default function CandidateProfile() {
                   name="lastJobLocation"
                   value={formData.lastJobLocation}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200"
+                  className="w-full input input-bordered"
                 />
               ) : (
                 <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.lastJobLocation || 'Not provided'}</p>
@@ -385,7 +385,7 @@ export default function CandidateProfile() {
                   name="mobileNumber"
                   value={formData.mobileNumber}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200"
+                  className="w-full input input-bordered"
                 />
               ) : (
                 <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.mobileNumber || 'Not provided'}</p>
@@ -418,7 +418,7 @@ export default function CandidateProfile() {
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition duration-200"
+                  className="w-full input input-bordered"
                   placeholder="Enter your password to complete registration"
                   required
                 />
@@ -431,7 +431,7 @@ export default function CandidateProfile() {
           <div className="mt-8 flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
             <button
               onClick={handleSaveClick}
-              className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition duration-200 flex items-center justify-center"
+              className="btn btn-success"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               {isPending ? 'Complete Registration' : 'Save'}
@@ -439,7 +439,7 @@ export default function CandidateProfile() {
             {!isPending && (
               <button
                 onClick={handleCancelClick}
-                className="px-6 py-3 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition duration-200 flex items-center justify-center"
+                className="btn btn-outline"
               >
                 <XCircle className="h-4 w-4 mr-2" />
                 Cancel
@@ -450,7 +450,7 @@ export default function CandidateProfile() {
 
         {/* Success message after registration */}
         {showSuccessMessage && (
-          <div className="mt-8 p-4 bg-job-green-50-bg border border-green-200 rounded-lg">
+          <div className="mt-8 p-4 bg-green-500/20 border-green-500/50 rounded-lg">
             <div className="flex items-center">
               <CheckCircle className="h-5 w-5 text-green-400 mr-3" />
               <div>
@@ -475,16 +475,16 @@ export default function CandidateProfile() {
             {(candidate.applications && candidate.applications.length > 0) ? (
               <ul className="space-y-4">
                 {candidate.applications.map(app => (
-                  <li key={app.id} className="bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition duration-200">
+                  <li key={app.id} className="bg-card p-6 rounded-lg shadow-sm border border-border hover:shadow-md transition duration-200">
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
                       <div className="mb-2 sm:mb-0">
                         <div className="font-semibold text-lg text-gray-800">{app.job.title}</div>
-                        <div className="text-sm text-job-gray-500-color flex items-center mt-1">
+                        <div className="text-sm text-muted-foreground flex items-center mt-1">
                           <Clock className="h-4 w-4 mr-1" />
                           Applied: {new Date(app.createdAt).toLocaleString()}
                         </div>
                       </div>
-                      <div className={`px-3 py-1 rounded-full text-sm font-medium ${app.status === 'PENDING' ? 'bg-job-yellow-200-bg text-yellow-800' : app.status === 'VIEWED' ? 'bg-job-blue-200-bg text-blue-800' : app.status === 'ACCEPTED' ? 'bg-job-green-200-bg text-green-800' : app.status === 'REJECTED' ? 'bg-job-red-200-bg text-red-800' : 'bg-job-gray-200-bg text-gray-800'} flex items-center`}>
+                      <div className={`px-3 py-1 rounded-full text-sm font-medium ${app.status === 'PENDING' ? 'bg-yellow-500/20 text-yellow-800' : app.status === 'VIEWED' ? 'bg-blue-500/20 text-blue-800' : app.status === 'ACCEPTED' ? 'bg-green-500/20 text-green-800' : app.status === 'REJECTED' ? 'bg-red-500/20 text-red-800' : 'bg-gray-500/20 text-gray-800'} flex items-center`}>
                         {app.status === 'PENDING' && <Clock className="h-4 w-4 mr-1" />}
                         {app.status === 'VIEWED' && <Eye className="h-4 w-4 mr-1" />}
                         {app.status === 'ACCEPTED' && <UserCheck className="h-4 w-4 mr-1" />}

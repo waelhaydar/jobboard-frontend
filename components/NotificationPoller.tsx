@@ -11,7 +11,7 @@ interface Notification {
   employerId: number | null;
   admin: boolean;
   jobId: string | null;
-  Job?: { title: string }; // Add Job property
+  Job?: { title: string };
 }
 
 export default function NotificationPoller(){
@@ -80,15 +80,15 @@ export default function NotificationPoller(){
         aria-haspopup="true"
         aria-expanded={isDropdownOpen}
         aria-label="Notifications"
-        className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+        className="p-2 rounded-lg hover:bg-muted transition-colors duration-200"
       >
         {count > 0 ? (
-          <BellRing className="w-6 h-6" />
+          <BellRing className="w-6 h-6 text-primary" />
         ) : (
-          <Bell className="w-6 h-6" />
+          <Bell className="w-6 h-6 text-muted-foreground" />
         )}
         {count > 0 && (
-          <span className="absolute -top-1 -right-1 bg-job-button-primary-gradient text-job-button-text text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse-glow">
+          <span className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center">
             {count > 99 ? '99+' : count}
           </span>
         )}
@@ -98,14 +98,14 @@ export default function NotificationPoller(){
         <div
           role="menu"
           aria-label="Notifications"
-          className="text-white absolute right-0 mt-2 w-80 bg-job-card-background rounded-lg shadow-job-card border border-job-card-border z-50 max-h-96 overflow-y-auto animate-fadeInRight"
+          className="absolute right-0 mt-2 w-80 bg-card border border-border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
         >
-          <div className="p-4 border-b border-job-card-border">
-            <h3 className="text-lg font-semibold text-job-text-primary">Notifications</h3>
+          <div className="p-4 border-b border-border">
+            <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
           </div>
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="p-4 text-center text-job-text-muted">
+              <div className="p-4 text-center text-muted-foreground">
                 No notifications
               </div>
             ) : (
@@ -114,11 +114,11 @@ export default function NotificationPoller(){
                   key={index}
                   role="menuitem"
                   tabIndex={0}
-                  className="p-4 border-b border-job-card-border-light-border hover:bg-job-fill-hover transition-colors focus:bg-job-fill-hover focus:outline-none"
+                  className="p-4 border-b border-border hover:bg-muted transition-colors duration-200 focus:bg-muted focus:outline-none"
                 >
-                  <div className="font-semibold text-job-text-primary">{notification.title}</div>
-                  <div className="text-sm text-job-text-muted mt-1">{notification.body}</div>
-                  <div className="text-xs text-job-text-muted-light-text mt-2">
+                  <div className="font-semibold text-foreground">{notification.title}</div>
+                  <div className="text-sm text-muted-foreground mt-1">{notification.body}</div>
+                  <div className="text-xs text-muted-foreground mt-2">
                     {new Date(notification.createdAt).toLocaleString()}
                   </div>
                 </div>
@@ -126,10 +126,10 @@ export default function NotificationPoller(){
             )}
           </div>
           {notifications.length > 0 && (
-            <div className="p-3 border-t border-job-card-border">
+            <div className="p-3 border-t border-border">
               <a
                 href="/mailbox"
-                className="text-sm text-job-primary-text hover:text-job-primary-text-hover transition-colors"
+                className="text-sm text-primary hover:text-primary/80 transition-colors duration-200"
                 onClick={() => setIsDropdownOpen(false)}
               >
                 View all notifications →

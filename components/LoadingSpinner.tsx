@@ -15,20 +15,20 @@ export default function LoadingSpinner({ size = 'md', text, className = '' }: Lo
 
   return (
     <div className={`flex items-center justify-center gap-3 ${className}`}>
-      <Loader2 className={`${sizeClasses[size]} animate-spin text-job-primary`} />
-      {text && <span className="text-job-text-muted">{text}</span>}
+      <Loader2 className={`${sizeClasses[size]} animate-spin text-primary`} />
+      {text && <span className="text-muted-foreground text-sm">{text}</span>}
     </div>
   )
 }
 
 export function LoadingCard({ className = '' }: { className?: string }) {
   return (
-    <div className={`text-white bg-job-card-background border border-job-card-border rounded-xl p-6 animate-pulse ${className}`}>
+    <div className={`bg-card border border-border rounded-xl p-6 ${className}`}>
       <div className="space-y-4">
-        <div className="h-6 bg-job-card-border-bg rounded w-3/4"></div>
-        <div className="h-4 bg-job-border-bg rounded w-1/2"></div>
-        <div className="h-4 bg-job-border-bg rounded w-2/3"></div>
-        <div className="h-4 bg-job-border-bg rounded w-1/3"></div>
+        <div className="h-6 bg-muted rounded w-3/4"></div>
+        <div className="h-4 bg-muted rounded w-1/2"></div>
+        <div className="h-4 bg-muted rounded w-2/3"></div>
+        <div className="h-4 bg-muted rounded w-1/3"></div>
       </div>
     </div>
   )
@@ -40,6 +40,26 @@ export function LoadingGrid({ count = 6 }: { count?: number }) {
       {Array.from({ length: count }).map((_, index) => (
         <LoadingCard key={index} />
       ))}
+    </div>
+  )
+}
+
+// Additional loading components you might find useful:
+export function LoadingPage({ text = "Loading..." }: { text?: string }) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="text-center">
+        <LoadingSpinner size="lg" text={text} />
+      </div>
+    </div>
+  )
+}
+
+export function LoadingButton({ text = "Loading..." }: { text?: string }) {
+  return (
+    <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+      <Loader2 className="w-4 h-4 animate-spin text-primary" />
+      {text}
     </div>
   )
 }

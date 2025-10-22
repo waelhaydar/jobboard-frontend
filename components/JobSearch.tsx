@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import JobCard from './JobCard'
-import { Search, Filter, X, MapPin, Briefcase, DollarSign, Clock, ArrowDown } from 'lucide-react'
+import { Search, Filter, MapPin, Briefcase, DollarSign, Clock, ChevronDown } from 'lucide-react'
 
 interface Job {
   id: string
@@ -31,7 +31,9 @@ export default function JobSearch({ jobs }: JobSearchProps) {
   const [salaryRange, setSalaryRange] = useState([0, 10000])
   const [sortBy, setSortBy] = useState('newest')
 
-
+  const handleApplyFilters = () => {
+    setShowFilters(false)
+  }
 
   // Get unique values for filters
   const locations = useMemo(() => [...new Set(jobs.map(job => job.location).filter(Boolean))], [jobs])
@@ -87,31 +89,32 @@ export default function JobSearch({ jobs }: JobSearchProps) {
     <div className="space-y-6">
       {/* Search Bar with Filter Toggle and Sort */}
       <div className="relative max-w-7xl mx-auto">
-        <div className="relative glass-dark p-2 flex flex-col sm:flex-row gap-2 items-end">
-          <div className="relative flex-1 w-full sm:w-auto">
-            <Search className={`absolute left-6 top-1/2 transform -translate-y-1/2 w-5 h-5 transition-all duration-300 ${query ? 'animate-pulse text-cyan-500' : 'text-gray-500 dark:text-job-text-muted'}`} />
+        <div className="relative bg-card border border-border rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-end">
+          <div className="relative flex-1 w-full">
+            <Search className={`absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 transition-all duration-300 ${query ? 'text-primary' : 'text-muted-foreground'}`} />
             <input
               type="text"
               placeholder="Search jobs by title, location, or company..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="job-search-input w-full pl-12 pr-4 py-4 text-lg rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-transparent border-0 text-job-text-primary dark:text-job-text-primary placeholder-job-text-muted dark:placeholder-job-text-muted transition-all duration-300"
+              className="w-full pl-12 pr-4 py-3 text-foreground rounded-lg focus:outline-none focus:ring-2 focus:ring-primary bg-background border border-input placeholder-muted-foreground transition-all duration-300"
             />
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          
+          <div className="flex gap-3 w-full sm:w-auto">
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="secondaryButton-dark p-4 flex items-center justify-center flex-shrink-0"
-              title={showFilters ? 'Hide Filters' : 'Show Filters'}
-            ><span>
-              <Filter className="w-5 h-5" />
-              Filter</span>
+              className="bg-secondary text-secondary-foreground px-4 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200 flex items-center gap-2 flex-shrink-0"
+            >
+              <Filter className="w-4 h-4" />
+              Filter
             </button>
+            
             <div className="relative flex-shrink-0">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="secondaryButton-dark p-4 flex items-center justify-center flex-shrink-0 appearance-none"
+                className="bg-secondary text-secondary-foreground px-4 py-3 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200 flex items-center gap-2 appearance-none pr-8"
               >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -119,7 +122,7 @@ export default function JobSearch({ jobs }: JobSearchProps) {
                 <option value="salary-low">Salary: Low to High</option>
                 <option value="title">Job Title A-Z</option>
               </select>
-            
+              <ChevronDown className="w-4 h-4 absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none text-secondary-foreground" />
             </div>
           </div>
         </div>
@@ -127,18 +130,18 @@ export default function JobSearch({ jobs }: JobSearchProps) {
 
       {/* Filters Panel */}
       {showFilters && (
-        <div className="text-gray-900 dark:text-white glass-dark rounded-xl p-6 animate-slideInUp">
+        <div className="bg-card border border-border rounded-xl p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Location Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-900 dark:text-job-text-primary mb-2 flex items-center gap-2 hover-neon">
-                <MapPin className="w-4 h-4 text-cyan-600 dark:text-job-secondary" />
+              <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-primary" />
                 Location
               </label>
               <select
                 value={selectedLocation}
                 onChange={(e) => setSelectedLocation(e.target.value)}
-                className="enhanced-select w-full px-3 py-2 text-gray-900 dark:text-job-text-primary bg-job-card-background border-job-card-border focus:ring-job-primary-ring"
+                className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
               >
                 <option value="">All Locations</option>
                 {locations.map(location => (
@@ -149,14 +152,14 @@ export default function JobSearch({ jobs }: JobSearchProps) {
 
             {/* Job Type Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-900 dark:text-job-text-primary mb-2 flex items-center gap-2 hover-neon">
-                <Briefcase className="w-4 h-4 text-purple-600 dark:text-job-secondary" />
+              <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-secondary" />
                 Job Type
               </label>
               <select
                 value={selectedJobType}
                 onChange={(e) => setSelectedJobType(e.target.value)}
-                className="enhanced-select w-full px-3 py-2 text-gray-900 dark:text-job-text-primary bg-job-card-background border-job-card-border focus:ring-job-primary-ring"
+                className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
               >
                 <option value="">All Types</option>
                 {jobTypes.map(type => (
@@ -167,14 +170,14 @@ export default function JobSearch({ jobs }: JobSearchProps) {
 
             {/* Experience Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-900 dark:text-job-text-primary mb-2 flex items-center gap-2 hover-neon">
-                <Clock className="w-4 h-4 text-pink-600 dark:text-job-secondary" />
+              <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-accent" />
                 Experience
               </label>
               <select
                 value={selectedExperience}
                 onChange={(e) => setSelectedExperience(e.target.value)}
-                className="enhanced-select w-full px-3 py-2 text-gray-900 dark:text-job-text-primary bg-job-card-background border-job-card-border focus:ring-job-primary-ring"
+                className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
               >
                 <option value="">Any Experience</option>
                 {experiences.map(exp => (
@@ -185,60 +188,66 @@ export default function JobSearch({ jobs }: JobSearchProps) {
 
             {/* Salary Range Filter */}
             <div>
-              <label className="text-sm font-medium text-gray-900 dark:text-job-text-primary mb-2 flex items-center gap-2 hover-neon">
-                <DollarSign className="w-4 h-4 text-green-600 dark:text-job-secondary" />
+              <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-foreground" />
                 Max Salary: ${salaryRange[1].toLocaleString()}
               </label>
               <input
                 type="range"
                 min="0"
-                max="10000"
+                max="200000"
                 value={salaryRange[1]}
                 onChange={(e) => setSalaryRange([0, parseInt(e.target.value)])}
-                className="w-full h-2 bg-gray-300 dark:bg-job-card-border-bg rounded-lg appearance-none cursor-pointer slider-thumb-custom"
+                className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary"
               />
             </div>
           </div>
 
-          <div className="flex justify-end mt-4">
-          <button
-            onClick={clearFilters}
-            className="secondaryButton-dark"
-          >
-            Clear Filters
-          </button>
+          <div className="flex justify-end gap-3 mt-6">
+            <button 
+              onClick={clearFilters}
+              className="bg-muted text-foreground px-4 py-2 rounded-lg font-medium hover:bg-muted/80 transition-colors duration-200"
+            >
+              Clear Filters
+            </button>
+            <button 
+              onClick={handleApplyFilters}
+              className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200"
+            >
+              Apply Filters
+            </button>
           </div>
         </div>
       )}
 
       {/* Results Count */}
-      <div className="text-center text-job-text-muted dark:text-job-text-muted">
+      <div className="text-center text-muted-foreground">
         Showing {filteredAndSortedJobs.length} of {jobs.length} jobs
       </div>
 
       {/* Job Grid */}
-  <section className="glass-dark p-6 md:p-8 rounded-2xl shadow-2xl backdrop-blur-md">
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-    {filteredAndSortedJobs.map((job, index) => (
-      <div
-        key={job.id}
-        className={`transition-all duration-300 hover:scale-105 hover:shadow-2xl animate-fadeInUp ${index === 0 ? 'animation-delay-100ms' : index === 1 ? 'animation-delay-200ms' : index === 2 ? 'animation-delay-300ms' : index === 3 ? 'animation-delay-400ms' : index === 4 ? 'animation-delay-500ms' : index === 5 ? 'animation-delay-600ms' : 'animation-delay-700ms'}`}
-      >
-        <JobCard job={job} />
+      <div className="bg-card border border-border rounded-xl p-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredAndSortedJobs.map((job, index) => (
+            <div
+              key={job.id}
+              className="transition-all duration-300 hover:scale-105"
+            >
+              <JobCard job={job} />
+            </div>
+          ))}
+        </div>
       </div>
-    ))}
-  </div>
-</section>
 
       {/* No Results */}
       {filteredAndSortedJobs.length === 0 && (
         <div className="text-center py-12">
-          <div className="text-6xl mb-4 animate-spin">🔍</div>
-          <h3 className="text-xl font-semibold text-gradient mb-2">No jobs found</h3>
-          <p className="text-job-text-muted dark:text-job-text-muted mb-4">Try adjusting your search criteria or filters</p>
+          <div className="text-6xl mb-4">🔍</div>
+          <h3 className="text-xl font-semibold text-foreground mb-2">No jobs found</h3>
+          <p className="text-muted-foreground mb-4">Try adjusting your search criteria or filters</p>
           <button
             onClick={clearFilters}
-            className="secondaryButton-dark"
+            className="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200"
           >
             Clear All Filters
           </button>

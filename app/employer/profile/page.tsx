@@ -4,30 +4,68 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import EmployerProfileClient from './EmployerProfileClient'
 
-export default async function EmployerProfile(){
+export const dynamic = 'force-dynamic'
+
+export default async function EmployerProfile() {
   const token = cookies().get('token')?.value
-  if (!token) {
-    redirect('/auth/login')
-  }
-
   const entity = await getEntityFromToken(token)
-  if (!entity || entity.type !== 'employer' || !entity.employer) {
+
+  // Check if user is logged in and is an approved employer
+  if (!entity || entity.type !== 'employer' || !entity.employer?.approved) {
     redirect('/auth/login')
   }
 
+  // Fetch complete employer data with all fields
   const employer = await prisma.employer.findUnique({
     where: { id: entity.employer.id },
-    include: { jobs: true }
+    select: {
+      id: true,
+      companyName: true,
+      email: true,
+      approved: true,
+      imageUrl: true,
+      about: true,
+      companyDescription: true,
+      website: true,
+      phone: true,
+      address: true,
+      industry: true,
+      companySize: true,
+      createdAt: true
+    }
   })
 
-  if(!employer) {
-    console.error('Employer not found in database')
+  if (!employer) {
     redirect('/auth/login')
   }
 
-  if (!employer.approved) {
-    redirect('/')
+  // Fetch employer's jobs for stats
+  const jobs = await prisma.job.findMany({
+    where: { employerId: employer.id },
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      location: true,
+      createdAt: true,
+      _count: {
+        select: { applications: true }
+      }
+    }
+  })
+
+  // Add jobs to employer data
+  const employerWithJobs = {
+    ...employer,
+    jobs: jobs.map(job => ({
+      ...job,
+      createdAt: job.createdAt.toISOString()
+    }))
   }
 
-  return <EmployerProfileClient employer={employer} title={`About ${employer.companyName}`} />
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <EmployerProfileClient employer={employerWithJobs} />
+    </div>
+  )
 }

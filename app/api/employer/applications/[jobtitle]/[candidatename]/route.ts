@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../../lib/prismaClient'
-import { authMiddleware } from '../../../../../lib/authMiddleware'
+import { prisma } from '../../../../../../lib/prismaClient'
+import { authMiddleware } from '../../../../../../lib/authMiddleware'
 export const dynamic = 'force-dynamic'
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+
+export async function GET(req: Request, { params }: { params: { jobId: string; candidatename: string } }) {
   try {
     const authResult = await authMiddleware(req as any)
     if (authResult instanceof NextResponse) return authResult
@@ -11,13 +12,36 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const applicationId = parseInt(params.id)
-    if (isNaN(applicationId)) {
-      return NextResponse.json({ error: 'Invalid application ID' }, { status: 400 })
-    }
+    const { jobId, candidatename } = params
 
-    const application = await prisma.application.findUnique({
-      where: { id: applicationId },
+    // Decode URL-encoded parameters
+    const decodedJobId = decodeURIComponent(jobId)
+    const decodedCandidateName = decodeURIComponent(candidatename)
+
+    // Find the application by matching job ID and candidate name
+    const application = await prisma.application.findFirst({
+      where: {
+        employerId: authData.employer?.id,
+        job: {
+          id: decodedJobId,
+        },
+        OR: [
+          {
+            candidate: {
+              name: {
+                equals: decodedCandidateName,
+                mode: 'insensitive'
+              }
+            }
+          },
+          {
+            extractedName: {
+              equals: decodedCandidateName,
+              mode: 'insensitive'
+            }
+          }
+        ]
+      },
       select: {
         id: true,
         status: true,
@@ -48,11 +72,6 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
     if (!application) {
       return NextResponse.json({ error: 'Application not found' }, { status: 404 })
-    }
-
-    // Fix: application.employerId may be undefined, check with optional chaining
-    if (application.employerId !== authData.employer?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     return NextResponse.json({ application })

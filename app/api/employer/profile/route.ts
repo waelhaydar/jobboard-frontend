@@ -17,6 +17,12 @@ export async function PUT(req: Request){
     const companyName = formData.get('companyName') as string
     const email = formData.get('email') as string
     const about = formData.get('about') as string | null
+    const companyDescription = formData.get('companyDescription') as string | null
+    const website = formData.get('website') as string | null
+    const phone = formData.get('phone') as string | null
+    const address = formData.get('address') as string | null
+    const industry = formData.get('industry') as string | null
+    const companySize = formData.get('companySize') as string | null
     const image = formData.get('image') as File | null
 
     if (!companyName || !email) {
@@ -41,7 +47,18 @@ export async function PUT(req: Request){
 
     const updatedEmployer = await prisma.employer.update({
       where: { id: authResult.employer.id },
-      data: { companyName, email, about, ...(imageUrl && { imageUrl }) }
+      data: {
+        companyName,
+        email,
+        about,
+        companyDescription,
+        website,
+        phone,
+        address,
+        industry,
+        companySize,
+        ...(imageUrl && { imageUrl })
+      }
     })
 
     return NextResponse.json({ employer: updatedEmployer })

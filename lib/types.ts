@@ -1,17 +1,34 @@
+import { Job as PrismaJob, Employer as PrismaEmployer, Candidate as PrismaCandidate, Application as PrismaApplication, JobType, SalaryType, Experience, JobStatus, JobCategory, ApplicationStatus } from '@prisma/client';
+
+export interface Job extends PrismaJob {
+  employer: Employer;
+}
+
+export interface Employer extends PrismaEmployer {
+  jobs?: Job[];
+  applications?: Application[];
+}
+
+export interface Candidate extends PrismaCandidate {
+  applications?: Application[];
+}
+
+export interface Application extends PrismaApplication {
+  job?: Job;
+  candidate?: Candidate;
+}
+
+export { JobType, SalaryType, Experience, JobStatus, JobCategory, ApplicationStatus };
+
+// Existing types from the file, merged and updated if necessary
 export interface Admin {
   id: number;
-  // Add other relevant fields for Admin
-}
-
-export interface Candidate {
-  id: number;
-  // Add other relevant fields for Candidate
-}
-
-export interface Employer {
-  id: number;
-  approved: boolean; // Add approved property as required to fix TS error
-  // Add other relevant fields for Employer
+  email: string;
+  name?: string;
+  password?: string;
+  createdAt?: Date;
+  resetToken?: string;
+  resetTokenExpiry?: Date;
 }
 
 export type AuthResult = {
@@ -20,12 +37,6 @@ export type AuthResult = {
   admin: Admin | null;
   employer: Employer | null;
   email?: string;
-}
-
-export interface Job {
-  id: string;
-  title: string;
-  // Add other relevant fields for Job if needed
 }
 
 export interface Notification {

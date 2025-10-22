@@ -1,111 +1,275 @@
 // app/jobs/JobsPageClient.tsx
 'use client'
 
-import JobSearch from '../../components/JobSearch'
-import { Briefcase, Users, TrendingUp, Shield } from 'lucide-react'
+import { useState, useMemo } from 'react'
+import { Search, Filter, MapPin, Building2, Clock, DollarSign, Briefcase, Users, TrendingUp, Shield } from 'lucide-react'
+import { formatDistanceToNow } from 'date-fns'
+import JobCard from '../../components/JobCard'
+
+// Update the interface to match your Prisma model
+interface Job {
+  id: string
+  slug: string
+  title: string
+  description: string
+  location: string
+  salary?: string | null
+  employmentType?: string
+  jobType?: string
+  experience?: string
+  category?: string
+  basicMonthlySalaryUSD?: number
+  createdAt: string
+  employer: {
+    id: string
+    name: string
+    companyName?: string
+    imageUrl?: string | null
+    about?: string
+    approved?: boolean
+  }
+}
+
+interface Stat {
+  icon: string
+  label: string
+  value: string | number
+}
 
 interface JobsPageClientProps {
-  jobs: any[]
-  stats: Array<{
-    icon: string
-    label: string
-    value: string | number
-  }>
+  jobs?: Job[]
+  stats?: Stat[]
 }
 
-const iconMap = {
-  Briefcase,
-  Users,
-  TrendingUp,
-  Shield
-}
+export default function JobsPageClient({ jobs = [], stats = [] }: JobsPageClientProps) {
+  const [searchTerm, setSearchTerm] = useState('')
+  const [locationFilter, setLocationFilter] = useState('')
+  const [employmentTypeFilter, setEmploymentTypeFilter] = useState('')
 
-export default function JobsPageClient({ jobs, stats }: JobsPageClientProps) {
+  // Ensure jobs and stats are always arrays with proper fallbacks
+  const safeJobs = useMemo(() => {
+    if (!Array.isArray(jobs)) return []
+    return jobs.map(job => ({
+      id: job.id || '',
+      slug: job.slug || '',
+      title: job.title || 'Untitled Position',
+      description: job.description || 'No description available',
+      location: job.location || 'Location not specified',
+      salary: job.salary || null,
+      employmentType: job.employmentType || 'Not specified',
+      jobType: job.jobType || 'Not specified',
+      experience: job.experience || 'Not specified',
+      category: job.category || 'Not specified',
+      basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || 0,
+      createdAt: job.createdAt || new Date().toISOString(),
+      employer: {
+        id: job.employer?.id || '',
+        name: job.employer?.name || job.employer?.companyName || 'Unknown Company',
+        companyName: job.employer?.companyName,
+        imageUrl: job.employer?.imageUrl || null,
+        about: job.employer?.about,
+        approved: job.employer?.approved
+      }
+    }))
+  }, [jobs])
 
-  // Map icon names to colors for features
-  const featureIconMap = [
-    { icon: 'Briefcase', color: 'cyan' },
-    { icon: 'Users', color: 'purple' },
-    { icon: 'Shield', color: 'pink' }
-  ]
+  const safeStats = Array.isArray(stats) ? stats : []
+
+  // Filter jobs based on search and filters
+  const filteredJobs = useMemo(() => {
+    return safeJobs.filter(job => {
+      const matchesSearch = searchTerm === '' || 
+        job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        job.employer.name.toLowerCase().includes(searchTerm.toLowerCase())
+      
+      const matchesLocation = !locationFilter || 
+        job.location.toLowerCase().includes(locationFilter.toLowerCase())
+      
+      const matchesEmploymentType = !employmentTypeFilter || 
+        job.employmentType === employmentTypeFilter
+
+      return matchesSearch && matchesLocation && matchesEmploymentType
+    })
+  }, [safeJobs, searchTerm, locationFilter, employmentTypeFilter])
+
+  // Get unique locations and employment types for filters
+  const locations = useMemo(() => {
+    const allLocations = safeJobs.map(job => job.location).filter(Boolean)
+    return Array.from(new Set(allLocations)).sort()
+  }, [safeJobs])
+
+  const employmentTypes = useMemo(() => {
+    const allTypes = safeJobs.map(job => job.employmentType).filter(Boolean)
+    return Array.from(new Set(allTypes)).sort()
+  }, [safeJobs])
+
+  const formatDate = (dateString: string) => {
+    try {
+      const date = new Date(dateString)
+      const now = new Date()
+      const diffTime = Math.abs(now.getTime() - date.getTime())
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+
+      if (diffDays === 1) return 'Today'
+      if (diffDays === 2) return 'Yesterday'
+      if (diffDays <= 7) return `${diffDays - 1} days ago`
+      
+      return date.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      })
+    } catch {
+      return 'Recent'
+    }
+  }
+
+  const getIconComponent = (iconName: string) => {
+    const iconProps = { className: "w-5 h-5" }
+    switch (iconName) {
+      case 'Briefcase': return <Briefcase {...iconProps} />
+      case 'Users': return <Users {...iconProps} />
+      case 'TrendingUp': return <TrendingUp {...iconProps} />
+      case 'Shield': return <Shield {...iconProps} />
+      default: return <Briefcase {...iconProps} />
+    }
+  }
+
+  const clearAllFilters = () => {
+    setSearchTerm('')
+    setLocationFilter('')
+    setEmploymentTypeFilter('')
+  }
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden py-20 px-4 sm:px-6 lg:px-8 border-job-card-border">
-        <div className="absolute inset-0 dark:bg-black/10"></div>
-        <div className="relative max-w-7xl mx-auto text-center">
-          <div className="animate-fade-in">
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight tracking-tight">
-                <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent bg-size-200">
-                  Find Your
-                </span>
-                <br />
-                <span className="bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent bg-size-200">
-                  Dream Job
-                </span>
-              </h1>
-            <p className="text-xl md:text-2xl text-job-text-muted max-w-3xl mx-auto mb-8 leading-relaxed">
-              Discover thousands of job opportunities from verified employers.
-              Your next career move starts here.
+    <div className="min-h-screen bg-background">
+      {/* Header Section */}
+      <div className="bg-gradient-to-r from-primary/10 to-secondary/10 py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+              Find Your Next <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Opportunity</span>
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Discover {safeJobs.length}+ job opportunities from verified companies
             </p>
           </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12">
-            {stats.map((stat, index) => {
-              const IconComponent = iconMap[stat.icon as keyof typeof iconMap]
-              return (
-                <div key={index} className={`text-job-text-primary bg-job-card-background/80 backdrop-blur-sm rounded-xl p-6 border border-job-card-border animate-slide-up ${index === 0 ? 'animation-delay-0_1s' : index === 1 ? 'animation-delay-0_2s' : index === 2 ? 'animation-delay-0_3s' : 'animation-delay-0_4s'}`}>
-                  <IconComponent className="w-8 h-8 text-job-stat-icon mx-auto mb-3" />
-                  <div className="text-2xl font-bold text-job-text-primary mb-1">{stat.value}</div>
-                  <div className="text-sm text-job-text-muted">{stat.label}</div>
-                </div>
-              )
-            })}
-          </div>
         </div>
-      </section>
-
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <JobSearch jobs={jobs} />
       </div>
 
-      {/* Features Section */}
-      <section className="job-section-background py-16 px-4 sm:px-6 lg:px-8 border-job-card-border">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-job-text-primary mb-4">Why Choose Our Platform?</h2>
-            <p className="text-lg text-job-text-muted max-w-2xl mx-auto">
-              We connect talented individuals with leading companies, ensuring the best opportunities for everyone.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featureIconMap.map((feature, index) => {
-              const IconComponent = iconMap[feature.icon as keyof typeof iconMap]
-              const color = feature.color as 'cyan' | 'purple' | 'pink'
-              const titles = ['Curated Opportunities', 'Expert Matching', 'Secure & Private']
-              const descriptions = [
-                'Only the best job openings from verified employers make it to our platform.',
-                'Our smart algorithms match you with jobs that fit your skills and preferences.',
-                'Your personal information is protected with enterprise-grade security.'
-              ]
-
-              return (
-                <div key={index} className="text-center p-6 rounded-xl feature-card-background hover:shadow-lg transition-shadow border feature-card-border border-job-card-border">
-                  <div className={`w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 ${color === 'cyan' ? 'feature-icon-cyan-bg' : color === 'purple' ? 'feature-icon-purple-bg' : 'feature-icon-pink-bg'}`}>
-                    <IconComponent className={`w-8 h-8 ${color === 'cyan' ? 'feature-icon-cyan-text' : color === 'purple' ? 'feature-icon-purple-text' : 'feature-icon-pink-text'}`} />
+      {/* Stats Section */}
+      {safeStats.length > 0 && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {safeStats.map((stat, index) => (
+              <div key={index} className="bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
+                <div className="flex justify-center mb-3">
+                  <div className="bg-primary/10 p-3 rounded-2xl">
+                    {getIconComponent(stat.icon)}
                   </div>
-                  <h3 className="text-xl font-semibold text-job-text-primary mb-3">{titles[index]}</h3>
-                  <p className="text-job-text-muted">{descriptions[index]}</p>
                 </div>
-              )
-            })}
+                <div className="text-2xl font-bold text-foreground mb-1">{stat.value}</div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
-      </section>
+      )}
+
+      {/* Search and Filters Section */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="bg-card border border-border rounded-2xl p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Search Input */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+              <input
+                type="text"
+                placeholder="Job title, company, or keywords"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+              />
+            </div>
+
+            {/* Location Filter */}
+            <div className="relative">
+              <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+              <select
+                value={locationFilter}
+                onChange={(e) => setLocationFilter(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
+              >
+                <option value="">All Locations</option>
+                {locations.map(location => (
+                  <option key={location} value={location}>{location}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Employment Type Filter */}
+            <div className="relative">
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+              <select
+                value={employmentTypeFilter}
+                onChange={(e) => setEmploymentTypeFilter(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
+              >
+                <option value="">All Employment Types</option>
+                {employmentTypes.map(type => (
+                  <option key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Count */}
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-foreground">
+            {filteredJobs.length} Job{filteredJobs.length !== 1 ? 's' : ''} Available
+          </h2>
+          {(searchTerm || locationFilter || employmentTypeFilter) && (
+            <button
+              onClick={clearAllFilters}
+              className="text-primary hover:text-primary/80 font-medium"
+            >
+              Clear all filters
+            </button>
+          )}
+        </div>
+
+        {/* Jobs List */}
+        <div className="space-y-6">
+          {filteredJobs.length > 0 ? (
+            filteredJobs.map((job) => (
+              <JobCard key={job.id} job={job} />
+            ))
+          ) : (
+            <div className="text-center py-12">
+              <div className="bg-card border border-border rounded-2xl p-12">
+                <Building2 className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-foreground mb-2">No jobs found</h3>
+                <p className="text-muted-foreground mb-6">
+                  {safeJobs.length === 0 
+                    ? "No jobs are currently available. Please check back later."
+                    : "Try adjusting your search criteria or check back later for new opportunities."
+                  }
+                </p>
+                {(searchTerm || locationFilter || employmentTypeFilter) && (
+                  <button
+                    onClick={clearAllFilters}
+                    className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors duration-200"
+                  >
+                    Clear all filters
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

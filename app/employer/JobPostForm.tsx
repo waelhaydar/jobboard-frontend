@@ -20,6 +20,7 @@ interface Job {
   description: string;
   location: string;
   jobType?: string;
+  experience?: string;
   category?: string;
   hiringFrom?: string;
   basicMonthlySalaryUSD?: number;
@@ -34,6 +35,7 @@ interface JobPostFormProps {
   employerId: number;
   job?: Job;
   onSuccess?: () => void;
+  onCancel?: () => void;
 }
 
 export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormProps) {
@@ -44,6 +46,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
     description: job?.description || '',
     location: job?.location || '',
     jobType: job?.jobType || 'FULL_TIME',
+    experience: job?.experience ?? (job ? '' : 'ENTRY_LEVEL'),
     category: job?.category || 'FOOD_RETAIL',
     hiringFrom: job?.hiringFrom || '',
     basicMonthlySalaryUSD: job?.basicMonthlySalaryUSD || '',
@@ -72,6 +75,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         description: job.description,
         location: job.location || '',
         jobType: job.jobType || 'FULL_TIME',
+        experience: job.experience ?? '',
         category: job.category || 'FOOD_RETAIL',
         hiringFrom: job.hiringFrom || '',
         basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || '',
@@ -142,6 +146,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             description: '',
             location: '',
             jobType: 'FULL_TIME',
+            experience: 'ENTRY_LEVEL',
             category: 'FOOD_RETAIL',
             hiringFrom: '',
             basicMonthlySalaryUSD: '',
@@ -172,52 +177,72 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         return (
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-job-text mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Job Title *
               </label>
               <input
                 type="text"
                 value={formData.title}
                 onChange={(e) => updateFormData('title', e.target.value)}
-                className="job-search-input w-full px-4 py-3 text-lg"
+                className="input text-lg"
                 placeholder="e.g. Senior Software Engineer"
+                required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-job-text mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Job Description *
               </label>
               <textarea
                 value={formData.description}
                 onChange={(e) => updateFormData('description', e.target.value)}
                 rows={8}
-                className="job-search-input w-full px-4 py-3 resize-none"
+                className="input resize-none"
                 placeholder="Describe the role, responsibilities, requirements, and what makes this opportunity exciting..."
+                required
               />
-              <p className="text-xs text-job-muted mt-2">
+              <p className="text-xs text-muted-foreground mt-2">
                 {formData.description.length}/2000 characters
               </p>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-job-text mb-2">
-                Job Category
-              </label>
-              <select
-                value={formData.category}
-                onChange={(e) => updateFormData('category', e.target.value)}
-                className="job-search-input w-full px-4 py-3"
-              >
-                <option value="FOOD_RETAIL">Food Retail</option>
-                <option value="FASHION_RETAIL">Fashion Retail</option>
-                <option value="AUTOMOTIVE_RETAIL">Automotive Retail</option>
-                <option value="RESTAURANTS">Restaurants</option>
-                <option value="HOTELS">Hotels</option>
-                <option value="ELECTRONICS">Electronics</option>
-                <option value="HOME_DIY">Home & DIY</option>
-                <option value="SCHOOLS">Schools</option>
-              </select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Job Category
+                </label>
+                <select
+                  value={formData.category}
+                  onChange={(e) => updateFormData('category', e.target.value)}
+                  className="input"
+                >
+                  <option value="FOOD_RETAIL">Food Retail</option>
+                  <option value="FASHION_RETAIL">Fashion Retail</option>
+                  <option value="AUTOMOTIVE_RETAIL">Automotive Retail</option>
+                  <option value="RESTAURANTS">Restaurants</option>
+                  <option value="HOTELS">Hotels</option>
+                  <option value="ELECTRONICS">Electronics</option>
+                  <option value="HOME_DIY">Home & DIY</option>
+                  <option value="SCHOOLS">Schools</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Experience Level
+                </label>
+                <select
+                  value={formData.experience}
+                  onChange={(e) => updateFormData('experience', e.target.value)}
+                  className="input"
+                >
+                  <option value="ENTRY_LEVEL">Entry Level</option>
+                  <option value="MID_LEVEL">Mid Level</option>
+                  <option value="SENIOR">Senior</option>
+                  <option value="EXECUTIVE">Executive</option>
+                </select>
+              </div>
             </div>
           </div>
         )
@@ -227,26 +252,27 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-job-text mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Location *
                 </label>
                 <input
                   type="text"
                   value={formData.location}
                   onChange={(e) => updateFormData('location', e.target.value)}
-                  className="job-search-input w-full px-4 py-3"
+                  className="input"
                   placeholder="City, Country"
+                  required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-job-text mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Job Type *
                 </label>
                 <select
                   value={formData.jobType}
                   onChange={(e) => updateFormData('jobType', e.target.value)}
-                  className="job-search-input w-full px-4 py-3"
+                  className="input"
                 >
                   <option value="FULL_TIME">Full Time</option>
                   <option value="PART_TIME">Part Time</option>
@@ -259,18 +285,18 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-job-text mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Hiring From
                 </label>
                 <input
                   type="text"
                   value={formData.hiringFrom}
                   onChange={(e) => updateFormData('hiringFrom', e.target.value)}
-                  className="job-search-input w-full px-4 py-3"
+                  className="input"
                   placeholder="Country or region"
                 />
                 {formData.hiringFrom && formData.hiringFrom.toLowerCase() !== 'lebanon' && (
-                  <div className="flex items-center gap-2 mt-2 p-3 bg-job-alert-background border border-yellow-200 rounded-lg">
+                  <div className="flex items-center gap-2 mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                     <AlertCircle className="w-4 h-4 text-yellow-600" />
                     <span className="text-sm text-yellow-800">Visa sponsorship may be required</span>
                   </div>
@@ -278,16 +304,16 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-job-text mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Monthly Salary (USD)
                 </label>
                 <div className="relative">
-                  <DollarSign className="absolute left-4 top-1/2 transform -translate-y-1/2 text-job-muted w-5 h-5" />
+                  <DollarSign className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <input
                     type="number"
                     value={formData.basicMonthlySalaryUSD}
                     onChange={(e) => updateFormData('basicMonthlySalaryUSD', e.target.value)}
-                    className="job-search-input w-full pl-12 pr-4 py-3"
+                    className="input pl-10"
                     placeholder="0"
                     min="0"
                   />
@@ -301,8 +327,8 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         return (
           <div className="space-y-6">
             <div>
-              <h3 className="text-lg font-semibold text-job-text mb-4">Benefits & Perks</h3>
-              <p className="text-job-muted mb-6">Select all that apply to make your job posting more attractive</p>
+              <h3 className="text-lg font-semibold text-foreground mb-4">Benefits & Perks</h3>
+              <p className="text-muted-foreground mb-6">Select all that apply to make your job posting more attractive</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
@@ -316,8 +342,8 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                     key={benefit.key}
                     className={`flex items-center p-4 border-2 rounded-xl cursor-pointer transition-all ${
                       formData[benefit.key as keyof typeof formData]
-                        ? 'border-job-primary bg-job-primary/5'
-                        : 'border-job-border hover:border-job-primary/50'
+                        ? 'border-primary bg-primary/5'
+                        : 'border-border hover:border-primary/50'
                     }`}
                   >
                     <input
@@ -327,7 +353,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                       className="sr-only"
                     />
                     <span className="text-2xl mr-4">{benefit.icon}</span>
-                    <span className="text-job-text font-medium">{benefit.label}</span>
+                    <span className="text-foreground font-medium">{benefit.label}</span>
                   </label>
                 ))}
               </div>
@@ -340,46 +366,50 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
           <div className="space-y-6">
             <div className="text-center mb-8">
               <Check className="w-16 h-16 text-green-500 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-job-text mb-2">Review Your Job Posting</h3>
-              <p className="text-job-muted">Please review all information before submitting</p>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Review Your Job Posting</h3>
+              <p className="text-muted-foreground">Please review all information before submitting</p>
             </div>
 
             <div className="space-y-4">
-              <div className="bg-job-card-background border border-job-border rounded-xl p-6">
-                <h4 className="font-semibold text-job-text mb-3">Job Details</h4>
+              <div className="card p-6">
+                <h4 className="font-semibold text-foreground mb-3">Job Details</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-job-muted">Title:</span>
-                    <span className="font-medium">{formData.title}</span>
+                    <span className="text-muted-foreground">Title:</span>
+                    <span className="font-medium text-foreground">{formData.title}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-job-muted">Type:</span>
-                    <span className="font-medium">{formData.jobType.replace('_', ' ')}</span>
+                    <span className="text-muted-foreground">Type:</span>
+                    <span className="font-medium text-foreground">{formData.jobType.replace('_', ' ')}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-job-muted">Location:</span>
-                    <span className="font-medium">{formData.location || 'Not specified'}</span>
+                    <span className="text-muted-foreground">Experience:</span>
+                    <span className="font-medium text-foreground">{formData.experience.replace('_', ' ')}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-job-muted">Salary:</span>
-                    <span className="font-medium">
+                    <span className="text-muted-foreground">Location:</span>
+                    <span className="font-medium text-foreground">{formData.location || 'Not specified'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Salary:</span>
+                    <span className="font-medium text-foreground">
                       {formData.basicMonthlySalaryUSD ? `$${formData.basicMonthlySalaryUSD}/month` : 'Not specified'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-job-card-background-bg border border-job-border-color rounded-xl p-6">
-                <h4 className="font-semibold text-job-text mb-3">Description</h4>
-                <p className="text-job-text text-sm leading-relaxed">
+              <div className="card p-6">
+                <h4 className="font-semibold text-foreground mb-3">Description</h4>
+                <p className="text-foreground text-sm leading-relaxed">
                   {formData.description.length > 200
                     ? `${formData.description.substring(0, 200)}...`
                     : formData.description}
                 </p>
               </div>
 
-              <div className="bg-job-card-background-bg border border-job-border-color rounded-xl p-6">
-                <h4 className="font-semibold text-job-text mb-3">Benefits</h4>
+              <div className="card p-6">
+                <h4 className="font-semibold text-foreground mb-3">Benefits</h4>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(formData).map(([key, value]) => {
                     if (key.includes('transportation') || key.includes('accommodation') ||
@@ -387,7 +417,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                       if (value) {
                         const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())
                         return (
-                          <span key={key} className="px-3 py-1 bg-job-primary/10 text-job-primary rounded-full text-sm">
+                          <span key={key} className="badge badge-primary">
                             {label}
                           </span>
                         )
@@ -400,7 +430,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                     (v.toString().includes('transportation') || v.toString().includes('accommodation') ||
                      v.toString().includes('freeMeals') || v.toString().includes('bonuses') || v.toString().includes('companyCar'))
                   ) && (
-                    <span className="text-job-muted text-sm">No benefits selected</span>
+                    <span className="text-muted-foreground text-sm">No benefits selected</span>
                   )}
                 </div>
               </div>
@@ -414,18 +444,18 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-6 glass-dark">
+    <div className="max-w-3xl mx-auto p-6">
       {/* Progress Header */}
       <div className="mb-8">
-        <div className="flex items-center justify-between mb-4 ">
+        <div className="flex items-center justify-between mb-4">
           {steps.map((step, index) => (
             <div key={step.id} className="flex items-center">
-              <div className={`flex items-center justify-center w-12 h-12 rounded-full text-job-text border-2 transition-colors ${
+              <div className={`flex items-center justify-center w-12 h-12 rounded-full border-2 transition-colors ${
                 step.id < currentStep
-                  ? 'bg-job-primary-bg border-job-primary text-job-text'
+                  ? 'bg-primary border-primary text-white'
                   : step.id === currentStep
-                  ? 'border-job-primary text-job-primary bg-job-primary-bg/10'
-                  : 'border-job-border text-job-muted'
+                  ? 'border-primary text-primary bg-primary/10'
+                  : 'border-border text-muted-foreground'
               }`}>
                 {step.id < currentStep ? (
                   <Check className="w-6 h-6" />
@@ -435,7 +465,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
               </div>
               {index < steps.length - 1 && (
                 <div className={`w-16 h-0.5 mx-4 ${
-                  step.id < currentStep ? 'bg-job-primary-bg' : 'bg-job-border-color'
+                  step.id < currentStep ? 'bg-primary' : 'bg-border'
                 }`} />
               )}
             </div>
@@ -443,15 +473,15 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         </div>
 
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-job-text mb-2">
+          <h2 className="heading-lg mb-2">
             {steps[currentStep - 1].title}
           </h2>
-          <p className="text-job-muted">{steps[currentStep - 1].description}</p>
+          <p className="text-muted-foreground">{steps[currentStep - 1].description}</p>
         </div>
       </div>
 
       {/* Step Content */}
-      <div className="bg-job-card-background-bg border border-job-border-color text-job-text rounded-xl p-8 mb-8">
+      <div className="card p-8 mb-8">
         {renderStepContent()}
       </div>
 
@@ -460,11 +490,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         <button
           onClick={prevStep}
           disabled={currentStep === 1}
-          className={`secondaryButton-dark flex items-center gap-2 px-6 py-3 rounded-lg font-medium text-job-text transition-colors ${
-            currentStep === 1
-              ? 'text-job-muted cursor-not-allowed'
-              : 'text-job-text hover:bg-job-background-bg border border-job-border-color'
-          }`}
+          className={`btn btn-outline ${currentStep === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           <ChevronLeft className="w-4 h-4" />
           Previous
@@ -490,9 +516,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             <button
               onClick={nextStep}
               disabled={!validateStep(currentStep)}
-              className={`btn-primary px-8 py-3 rounded-lg flex items-center gap-2 font-medium ${
-                !validateStep(currentStep) ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
+              className={`btn btn-primary ${!validateStep(currentStep) ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               Next
               <ChevronRight className="w-4 h-4" />
@@ -501,9 +525,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             <button
               onClick={handleSubmit}
               disabled={isSubmitting || !validateStep(currentStep)}
-              className={`btn-primary px-8 py-3 rounded-lg font-medium ${
-                isSubmitting ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
+              className={`btn btn-primary ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isSubmitting ? 'Creating...' : job ? 'Update Job' : 'Create Job'}
             </button>

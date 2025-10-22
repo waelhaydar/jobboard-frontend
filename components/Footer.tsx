@@ -1,28 +1,35 @@
+// components/Footer.tsx
 'use client'
 
 import { FaFacebook, FaLinkedin, FaInstagram, FaGithub } from 'react-icons/fa'
 import { BsTwitterX } from 'react-icons/bs'
+import Link from 'next/link'
 
 export default function Footer() {
   return (
-    <footer className="glass-dark mt-16">
-
+    <footer className="bg-card border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="md:col-span-2">
-            <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent mb-4">
+            <h3 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-4">
               JobBoard
             </h3>
-            <p className="text-gray-300 mb-6 max-w-md">
+            <p className="text-muted-foreground mb-6 max-w-md">
               Connecting talented professionals with amazing opportunities. Find your dream job or the perfect candidate.
             </p>
             <div className="flex space-x-4">
-              {[FaFacebook, BsTwitterX, FaLinkedin, FaInstagram, FaGithub].map((Icon, index) => (
+              {[
+                { Icon: FaFacebook, color: 'hover:text-primary' },
+                { Icon: BsTwitterX, color: 'hover:text-secondary' }, 
+                { Icon: FaLinkedin, color: 'hover:text-accent' },
+                { Icon: FaInstagram, color: 'hover:text-primary' },
+                { Icon: FaGithub, color: 'hover:text-secondary' }
+              ].map(({ Icon, color }, index) => (
                 <a
                   key={index}
                   href="#"
-                  className="w-10 h-10 bg-black/20 rounded-lg flex items-center justify-center text-gray-300 hover:text-cyan-400 hover:bg-cyan-500/10 transition-all duration-300"
+                  className={`w-10 h-10 bg-muted rounded-lg flex items-center justify-center text-muted-foreground ${color} hover:scale-110 transition-all duration-300`}
                 >
                   <Icon size={18} />
                 </a>
@@ -30,34 +37,44 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Links */}
+          {/* For Job Seekers */}
           <div>
-            <h4 className="text-gray-300 font-semibold mb-4">Quick Links</h4>
+            <h4 className="text-foreground font-semibold mb-4">For Job Seekers</h4>
             <ul className="space-y-2">
-              {['About Us', 'Contact', 'Privacy Policy', 'Terms of Service'].map((link) => (
+              {['Browse Jobs', 'Create Profile', 'Career Advice', 'Salary Tools'].map((link) => (
                 <li key={link}>
-                  <a href={`/${link.toLowerCase().replace(' ', '-')}`} className="text-gray-300 hover:text-cyan-400 transition-colors">
+                  <Link 
+                    href={`/${link.toLowerCase().replace(' ', '-')}`} 
+                    className="text-muted-foreground hover:text-primary transition-colors duration-200"
+                  >
                     {link}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact */}
+          {/* For Employers */}
           <div>
-            <h4 className="text-gray-300 font-semibold mb-4">Contact</h4>
-            <ul className="space-y-2 text-gray-300">
-              <li>hello@jobboard.com</li>
-              <li>+1 (555) 123-4567</li>
-              <li>San Francisco, CA</li>
+            <h4 className="text-foreground font-semibold mb-4">For Employers</h4>
+            <ul className="space-y-2">
+              {['Post a Job', 'Browse Candidates', 'Pricing', 'Resources'].map((link) => (
+                <li key={link}>
+                  <Link 
+                    href={`/${link.toLowerCase().replace(' ', '-')}`} 
+                    className="text-muted-foreground hover:text-secondary transition-colors duration-200"
+                  >
+                    {link}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-white/10 mt-8 pt-8 text-center">
-          <p className="text-gray-300 text-sm">
-            © {new Date().getFullYear()} JobBoard. All rights reserved. Made with ❤️ for the community.
+        <div className="border-t border-border mt-8 pt-8 text-center">
+          <p className="text-muted-foreground text-sm">
+            © {new Date().getFullYear()} JobBoard. All rights reserved. Built with modern technology.
           </p>
         </div>
       </div>

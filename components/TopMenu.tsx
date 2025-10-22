@@ -3,6 +3,7 @@
 import React, { useCallback, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
+import { Menu, X } from 'lucide-react'
 import { useApplicationForm } from './ApplicationFormContext'
 import { ApplicationFormHeader } from './ApplicationFormHeader'
 import { PendingRegistrationHeader } from './PendingRegistrationHeader'
@@ -32,6 +33,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
 }) => {
   const router = useRouter()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { showAccessDenied } = useApplicationForm()
 
   const handleLogout = useCallback(async () => {
@@ -83,45 +85,96 @@ const TopMenu: React.FC<TopMenuProps> = ({
 
   const navigationItems = getNavigationItems()
 
+  const toggleMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(prev => !prev)
+  }, [])
+
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false)
+  }, [])
+
   return (
-    <header className={`relative max-w-7xl mx-auto top-0 left-0 right-0 transition-all duration-500 p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50 ${isFixed ? 'fixed bg-background/80 backdrop-blur-md' : ''}`}>
-      <div className="flex items-center space-x-6">
-        {navigationItems.map((item) => (
-          <NavigationItem
-            key={`${item.href}-${item.label}`}
-            href={item.href}
-            label={item.label}
-            isLogo={item.isLogo}
-            onAccessDenied={showAccessDenied}
-          />
-        ))}
-      </div>
-      
-      <div className="flex items-center space-x-4">
-        {isSignedIn ? (
-          <>
-            <NotificationPoller />
+    <>
+      <header className={`relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50 ${isFixed ? 'bg-background/80 backdrop-blur-md border-b border-border' : ''}`}>
+        {/* Navigation Items - Desktop */}
+        <div className="hidden md:flex items-center gap-6">
+          {navigationItems.map((item) => (
+            <NavigationItem
+              key={`${item.href}-${item.label}`}
+              href={item.href}
+              label={item.label}
+              isLogo={item.isLogo}
+              onAccessDenied={showAccessDenied}
+            />
+          ))}
+        </div>
+
+        {/* Mobile Menu Button */}
+        <button
+          onClick={toggleMobileMenu}
+          className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors duration-200"
+          aria-label="Toggle mobile menu"
+        >
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+
+        {/* User Actions */}
+        <div className="flex items-center gap-4">
+          {isSignedIn ? (
+            <>
+              <NotificationPoller />
+              <button
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="bg-destructive text-destructive-foreground px-4 py-2 rounded-lg font-medium hover:bg-destructive/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoggingOut ? 'Logging out...' : 'Logout'}
+              </button>
+            </>
+          ) : (
             <button
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="text-lg bg-red-500 hover:bg-red-600 text-white px-6 py-2.5 rounded-xl transition-all duration-300 hover:shadow-lg hover:scale-105 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={() => onOpenModal()}
+              className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200"
             >
-              {isLoggingOut ? 'Logging out...' : 'Logout'}
+              Sign In
             </button>
-          </>
-        ) : (
-          <button
-            onClick={() => onOpenModal()}
-            className="signInButton"
-          >
-            Sign In
-              <div className="hoverEffect">
-    <div></div>
-  </div>
-          </button>
-        )}
-      </div>
-    </header>
+          )}
+        </div>
+      </header>
+
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-40 md:hidden">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={closeMobileMenu}
+          />
+
+          {/* Menu Panel */}
+          <div className="absolute top-0 left-0 right-0 bg-card border-b border-border shadow-lg transform transition-transform duration-300 ease-in-out">
+            <div className="max-w-7xl mx-auto px-4 py-6">
+              {/* Mobile Navigation Items */}
+              <nav className="flex flex-col space-y-4">
+                {navigationItems.map((item) => (
+                  <NavigationItem
+                    key={`${item.href}-${item.label}-mobile`}
+                    href={item.href}
+                    label={item.label}
+                    isLogo={item.isLogo}
+                    onAccessDenied={() => {
+                      showAccessDenied()
+                      closeMobileMenu()
+                    }}
+                    className="w-full justify-start py-3 px-4 rounded-lg hover:bg-muted transition-colors duration-200"
+                  />
+                ))}
+              </nav>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
 

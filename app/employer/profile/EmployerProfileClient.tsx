@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-
+import { Building, Mail, User, Edit, Save, X, Upload, Camera, CheckCircle } from 'lucide-react'
 
 interface Employer {
   id: number
@@ -9,26 +9,69 @@ interface Employer {
   email: string
   imageUrl?: string | null
   about?: string | null
+  companyDescription?: string | null
+  website?: string | null
+  phone?: string | null
+  address?: string | null
+  industry?: string | null
+  companySize?: string | null
+  approved: boolean
+  jobs?: Job[]
 }
 
-export default function EmployerProfileClient({ employer, className, showEdit = true, title }: { employer: Employer, className?: string, showEdit?: boolean, title?: string }) {
+interface Job {
+  id: string
+  title: string
+  description: string
+  location: string
+  createdAt: string
+  _count?: {
+    applications: number
+  }
+}
+
+export default function EmployerProfileClient({
+  employer,
+  className = '',
+  showEdit = true,
+  title = 'Employer Profile'
+}: {
+  employer?: Employer
+  className?: string
+  showEdit?: boolean
+  title?: string
+}) {
 
   const [isEditing, setIsEditing] = useState(false)
-  const [companyName, setCompanyName] = useState(employer.companyName)
-  const [email, setEmail] = useState(employer.email)
-  const [about, setAbout] = useState(employer.about || '')
+  const [companyName, setCompanyName] = useState(employer?.companyName || '')
+  const [email, setEmail] = useState(employer?.email || '')
+  const [about, setAbout] = useState(employer?.about || '')
+  const [companyDescription, setCompanyDescription] = useState(employer?.companyDescription || '')
+  const [website, setWebsite] = useState(employer?.website || '')
+  const [phone, setPhone] = useState(employer?.phone || '')
+  const [address, setAddress] = useState(employer?.address || '')
+  const [industry, setIndustry] = useState(employer?.industry || '')
+  const [companySize, setCompanySize] = useState(employer?.companySize || '')
   const [image, setImage] = useState<File | null>(null)
   const [message, setMessage] = useState('')
-  const [currentImageUrl, setCurrentImageUrl] = useState(employer.imageUrl)
+  const [currentImageUrl, setCurrentImageUrl] = useState(employer?.imageUrl || null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    setIsSubmitting(true)
     try {
       const formData = new FormData()
       formData.append('companyName', companyName)
       formData.append('email', email)
       formData.append('about', about)
+      formData.append('companyDescription', companyDescription)
+      formData.append('website', website)
+      formData.append('phone', phone)
+      formData.append('address', address)
+      formData.append('industry', industry)
+      formData.append('companySize', companySize)
       if (image) {
         formData.append('image', image)
       }
@@ -38,8 +81,8 @@ export default function EmployerProfileClient({ employer, className, showEdit = 
       })
       if (res.ok) {
         const data = await res.json()
-        setCurrentImageUrl(data.employer.imageUrl)
-        setMessage('Profile updated successfully.')
+        setCurrentImageUrl(data.employer?.imageUrl || null)
+        setMessage('Profile updated successfully!')
         setIsEditing(false)
       } else {
         const data = await res.json()
@@ -48,97 +91,373 @@ export default function EmployerProfileClient({ employer, className, showEdit = 
     } catch (error) {
       console.error('Error updating profile:', error)
       setMessage('Network error. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const handleCancel = () => {
+    setCompanyName(employer?.companyName || '')
+    setEmail(employer?.email || '')
+    setAbout(employer?.about || '')
+    setCompanyDescription(employer?.companyDescription || '')
+    setWebsite(employer?.website || '')
+    setPhone(employer?.phone || '')
+    setAddress(employer?.address || '')
+    setIndustry(employer?.industry || '')
+    setCompanySize(employer?.companySize || '')
+    setImage(null)
+    setMessage('')
+    setIsEditing(false)
+  }
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      setImage(file)
+      // Create a preview URL for the new image
+      const previewUrl = URL.createObjectURL(file)
+      setCurrentImageUrl(previewUrl)
     }
   }
 
   return (
-    <div className="mx-auto max-w-3xl bg-gradient-to-r from-cyan-500/70 to-purple-500/70 border border-cyan-500/30 text-gray-800 p-8 rounded-xl shadow-xl">
-      <h2 className="text-2xl font-bold mb-4 text-foreground">{title || 'Employer Profile'}</h2>
+    <div className={`space-y-6 ${className}`}>
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <h2 className="heading-lg text-foreground">{title}</h2>
+        {showEdit && !isEditing && (
+          <button
+            onClick={() => setIsEditing(true)}
+            className="btn btn-outline flex items-center gap-2"
+          >
+            <Edit className="w-4 h-4" />
+            Edit Profile
+          </button>
+        )}
+      </div>
+
+      {message && (
+        <div className={`p-4 rounded-lg ${
+          message.includes('success')
+            ? 'bg-green-50 text-green-700 border border-green-200'
+            : 'bg-red-50 text-red-700 border border-red-200'
+        }`}>
+          <div className="flex items-center gap-2">
+            {message.includes('success') ? (
+              <Save className="w-4 h-4" />
+            ) : (
+              <X className="w-4 h-4" />
+            )}
+            <span className="text-sm">{message}</span>
+          </div>
+        </div>
+      )}
+
       {!isEditing ? (
-        <>
-          <div className="mb-4">
-            {currentImageUrl && (
-              <>
-                <img
-                  src={currentImageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : currentImageUrl}
-                  alt="Company Logo"
-                  className="w-32 h-32 object-cover rounded mb-2"
-                  onError={(e) => {
-                    e.currentTarget.src = '/default-company-logo.png'; // Replace with your default image path
-                  }}
-                />
-              </>
-            )}
-            {!currentImageUrl && (
-              <p className="mb-4 text-muted-foreground">No logo uploaded</p>
-            )}
-            <div>
-              <label className="block font-semibold mb-1 text-foreground" htmlFor="companyName">Company Name</label>
-              <div className="border border-border p-2 rounded bg-card text-foreground">{companyName}</div>
+        /* View Mode */
+        <div className="card p-6">
+          <div className="flex flex-col md:flex-row gap-6">
+            {/* Company Logo */}
+            <div className="flex-shrink-0">
+              <div className="relative">
+                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                  {currentImageUrl ? (
+                    <img
+                      src={currentImageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : currentImageUrl}
+                      alt="Company Logo"
+                      className="w-24 h-24 rounded-xl object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = '/default-company-logo.png'
+                      }}
+                    />
+                  ) : (
+                    <Building className="w-12 h-12 text-white" />
+                  )}
+                </div>
+              </div>
             </div>
-            <div>
-              <label className="block font-semibold mb-1 text-foreground" htmlFor="email">Email</label>
-              <div className="border border-border p-2 rounded bg-card text-foreground">{email}</div>
-            </div>
-            <div>
-              <label className="block font-semibold mb-1 text-foreground" htmlFor="about">About</label>
-              <div className="border border-border p-2 rounded bg-card text-foreground">{about || 'No description provided'}</div>
+
+            {/* Company Info */}
+            <div className="flex-1 space-y-4">
+              <div>
+                <h3 className="text-xl font-semibold text-foreground mb-2">{companyName}</h3>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Mail className="w-4 h-4" />
+                  <span>{email}</span>
+                </div>
+                {employer?.approved && (
+                  <div className="flex items-center gap-2 text-green-600 mt-2">
+                    <CheckCircle className="w-4 h-4" />
+                    <span className="text-sm font-medium">Verified Employer</span>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
+                  <User className="w-4 h-4" />
+                  About Company
+                </h4>
+                <p className="text-muted-foreground leading-relaxed">
+                  {companyDescription || about || 'No description provided. Add information about your company to attract more candidates.'}
+                </p>
+              </div>
+
+              {/* Additional Details */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-border">
+                <div>
+                  <span className="text-sm font-medium text-foreground">Industry:</span>
+                  <p className="text-muted-foreground">{industry || 'Not specified'}</p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-foreground">Company Size:</span>
+                  <p className="text-muted-foreground">{companySize || 'Not specified'}</p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-foreground">Website:</span>
+                  <p className="text-muted-foreground">
+                    {website ? (
+                      <a href={website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                        {website}
+                      </a>
+                    ) : 'Not provided'}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-foreground">Phone:</span>
+                  <p className="text-muted-foreground">{phone || 'Not provided'}</p>
+                </div>
+                <div className="md:col-span-2">
+                  <span className="text-sm font-medium text-foreground">Address:</span>
+                  <p className="text-muted-foreground">{address || 'Not provided'}</p>
+                </div>
+              </div>
+
+              {/* Stats */}
+              {employer?.jobs && employer.jobs.length > 0 && (
+                <div className="pt-4 border-t border-border">
+                  <h4 className="font-semibold text-foreground mb-3">Company Stats</h4>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center p-3 bg-muted rounded-lg">
+                      <div className="text-2xl font-bold text-foreground">{employer.jobs.length}</div>
+                      <div className="text-sm text-muted-foreground">Active Jobs</div>
+                    </div>
+                    <div className="text-center p-3 bg-muted rounded-lg">
+                      <div className="text-2xl font-bold text-foreground">
+                        {employer.jobs.reduce((acc, job) => acc + (job._count?.applications || 0), 0)}
+                      </div>
+                      <div className="text-sm text-muted-foreground">Total Applications</div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-          {showEdit && <button onClick={() => setIsEditing(true)} className="secondaryButton-dark">Edit Profile</button>}
-        </>
+        </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block font-semibold mb-1 text-foreground">Company Logo</label>
-            <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef}
-              onChange={e => setImage(e.target.files?.[0] || null)}
-              className="hidden"
-              id="imageInput"
-            />
+        /* Edit Mode */
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Logo Upload Card */}
+          <div className="card p-6">
+            <h3 className="text-lg font-semibold text-foreground mb-4">Company Logo</h3>
+            <div className="flex items-center gap-6">
+              <div className="relative">
+                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                  {currentImageUrl ? (
+                    <img
+                      src={currentImageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : currentImageUrl}
+                      alt="Company Logo"
+                      className="w-24 h-24 rounded-xl object-cover"
+                      onError={(e) => {
+                        e.currentTarget.src = '/default-company-logo.png'
+                      }}
+                    />
+                  ) : (
+                    <Building className="w-12 h-12 text-white" />
+                  )}
+                </div>
+                <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                  <Camera className="w-4 h-4 text-white" />
+                </div>
+              </div>
+
+              <div className="flex-1">
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  onChange={handleImageChange}
+                  className="hidden"
+                  id="imageInput"
+                />
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="btn btn-outline flex items-center gap-2"
+                  >
+                    <Upload className="w-4 h-4" />
+                    {currentImageUrl ? 'Change Logo' : 'Upload Logo'}
+                  </button>
+                  {image && (
+                    <p className="text-sm text-muted-foreground">
+                      Selected: <span className="font-medium text-foreground">{image.name}</span>
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Recommended: Square image, 500x500px, PNG or JPG
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Company Details Card */}
+          <div className="card p-6">
+            <h3 className="text-lg font-semibold text-foreground mb-4">Company Information</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="companyName">
+                  Company Name *
+                </label>
+                <input
+                  id="companyName"
+                  type="text"
+                  value={companyName}
+                  onChange={e => setCompanyName(e.target.value)}
+                  required
+                  className="input"
+                  placeholder="Enter your company name"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="email">
+                  Email Address *
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                  className="input"
+                  placeholder="company@example.com"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="companyDescription">
+                  Company Description
+                </label>
+                <textarea
+                  id="companyDescription"
+                  value={companyDescription}
+                  onChange={e => setCompanyDescription(e.target.value)}
+                  className="input resize-none"
+                  rows={4}
+                  placeholder="Describe your company, culture, mission, and what makes you a great place to work..."
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="industry">
+                    Industry
+                  </label>
+                  <input
+                    id="industry"
+                    type="text"
+                    value={industry}
+                    onChange={e => setIndustry(e.target.value)}
+                    className="input"
+                    placeholder="e.g., Technology, Healthcare"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="companySize">
+                    Company Size
+                  </label>
+                  <input
+                    id="companySize"
+                    type="text"
+                    value={companySize}
+                    onChange={e => setCompanySize(e.target.value)}
+                    className="input"
+                    placeholder="e.g., 50-100 employees"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="website">
+                    Website
+                  </label>
+                  <input
+                    id="website"
+                    type="url"
+                    value={website}
+                    onChange={e => setWebsite(e.target.value)}
+                    className="input"
+                    placeholder="https://www.company.com"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="phone">
+                    Phone Number
+                  </label>
+                  <input
+                    id="phone"
+                    type="tel"
+                    value={phone}
+                    onChange={e => setPhone(e.target.value)}
+                    className="input"
+                    placeholder="+1 (555) 123-4567"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="address">
+                  Company Address
+                </label>
+                <textarea
+                  id="address"
+                  value={address}
+                  onChange={e => setAddress(e.target.value)}
+                  className="input resize-none"
+                  rows={3}
+                  placeholder="Enter your company address"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-3 justify-end">
             <button
               type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="secondaryButton-dark"
+              onClick={handleCancel}
+              className="btn btn-outline flex items-center gap-2"
             >
-              Change Photo
+              <X className="w-4 h-4" />
+              Cancel
             </button>
-            {image && <p className="text-sm text-muted-foreground mb-2">Selected: {image.name}</p>}
-            {currentImageUrl && (
-              <img
-                src={currentImageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : currentImageUrl}
-                alt="Current Logo"
-                className="w-16 h-16 object-cover rounded mt-2"
-                onError={(e) => {
-                  e.currentTarget.src = '/default-company-logo.png'; // Replace with your default image path
-                }}
-              />
-            )}
-            </div>
-          <div>
-            <label className="block font-semibold mb-1 text-foreground" htmlFor="companyName">Company Name</label>
-            <input id="companyName" type="text" value={companyName} onChange={e => setCompanyName(e.target.value)} required className="w-full border border-border p-2 rounded bg-card text-foreground" />
-          </div>
-          <div>
-            <label className="block font-semibold mb-1 text-foreground" htmlFor="email">Email</label>
-            <input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} required className="w-full border border-border p-2 rounded bg-card text-foreground" />
-          </div>
-          <div>
-            <label className="block font-semibold mb-1 text-foreground" htmlFor="about">About</label>
-            <textarea id="about" value={about} onChange={e => setAbout(e.target.value)} className="w-full border border-border p-2 rounded bg-card text-foreground" rows={4} />
-          </div>
-          <div className="flex space-x-2">
-            <button type="submit" className="secondaryButton-dark">Save Changes</button>
-            <button type="button" onClick={() => setIsEditing(false)} className="secondaryButton-dark">Cancel</button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="btn btn-primary flex items-center gap-2"
+            >
+              <Save className="w-4 h-4" />
+              {isSubmitting ? 'Saving...' : 'Save Changes'}
+            </button>
           </div>
         </form>
       )}
-      {message && <p className="mt-2 text-sm text-muted-foreground">{message}</p>}
-
-
     </div>
   )
 }

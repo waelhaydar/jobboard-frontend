@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { formatDistanceToNow } from 'date-fns'
 import { MapPin, Clock, DollarSign, Building2, Briefcase, Users } from 'lucide-react'
-import { useState } from 'react'
+import React, { useState } from 'react'
 
 interface Job {
   id: string
@@ -27,93 +27,50 @@ interface JobCardProps {
   onError?: (error: string) => void
 }
 
-export default function JobCard({ job, isLoading = false, onError }: JobCardProps) {
+const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) => {
   const [imageError, setImageError] = useState(false)
 
-  const iconColorClass = {
-    cyan: 'text-cyan-400',
-    purple: 'text-purple-400',
-    pink: 'text-pink-400'
-  }
-
-  // 🌈 Dynamic gradient class based on category
-  const getCategoryGradient = (category: string) => {
-    return category ? `category-${category}` : ''
-  }
-
-  const formatSalary = (salary: number | undefined) => {
-    if (!salary || isNaN(salary)) return 'Salary not specified'
-    return `$${salary.toLocaleString()}/month`
-  }
-
-  const formatDate = (date: Date | string | undefined) => {
-    if (!date) return 'Recently posted'
-    try {
-      return formatDistanceToNow(new Date(date), { addSuffix: true })
-    } catch {
-      return 'Recently posted'
-    }
-  }
-
-  if (isLoading) {
-    return (
-      <div className="glass-dark p-6 animate-pulse">
-        <div className="space-y-4">
-          <div className="h-6 bg-white/10 rounded-lg w-3/4"></div>
-          <div className="h-4 bg-white/10 rounded-lg w-1/2"></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="h-4 bg-white/10 rounded-lg"></div>
-            <div className="h-4 bg-white/10 rounded-lg"></div>
-            <div className="h-4 bg-white/10 rounded-lg"></div>
-            <div className="h-4 bg-white/10 rounded-lg"></div>
-          </div>
-          <div className="flex justify-between items-center pt-2">
-            <div className="h-3 bg-white/10 rounded-lg w-1/3"></div>
-            <div className="h-4 bg-white/10 rounded-lg w-1/4"></div>
-          </div>
-        </div>
-      </div>
-    )
+  const formatDate = (date: Date | string) => {
+    if (!date) return 'N/A'
+    const d = typeof date === 'string' ? new Date(date) : date
+    return formatDistanceToNow(d, { addSuffix: true })
   }
 
   return (
-    <Link href={`/jobs/${job.slug}`} className="group block">
-      <article className="glass-dark cursor-pointer transition-all duration-500 hover:scale-105 hover:-translate-y-2 hover:shadow-cyan-500/20 relative overflow-hidden flex">
-
-        {/* 🌈 Category vertical label with gradient background */}
+    <Link href={`/jobs/${job.slug}`} className="block">
+      <article className="relative p-6 rounded-xl bg-card border border-border shadow-sm hover:shadow-md transition-all duration-300 group">
         {job.category && (
-          <div className={`w-8 flex-shrink-0 flex items-center justify-center ${getCategoryGradient(job.category)}`}>
-            <span className="transform -rotate-90 whitespace-nowrap tracking-wide">
-              {job.category.replace('_', ' ')}
-            </span>
-          </div>
+          <span className="absolute top-0 right-4 px-3 py-1 rounded-lg text-xs font-bold bg-secondary text-secondary-foreground uppercase tracking-wide transform -translate-y-1/2 z-20">
+            {job.category.replace('_', ' ')}
+          </span>
         )}
-
-        <div className="p-6 flex flex-col flex-1">
+        
+        <div className="p-0 flex flex-col flex-1">
           <div className="mb-3">
-            <h3 className="text-xl font-bold text-white line-clamp-2 group-hover:text-cyan-400 transition-colors duration-300">
+            <h3 className="text-xl font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300">
               {job.title}
             </h3>
           </div>
+          
           <div className="flex items-start justify-between flex-1">
             <div className="flex-1 space-y-3 mb-4">
-              <div className="flex items-center text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
-                <MapPin className={`w-4 h-4 mr-2 ${iconColorClass.cyan} flex-shrink-0`} />
+              <div className="flex items-center text-sm text-muted-foreground">
+                <MapPin className="w-4 h-4 mr-2 text-primary flex-shrink-0" />
                 <span className="font-medium">{job.location || 'Remote'}</span>
               </div>
 
-              <div className="flex items-center text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
-                <Briefcase className={`w-4 h-4 mr-2 ${iconColorClass.purple} flex-shrink-0`} />
+              <div className="flex items-center text-sm text-muted-foreground">
+                <Briefcase className="w-4 h-4 mr-2 text-secondary flex-shrink-0" />
                 <span className="font-medium">Job Type: {job.jobType?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified'}</span>
               </div>
 
-              <div className="flex items-center text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
-                <Clock className={`w-4 h-4 mr-2 ${iconColorClass.pink} flex-shrink-0`} />
+              <div className="flex items-center text-sm text-muted-foreground">
+                <Clock className="w-4 h-4 mr-2 text-accent flex-shrink-0" />
                 <span className="font-medium">Experience: {job.experience?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified'}</span>
               </div>
 
-              <div className="flex items-center text-sm text-gray-400 group-hover:text-gray-300 transition-colors duration-200">
-                <Building2 className={`w-4 h-4 mr-2 ${iconColorClass.cyan} flex-shrink-0`} />
+              <div className="flex items-center text-sm text-muted-foreground">
+                <Building2 className="w-4 h-4 mr-2 text-primary flex-shrink-0" />
                 <span className="font-semibold">{job.employer?.companyName}</span>
               </div>
             </div>
@@ -126,21 +83,21 @@ export default function JobCard({ job, isLoading = false, onError }: JobCardProp
                     alt={job.employer.companyName}
                     width={56}
                     height={56}
-                    className="object-cover rounded-xl shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl"
+                    className="object-cover rounded-lg border border-border transition-all duration-300 group-hover:scale-105"
                     onError={() => setImageError(true)}
                   />
                 </div>
               )}
 
               {job.basicMonthlySalaryUSD !== undefined && job.basicMonthlySalaryUSD !== null && (
-                <div className="flex items-center text-sm font-bold text-cyan-400 mb-2 px-3 py-1 bg-cyan-500/10 rounded-full">
+                <div className="flex items-center text-sm font-bold text-primary mb-2 px-3 py-1 bg-primary/10 rounded-full">
                   <DollarSign className="w-4 h-4 mr-1" />
-                  <span>{job.basicMonthlySalaryUSD.toLocaleString()}</span>
+                  <span>${job.basicMonthlySalaryUSD.toLocaleString()}</span>
                 </div>
               )}
 
               {job.createdAt && (
-                <div className="flex items-center gap-2 text-xs text-gray-500 bg-black/30 px-2 py-1 rounded-full">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-2 py-1 rounded-full">
                   <Users className="w-3 h-3" />
                   <span>{formatDate(job.createdAt)}</span>
                 </div>
@@ -150,21 +107,21 @@ export default function JobCard({ job, isLoading = false, onError }: JobCardProp
         </div>
 
         {/* Hover overlay effect */}
-        <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-xl" />
 
         {/* Error State */}
         {onError && (
-          <div className="absolute inset-0 bg-red-500/10 backdrop-blur-sm border border-red-500/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <div className="absolute inset-0 bg-destructive/10 backdrop-blur-sm border border-destructive/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl">
             <div className="text-center p-4">
-              <div className="text-red-400 mb-2 text-2xl">⚠️</div>
-              <p className="text-sm text-red-400 font-medium">Failed to load job details</p>
+              <div className="text-destructive mb-2 text-2xl">⚠️</div>
+              <p className="text-sm text-destructive font-medium">Failed to load job details</p>
               <button
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
                   onError('Job loading failed')
                 }}
-                className="text-xs text-red-400 hover:text-red-300 hover:underline mt-2 font-medium transition-colors"
+                className="bg-destructive text-white px-3 py-1 rounded-lg text-sm font-medium hover:bg-destructive/90 transition-colors mt-2"
               >
                 Retry
               </button>
@@ -175,3 +132,5 @@ export default function JobCard({ job, isLoading = false, onError }: JobCardProp
     </Link>
   )
 }
+
+export default JobCard

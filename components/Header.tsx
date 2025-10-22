@@ -1,3 +1,4 @@
+// components/Header.tsx
 'use client'
 
 import React from 'react'
@@ -6,7 +7,6 @@ import { useAuthModal } from '../components/AuthModalContext'
 import CryptoMarketWidget from './CryptoMarketWidget'
 import Breadcrumbs from './Breadcrumbs'
 import { usePathname } from 'next/navigation'
-
 import { UserType } from '../app/constants/menuConfig'
 
 interface HeaderProps {
@@ -14,13 +14,14 @@ interface HeaderProps {
   userType: UserType
   employerApproved: boolean | null
   isPending?: boolean
+  applicationTitle?: string
+  candidateName?: string
 }
 
-export default function Header({ isSignedIn, userType, employerApproved, isPending = false }: HeaderProps) {
+export default function Header({ isSignedIn, userType, employerApproved, isPending = false, applicationTitle, candidateName }: HeaderProps) {
   const { openModal } = useAuthModal()
   const pathname = usePathname()
 
-  // Use context with optional chaining to handle cases where provider is not available
   let isInApplicationForm = false
   let jobSlug: string | null = null
   try {
@@ -29,27 +30,37 @@ export default function Header({ isSignedIn, userType, employerApproved, isPendi
     isInApplicationForm = context?.isInApplicationForm || false
     jobSlug = context?.jobSlug || null
   } catch (error) {
-    // Context not available, use default value
     isInApplicationForm = false
     jobSlug = null
   }
 
+  // For application detail pages, the data will be passed from the page component
+  // We can't fetch it here because this is a header component used across the app
+
   return (
-    <div className="glass-dark mb-16">
-      <CryptoMarketWidget />
-
-
-      <TopMenu
-        isSignedIn={isSignedIn}
-        userType={userType}
-        employerApproved={employerApproved}
-        onOpenModal={openModal}
-        isFixed={false}
-        isInApplicationForm={isInApplicationForm}
-        isPending={isPending}
+    <header className="bg-card/95 backdrop-blur-md border-b border-border sticky top-0 z-50 shadow-sm">
+      <div className="max-w-7xl mx-auto">
        
-      />
-      {pathname !== '/' && <Breadcrumbs pathname={pathname} jobSlug={jobSlug} />}
-    </div>
+        
+        <TopMenu
+          isSignedIn={isSignedIn}
+          userType={userType}
+          employerApproved={employerApproved}
+          onOpenModal={openModal}
+          isFixed={false}
+          isInApplicationForm={isInApplicationForm}
+          isPending={isPending}
+        />
+        
+      {pathname.startsWith('/employer/applications') && (
+        <Breadcrumbs
+          pathname={pathname}
+          jobSlug={jobSlug}
+          applicationTitle={applicationTitle}
+          candidateName={candidateName}
+        />
+      )}
+      </div>
+    </header>
   )
 }

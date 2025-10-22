@@ -12,7 +12,6 @@ import { getEntityFromToken } from '../lib/auth'
 import { cookies } from 'next/headers'
 import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
-import WireGlowWaves from '../components/WireGlowWaves'
 import { UserType } from './constants/menuConfig'
 
 // Lazy load client-side components
@@ -30,16 +29,31 @@ export const metadata: Metadata = {
     default: 'JobBoard - Find Your Dream Job',
     template: '%s | JobBoard'
   },
-  description: 'Discover opportunities from verified employers — local-first, private hiring.',
+  description: 'Discover opportunities from verified employers — local-first, private hiring with modern technology.',
+  keywords: ['jobs', 'careers', 'hiring', 'employment', 'recruitment'],
+  authors: [{ name: 'JobBoard Team' }],
+  creator: 'JobBoard',
+  publisher: 'JobBoard',
+  robots: 'index, follow',
+  openGraph: {
+    type: 'website',
+    siteName: 'JobBoard',
+    title: 'JobBoard - Find Your Dream Job',
+    description: 'Discover opportunities from verified employers',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'JobBoard - Find Your Dream Job',
+    description: 'Discover opportunities from verified employers',
+  },
   icons: { 
-    icon: '/favicon.svg',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg', type: 'image/svg+xml' }
+    ],
     apple: '/apple-touch-icon.png'
   },
   manifest: '/manifest.json',
-  keywords: ['jobs', 'careers', 'hiring', 'employment'],
-  authors: [{ name: 'JobBoard' }],
-  creator: 'JobBoard',
-  publisher: 'JobBoard',
   formatDetection: {
     email: false,
     address: false,
@@ -51,55 +65,60 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: '#06b6d4',
+  themeColor: '#b1f100',
+  colorScheme: 'light',
 }
 
 // --- Root Layout ---
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-  const isSignedIn = !!entity
-  const userType: UserType = (entity?.type as UserType) ?? null
-  const employerApproved = userType === 'employer' ? (entity as any)?.employer?.approved ?? null : null
-  const isPending = (entity?.type as string) === 'candidate_pending'
+  let isSignedIn = false
+  let userType: UserType = null
+  let employerApproved: boolean | null = null
+  let isPending = false
+
+  try {
+    const token = cookies().get('token')?.value
+    if (token) {
+      const entity = await getEntityFromToken(token)
+      isSignedIn = !!entity
+      userType = (entity?.type as UserType) ?? null
+      employerApproved = userType === 'employer' ? (entity as any)?.employer?.approved ?? null : null
+      isPending = (entity?.type as string) === 'candidate_pending'
+    }
+  } catch (error) {
+    console.error('Error parsing auth token:', error)
+    // Continue with default values
+  }
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
+      <body className="antialiased bg-background text-foreground">
         <PreloaderProvider>
           <AuthModalProvider isSignedIn={isSignedIn}>
             <ApplicationFormProvider>
-
-
               {/* Main Layout Structure */}
-              <div className="prismatic-container min-h-dvh">
-                {/* Background Elements */}
-                <div className="prismatic-aurora" aria-hidden="true" />
-                <div className="fixed-background" aria-hidden="true" />
-                <div className="fixed-overlay" aria-hidden="true" />
+              <div className="min-h-dvh flex flex-col">
+                {/* Header */}
+                <Header
+                  isSignedIn={isSignedIn}
+                  userType={userType}
+                  employerApproved={employerApproved}
+                  isPending={isPending}
+                />
 
-                {/* Main Content */}
-                <div className="main-content relative z-1">
-                  <Header
-                    isSignedIn={isSignedIn}
-                    userType={userType}
-                    employerApproved={employerApproved}
-                    isPending={isPending}
+                {/* Main Content - grows to fill space */}
+                <main id="main-content" className="flex-1">
+                  <Suspense fallback={
+                    <div className="flex items-center justify-center min-h-[400px]">
+                      <Preloader isLoading={true} size="lg" text="Loading..." />
+                    </div>
+                  }>
+                    {children}
+                  </Suspense>
+                </main>
 
-                  />
-
-                  <main id="main-content" className="min-h-[80dvh]">
-                    <Suspense fallback={
-                      <div className="flex items-center justify-center min-h-[400px]">
-                        <Preloader isLoading={true} size="lg" text="Loading content..." />
-                      </div>
-                    }>
-                      {children}
-                    </Suspense>
-                  </main>
-
-                  <Footer />
-                </div>
+                {/* Footer - pushed to bottom */}
+                <Footer />
               </div>
             </ApplicationFormProvider>
           </AuthModalProvider>

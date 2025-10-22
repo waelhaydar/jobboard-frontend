@@ -49,11 +49,11 @@ const WeatherWidget: FC = () => {
   }, [apiKey])
 
   if (loading) {
-    return <div className="p-4 bg-job-fill-background rounded-lg text-job-text-primary">Loading weather...</div>
+    return <div className="p-4 bg-background rounded-lg text-foreground">Loading weather...</div>
   }
 
   if (error) {
-    return <div className="p-4 bg-job-error-bg rounded-lg text-job-error-text">Error: {error}</div>
+    return <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive">Error: {error}</div>
   }
 
   if (!weather) {
@@ -65,13 +65,13 @@ const WeatherWidget: FC = () => {
   const isDay = weather.weather[0].icon.endsWith('d')
 
   return (
-    <div className="relative w-48 h-48 mx-auto bg-job-widget-background backdrop-blur-md border border-job-widget-border overflow-hidden flex items-center justify-center text-job-text-white">
+    <div className="relative w-48 h-48 mx-auto bg-card backdrop-blur-md border border-border overflow-hidden flex items-center justify-center text-foreground">
       {/* Earth texture effect */}
       {/* Removed green gradient overlay for black glass effect */}
       {/* <div className="absolute inset-0 bg-gradient-to-t from-green-600/20 to-transparent"></div> */}
 
       {/* Sun or Moon */}
-      <div className={`absolute top-4 right-4 w-8 h-8 ${isDay ? 'text-job-weather-sun' : 'text-job-weather-moon'} opacity-80`}>
+      <div className={`absolute top-4 right-4 w-8 h-8 ${isDay ? 'text-primary' : 'text-accent'} opacity-80`}>
         {isDay ? (
           <svg viewBox="0 0 24 24" fill="currentColor">
             <circle cx="12" cy="12" r="5"/>
@@ -107,8 +107,8 @@ const WeatherWidget: FC = () => {
       </div>
 
       {/* Floating particles for cool effect */}
-      <div className="absolute top-6 left-6 w-2 h-2 bg-job-weather-particle-light rounded-full animate-pulse"></div>
-      <div className="absolute bottom-8 right-8 w-1 h-1 bg-job-weather-particle-dark rounded-full animate-bounce"></div>
+      <div className="absolute top-6 left-6 w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+      <div className="absolute bottom-8 right-8 w-1 h-1 bg-accent rounded-full animate-bounce"></div>
     </div>
   )
 }

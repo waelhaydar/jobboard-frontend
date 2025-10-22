@@ -1,8 +1,8 @@
 'use client'
 import { useState } from 'react'
+import { Building, Mail, Lock, ArrowRight, CheckCircle, AlertCircle } from 'lucide-react'
 
-export default function Join(){
-
+export default function Join() {
   const [companyName, setCompanyName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -10,7 +10,7 @@ export default function Join(){
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
 
-  async function submit(e:any){
+  async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
     setSuccess('')
@@ -23,32 +23,161 @@ export default function Join(){
       })
       const data = await res.json()
       if(res.ok) {
-        setSuccess('Registration successful')
+        setSuccess('Registration successful! Your account is pending admin approval.')
         // Set token cookie and redirect or reload page to log in user
         document.cookie = `token=${data.token}; path=/; max-age=${7*24*60*60}`
-        window.location.href = '/'
-      } else setError(data.error || 'Register failed')
+        // Optional: Redirect after a short delay to show success message
+        setTimeout(() => {
+          window.location.href = '/'
+        }, 2000)
+      } else setError(data.error || 'Registration failed. Please try again.')
     } catch (err) {
-      setError('Network error')
+      setError('Network error. Please check your connection and try again.')
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="max-w-xl glass-dark p-6 rounded">
-      <h2 className="text-2xl font-bold text-foreground">Join as Employer</h2>
-      <form onSubmit={submit} className="mt-4">
-        <label className="block text-foreground">Company name<input value={companyName} onChange={e=>setCompanyName(e.target.value)} required className="border border-border bg-background text-foreground p-2 mt-1 w-full rounded"/></label>
-        <label className="block mt-2 text-foreground">Email<input value={email} onChange={e=>setEmail(e.target.value)} type="email" required className="border border-border bg-background text-foreground p-2 mt-1 w-full rounded"/></label>
-        <label className="block mt-2 text-foreground">Password<input value={password} onChange={e=>setPassword(e.target.value)} type="password" required className="border border-border bg-background text-foreground p-2 mt-1 w-full rounded"/></label>
-        {error && <p className="text-destructive mt-2">{error}</p>}
-        {success && <p className="text-green-600 mt-2">{success}</p>}
-        <button className="secondaryButton-dark mt-3 disabled:opacity-50 transition" disabled={loading}>
-          {loading ? 'Registering...' : 'Register'}
-        </button>
-      </form>
-      <p className="text-sm text-muted-foreground mt-2">An admin will review and approve your employer account.</p>
+    <div className="max-w-md mx-auto">
+      <div className="card p-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Building className="w-8 h-8 text-white" />
+          </div>
+          <h2 className="heading-lg text-foreground mb-2">Join as Employer</h2>
+          <p className="text-muted-foreground">
+            Create your employer account to start posting jobs
+          </p>
+        </div>
+
+        <form onSubmit={submit} className="space-y-6">
+          {/* Company Name Field */}
+          <div className="space-y-2">
+            <label htmlFor="companyName" className="block text-sm font-medium text-foreground">
+              Company Name *
+            </label>
+            <div className="relative">
+              <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <input
+                id="companyName"
+                type="text"
+                value={companyName}
+                onChange={e => setCompanyName(e.target.value)}
+                required
+                className="input pl-10"
+                placeholder="Enter your company name"
+                disabled={loading}
+              />
+            </div>
+          </div>
+
+          {/* Email Field */}
+          <div className="space-y-2">
+            <label htmlFor="email" className="block text-sm font-medium text-foreground">
+              Email Address *
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                className="input pl-10"
+                placeholder="your@company.com"
+                disabled={loading}
+              />
+            </div>
+          </div>
+
+          {/* Password Field */}
+          <div className="space-y-2">
+            <label htmlFor="password" className="block text-sm font-medium text-foreground">
+              Password *
+            </label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <input
+                id="password"
+                type="password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                className="input pl-10"
+                placeholder="Create a secure password"
+                disabled={loading}
+                minLength={6}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Password must be at least 6 characters long
+            </p>
+          </div>
+
+          {/* Status Messages */}
+          {error && (
+            <div className="flex items-center gap-2 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+              <p className="text-sm text-red-700">{error}</p>
+            </div>
+          )}
+
+          {success && (
+            <div className="flex items-center gap-2 p-4 bg-green-50 border border-green-200 rounded-lg">
+              <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
+              <p className="text-sm text-green-700">{success}</p>
+            </div>
+          )}
+
+          {/* Submit Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn btn-primary btn-lg w-full flex items-center justify-center gap-2"
+          >
+            {loading ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                Creating Account...
+              </>
+            ) : (
+              <>
+                Create Employer Account
+                <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+
+          {/* Footer Note */}
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground">
+              Your account will be reviewed and approved by an administrator before you can post jobs.
+            </p>
+          </div>
+        </form>
+
+        {/* Additional Info */}
+        <div className="mt-8 pt-6 border-t border-border">
+          <h3 className="text-sm font-semibold text-foreground mb-3">What's next?</h3>
+          <div className="space-y-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-primary rounded-full"></div>
+              <span>Submit your registration</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-primary rounded-full"></div>
+              <span>Wait for admin approval (usually within 24 hours)</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-primary rounded-full"></div>
+              <span>Start posting jobs and hiring talent</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

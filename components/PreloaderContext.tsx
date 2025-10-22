@@ -7,6 +7,7 @@ interface PreloaderContextType {
   showPreloader: (text?: string) => void
   hidePreloader: () => void
   loadingText: string
+  withPreloader: <T>(promise: Promise<T>, text?: string) => Promise<T>
 }
 
 const PreloaderContext = createContext<PreloaderContextType | undefined>(undefined)
@@ -29,13 +30,28 @@ export function PreloaderProvider({ children }: PreloaderProviderProps) {
     setLoadingText('Loading...')
   }
 
+  // Utility function to wrap async operations with preloader
+  const withPreloader = async <T,>(
+    promise: Promise<T>,
+    text: string = 'Loading...'
+  ): Promise<T> => {
+    showPreloader(text)
+    try {
+      const result = await promise
+      return result
+    } finally {
+      hidePreloader()
+    }
+  }
+
   return (
     <PreloaderContext.Provider
       value={{
         isLoading,
         showPreloader,
         hidePreloader,
-        loadingText
+        loadingText,
+        withPreloader
       }}
     >
       {children}

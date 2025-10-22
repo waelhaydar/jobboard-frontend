@@ -31,6 +31,8 @@
     "next": "^14.2.32",
     "next-auth": "^4.24.11",
     "node-fetch": "^3.3.2",
+    "node-mailjet": "^6.0.9",
+    "nodemailer": "^6.10.1",
     "officeparser": "^5.2.1",
     "or": "^0.2.0",
     "pdf-parse": "1.1.1",

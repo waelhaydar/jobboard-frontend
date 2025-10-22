@@ -5,6 +5,33 @@ import { createSlug } from '../../../../lib/utils'
 import { JobType, JobCategory } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
+
+export async function GET(req: Request) {
+  try {
+    const authResult = await authMiddleware(req as any)
+    if ('status' in authResult && authResult.status === 401) return authResult
+    if (authResult.type !== 'employer' || !authResult.employer || !authResult.employer.approved) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const jobs = await prisma.job.findMany({
+      where: { employerId: authResult.employer.id },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        location: true,
+        slug: true
+      }
+    })
+
+    return NextResponse.json({ jobs })
+  } catch (error) {
+    console.error('Error fetching jobs:', error)
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+  }
+}
+
 export async function POST(req: Request){
   try {
     const authResult = await authMiddleware(req as any)

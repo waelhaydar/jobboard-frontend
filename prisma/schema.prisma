@@ -2,50 +2,61 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// prisma/schema.prisma
 datasource db {
   provider  = "postgresql"
-  url  	    = env("DATABASE_POSTGRES_PRISMA_URL")
+  url       = env("DATABASE_POSTGRES_PRISMA_URL")
   directUrl = env("DATABASE_POSTGRES_URL_NON_POOLING")
 }
 
 model Admin {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String?
-  password  String
-  createdAt DateTime @default(now())
+  id               Int       @id @default(autoincrement())
+  email            String    @unique
+  name             String?
+  password         String
+  createdAt        DateTime  @default(now())
+  resetToken       String?
+  resetTokenExpiry DateTime?
 }
 
 model Candidate {
-  id              Int            @id @default(autoincrement())
-  email           String         @unique
-  password        String
-  resumeUrl       String?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  name            String?
-  address         String?
-  dob             DateTime?
-  lastJobLocation String?
-  lastJobPosition String?
-  mobileNumber    String?
-  applications    Application[]
-  notifications   Notification[]
+  id               Int            @id @default(autoincrement())
+  email            String         @unique
+  password         String
+  resumeUrl        String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  name             String?
+  address          String?
+  dob              DateTime?
+  lastJobLocation  String?
+  lastJobPosition  String?
+  mobileNumber     String?
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  applications     Application[]
+  notifications    Notification[]
 }
 
 model Employer {
-  id            Int            @id @default(autoincrement())
-  companyName   String
-  email         String         @unique
-  password      String
-  approved      Boolean        @default(false)
-  createdAt     DateTime       @default(now())
-  imageUrl      String?
-  about         String?
-  applications  Application[]
-  jobs          Job[]
-  notifications Notification[]
+  id               Int            @id @default(autoincrement())
+  companyName      String
+  email            String         @unique
+  password         String
+  approved         Boolean        @default(false)
+  createdAt        DateTime       @default(now())
+  imageUrl         String?
+  about            String?
+  companyDescription String?
+  website          String?
+  phone            String?
+  address          String?
+  industry         String?
+  companySize      String?
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  applications     Application[]
+  jobs             Job[]
+  notifications    Notification[]
 }
 
 model Job {

@@ -36,9 +36,9 @@ export default function PreloaderDemo() {
   }
 
   return (
-    <div className="text-white bg-job-card-background p-6 rounded-lg shadow-job-card">
-      <h3 className="text-lg font-semibold mb-4 text-job-text-primary">Preloader Demo</h3>
-      <p className="text-job-text-muted mb-4">
+    <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg">
+      <h3 className="text-lg font-semibold mb-4 text-foreground">Preloader Demo</h3>
+      <p className="text-muted-foreground mb-4">
         Click the buttons below to see the preloader in action:
       </p>
 
@@ -46,7 +46,7 @@ export default function PreloaderDemo() {
         <button
           onClick={() => handleDemoClick('data')}
           disabled={demoLoading}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Load Data
         </button>
@@ -54,7 +54,7 @@ export default function PreloaderDemo() {
         <button
           onClick={() => handleDemoClick('save')}
           disabled={demoLoading}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Save Changes
         </button>
@@ -62,7 +62,7 @@ export default function PreloaderDemo() {
         <button
           onClick={() => handleDemoClick('process')}
           disabled={demoLoading}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Process
         </button>
@@ -70,7 +70,7 @@ export default function PreloaderDemo() {
         <button
           onClick={() => handleDemoClick('custom')}
           disabled={demoLoading}
-          className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Custom Message
         </button>

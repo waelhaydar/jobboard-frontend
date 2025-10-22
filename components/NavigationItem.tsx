@@ -6,25 +6,33 @@ interface NavigationItemProps {
   label: string
   isLogo?: boolean
   onAccessDenied: () => void
+  className?: string
+  icon?: React.ReactNode
+  isActive?: boolean
 }
 
 export const NavigationItem: React.FC<NavigationItemProps> = ({
   href,
   label,
   isLogo = false,
-  onAccessDenied
+  onAccessDenied,
+  className = '',
+  icon,
+  isActive = false
 }) => (
   <LinkGuard 
     href={href} 
     onAccessDenied={onAccessDenied}
     className={`
-      transition-colors cursor-pointer
+      transition-all duration-200 cursor-pointer flex items-center gap-2
       ${isLogo 
-        ? 'text-3xl font-bold bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent hover:scale-105 transition-transform duration-300' 
-        : 'text-foreground text-lg hover:text-foreground/80'
+        ? 'text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent hover:scale-105' 
+        : `text-foreground hover:text-primary ${isActive ? 'text-primary font-medium' : 'text-muted-foreground hover:text-foreground'}`
       }
+      ${className}
     `}
   >
+    {icon && <span className="flex-shrink-0">{icon}</span>}
     {label}
   </LinkGuard>
 )

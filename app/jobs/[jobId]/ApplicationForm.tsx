@@ -223,98 +223,118 @@ const ResumeSelector = ({
   uploadSuccess?: boolean
 }) => {
   if (loading) {
-    return <div className="text-sm text-gray-500">Loading resumes...</div>
+    return (
+      <div className="flex items-center justify-center py-4">
+        <div className="text-sm text-muted-foreground">Loading resumes...</div>
+      </div>
+    )
   }
 
-    return (
-      <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Select Resume:</label>
-            {(selectedResumePath && resumes.find(r => r.path === selectedResumePath)) && (
-              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                Current CV: {resumes.find(r => r.path === selectedResumePath)?.name}
-              </div>
-            )}
-            {resumeFile && (
-              <div className="text-sm text-gray-600 dark:text-gray-400 mb-2">
-                Current CV: {resumeFile.name}
-              </div>
-            )}
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <label className="text-sm font-medium text-foreground">Select Resume</label>
+        {(selectedResumePath && resumes.find(r => r.path === selectedResumePath)) && (
+          <div className="badge badge-primary">
+            Current CV: {resumes.find(r => r.path === selectedResumePath)?.name}
+          </div>
+        )}
+        {resumeFile && (
+          <div className="badge badge-secondary">
+            Current CV: {resumeFile.name}
+          </div>
+        )}
+      </div>
 
       {resumes.length > 0 ? (
         <div className="space-y-3">
           {resumes.map((resume) => (
-            <div key={resume.path} className="flex items-start">
+            <div key={resume.path} className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-muted transition-colors">
               <input
                 id={resume.path}
                 name="resumeOption"
                 type="radio"
-                className="focus:ring-blue-500 h-4 w-4 text-blue-600 border-gray-300 dark:border-gray-600 mt-1"
+                className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border"
                 checked={selectedResumePath === resume.path}
                 onChange={() => onResumeSelect(resume.path)}
                 disabled={loading}
               />
-              <label htmlFor={resume.path} className="ml-3 block text-sm text-gray-900 dark:text-white">
-                <span className="font-medium">{resume.name}</span>
-                <span className="text-gray-500 dark:text-gray-400 block">
+              <label htmlFor={resume.path} className="flex-1 cursor-pointer">
+                <div className="font-medium text-foreground">{resume.name}</div>
+                <div className="text-sm text-muted-foreground">
                   Uploaded: {new Date(resume.uploadedAt).toLocaleDateString()}
-                </span>
+                </div>
               </label>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">No existing resumes found. Please upload a new one.</p>
+        <div className="text-center py-4 border-2 border-dashed border-border rounded-lg">
+          <p className="text-sm text-muted-foreground">No existing resumes found. Please upload a new one.</p>
+        </div>
       )}
 
-      <div className="mt-3 border-t pt-3">
-          <input
-            name="resume"
-            type="file"
-            accept=".pdf,.docx"
-            className="block w-full text-sm text-gray-900 dark:text-white border border-gray-300 dark:border-gray-600 rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-800 focus:outline-none p-2"
-            onChange={(e) => {
-              const file = e.target.files?.[0] || null
-              if (file) {
-                onFileUpload(file)
-              }
-            }}
-            disabled={loading || uploadingResume}
-          />
-          {uploadingResume && (
-            <div className="mt-2 flex items-center text-sm text-blue-600">
-              <svg className="animate-spin -ml-1 mr-3 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      <div className="space-y-3 pt-4 border-t border-border">
+        <label className="text-sm font-medium text-foreground">Upload New Resume</label>
+        <input
+          name="resume"
+          type="file"
+          accept=".pdf,.docx"
+          className="input cursor-pointer file:btn file:btn-outline file:btn-sm"
+          onChange={(e) => {
+            const file = e.target.files?.[0] || null
+            if (file) {
+              onFileUpload(file)
+            }
+          }}
+          disabled={loading || uploadingResume}
+        />
+        
+        {uploadingResume && (
+          <div className="flex items-center space-x-2 text-sm text-primary">
+            <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
+            <span>Uploading resume...</span>
+          </div>
+        )}
+        
+        {uploadSuccess && (
+          <div className="flex items-center space-x-2 text-sm text-green-600">
+            <div className="h-4 w-4 bg-green-600 rounded-full flex items-center justify-center">
+              <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
               </svg>
-              Uploading resume...
             </div>
-          )}
-          {uploadSuccess && (
-            <div className="mt-2 flex items-center text-sm text-green-600">
-              <svg className="mr-2 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Resume uploaded successfully!
-            </div>
-          )}
-        </div>
-    
+            <span>Resume uploaded successfully!</span>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
 
 const AlreadyAppliedMessage = ({ applicationDate }: { applicationDate: string | null }) => (
-  <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
-    <p className="font-semibold text-green-800">✓ You have already applied for this job.</p>
-    {applicationDate && (
-      <p className="text-sm text-green-600 mt-1">
-        Applied on: {new Date(applicationDate).toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        })}
-      </p>
-    )}
+  <div className="card bg-green-50 border-green-200">
+    <div className="card-content">
+      <div className="flex items-center space-x-3">
+        <div className="h-8 w-8 bg-green-600 rounded-full flex items-center justify-center">
+          <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <p className="font-semibold text-green-800">Application Submitted</p>
+          {applicationDate && (
+            <p className="text-sm text-green-600">
+              Applied on {new Date(applicationDate).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+              })}
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
   </div>
 )
 
@@ -549,16 +569,13 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       }
     }
 
-      // Final validation
-      if (!finalJobSlug || finalJobSlug === 'undefined') {
-        console.error('Cannot determine jobSlug for redirect. Using generic thank-you page.')
-        // Redirect to generic thank-you page without slug
-        router.push(`/thank-you?jobId=${jobId}`)
-        return
-      }
-      
-      // Fix for app router dynamic href issue: use replace instead of Link with dynamic href
-      // So we do not use <Link href={`/jobs/${finalJobSlug}`}> anywhere in this file or related components
+    // Final validation
+    if (!finalJobSlug || finalJobSlug === 'undefined') {
+      console.error('Cannot determine jobSlug for redirect. Using generic thank-you page.')
+      // Redirect to generic thank-you page without slug
+      router.push(`/thank-you?jobId=${jobId}`)
+      return
+    }
 
     setIsSubmitting(true)
     setLoading(true)
@@ -653,78 +670,102 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   if (profileLoading || resumesLoading) {
     return (
       <div className="flex justify-center items-center py-8">
-        <div className="text-lg">Loading application form...</div>
+        <div className="text-lg text-muted-foreground">Loading application form...</div>
       </div>
     )
   }
 
   return (
-    <div className="application-form">
-      {hasApplied ? (
-        <AlreadyAppliedMessage applicationDate={applicationDate} />
-      ) : (
-        <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-6">
-          <ResumeSelector
-            resumes={processedResumes}
-            selectedResumePath={selectedResumePath}
-            resumeFile={resumeFile}
-            onResumeSelect={handleResumeSelect}
-            onFileUpload={handleFileUpload}
-            loading={resumesLoading}
-            uploadingResume={uploadingResume}
-            uploadSuccess={uploadSuccess}
-          />
+    <div className="application-form space-y-6">
+      <div className="card">
+        <div className="card-header">
+          <h2 className="card-title heading-lg gradient-text">Apply for this Position</h2>
+          <p className="card-description">
+            Complete your application by selecting a resume and providing your email address.
+          </p>
+        </div>
+        
+        <div className="card-content">
+          {hasApplied ? (
+            <AlreadyAppliedMessage applicationDate={applicationDate} />
+          ) : (
+            <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-6">
+              {/* Resume Selection Section */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-foreground">Resume Selection</h3>
+                <ResumeSelector
+                  resumes={processedResumes}
+                  selectedResumePath={selectedResumePath}
+                  resumeFile={resumeFile}
+                  onResumeSelect={handleResumeSelect}
+                  onFileUpload={handleFileUpload}
+                  loading={resumesLoading}
+                  uploadingResume={uploadingResume}
+                  uploadSuccess={uploadSuccess}
+                />
+              </div>
 
-          <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            Email Address *
-          </label>
-          <input
-            type="email"
-            id="email"
-            value={email}
-            onChange={(e) => handleEmailChange(e.target.value)}
-            placeholder="your.email@example.com"
-            className={`mt-1 block w-full border rounded-md shadow-sm p-2 ${
-              errors.email ? 'border-red-300 focus:border-red-500 focus:ring-red-500' : 'border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-blue-500 dark:focus:ring-blue-500'
-            } text-gray-900 dark:text-white`}
-            required
-            disabled={isSubmitting}
-          />
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+              {/* Email Section */}
+              <div className="space-y-3">
+                <label htmlFor="email" className="text-sm font-medium text-foreground">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  value={email}
+                  onChange={(e) => handleEmailChange(e.target.value)}
+                  placeholder="your.email@example.com"
+                  className={`input ${errors.email ? 'border-destructive focus:border-destructive' : ''}`}
+                  required
+                  disabled={isSubmitting}
+                />
+                {errors.email && (
+                  <p className="text-sm text-destructive flex items-center space-x-2">
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <span>{errors.email}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Error Display */}
+              {error && (
+                <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
+                  <p className="text-destructive text-sm font-medium flex items-center space-x-2">
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    </svg>
+                    <span>{error}</span>
+                  </p>
+                </div>
+              )}
+
+              {/* Submit Button */}
+              <button
+                type="submit"
+                disabled={isSubmitting || (!uploadedResumePath && !selectedResumePath) || !email || !!errors.email}
+                className="btn btn-primary btn-lg w-full disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+              >
+                {isSubmitting ? (
+                  <span className="flex items-center space-x-2">
+                    <div className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
+                    <span>Submitting Application...</span>
+                  </span>
+                ) : (
+                  'Submit Application'
+                )}
+              </button>
+
+              {/* Footer Note */}
+              <p className="text-xs text-muted-foreground text-center">
+                By submitting this application, you agree to our privacy policy and terms of service.
+              </p>
+            </form>
           )}
         </div>
-
-          {error && (
-          <div className="p-4 bg-red-50 dark:bg-red-900 border border-red-200 dark:border-red-700 rounded-lg">
-            <p className="text-red-700 dark:text-red-300 text-sm font-medium">{error}</p>
-          </div>
-        )}
-
-          <button
-            type="submit"
-            disabled={isSubmitting || (!uploadedResumePath && !selectedResumePath) || !email || !!errors.email}
-            className="w-full secondaryButton-dark disabled:opacity-50 disabled:cursor-not-allowed transition-opacity duration-200"
-          >
-            {isSubmitting ? (
-              <span className="flex items-center justify-center">
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Submitting...
-              </span>
-            ) : (
-              'Submit Application'
-            )}
-          </button>
-
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            By submitting this application, you agree to our privacy policy and terms of service.
-          </p>
-        </form>
-      )}
+      </div>
     </div>
   )
 }

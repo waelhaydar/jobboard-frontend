@@ -114,86 +114,92 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({ isSignedIn, isMod
 
   return (
     <Portal>
-      <div className="fixed inset-0 backdrop-blur-sm z-[9998] bg-black/50" onClick={closeModal}></div>
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9998]" onClick={closeModal}></div>
       <div
         ref={modalRef}
-        className="fixed glass-dark left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[9999] w-full max-w-md p-8 animate-fadeInUp max-h-[90vh] overflow-y-auto"
+        className="fixed left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[9999] bg-card border border-border w-full max-w-md p-6 rounded-xl shadow-lg max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Close Button */}
         <button
           onClick={closeModal}
           aria-label="Close modal"
+          className="absolute right-4 top-4 text-muted-foreground hover:text-foreground transition-colors duration-200"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
 
+        {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
             <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-white">{isSignIn ? 'Welcome Back' : 'Create Account'}</h2>
-          <p className="text-gray-400 mt-2">
+          <h2 className="text-2xl font-bold text-foreground">{isSignIn ? 'Welcome Back' : 'Create Account'}</h2>
+          <p className="text-muted-foreground mt-2">
             {isSignIn ? 'Sign in to your account' : 'Join our community today'}
           </p>
         </div>
 
-
-
+        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
-
           <div>
-            <label className="block text-sm font-medium mb-2 text-gray-300">Email</label>
+            <label className="block text-sm font-medium mb-2 text-foreground">Email</label>
             <input
               ref={firstInputRef}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="input"
+              className="w-full px-4 py-3 bg-background border border-input text-foreground placeholder-muted-foreground rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
               placeholder="Enter your email"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2 text-gray-300">Password</label>
+            <label className="block text-sm font-medium mb-2 text-foreground">Password</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              className="input"
+              className="w-full px-4 py-3 bg-background border border-input text-foreground placeholder-muted-foreground rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
               placeholder="Enter your password"
             />
+            {isSignIn && (
+              <div className="text-right mt-1">
+                <a href="/auth/forgot-password" className="text-sm text-primary hover:text-primary/80 transition-colors duration-200">Forgot Password?</a>
+              </div>
+            )}
           </div>
 
           {!isSignIn && (
             <div>
-              <label className="block text-sm font-medium mb-2 text-gray-300">Confirm Password</label>
+              <label className="block text-sm font-medium mb-2 text-foreground">Confirm Password</label>
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="input"
+                className="w-full px-4 py-3 bg-background border border-input text-foreground placeholder-muted-foreground rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
                 placeholder="Confirm your password"
               />
             </div>
           )}
 
           {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl">
-              <p className="text-red-400 text-sm">{error}</p>
+            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+              <p className="text-destructive text-sm">{error}</p>
             </div>
           )}
 
           <button
             type="submit"
             disabled={isLoading}
-            className="thirdButton"
+            className="w-full bg-primary text-primary-foreground py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <div className="flex items-center justify-center gap-2">
@@ -206,9 +212,10 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({ isSignedIn, isMod
           </button>
         </form>
 
+        {/* Toggle between Sign In/Sign Up */}
         <button
-          className="w-full mt-4 text-cyan-400 hover:text-cyan-300 transition-colors text-sm font-medium py-2 rounded-lg hover:bg-cyan-500/10"
           onClick={() => setIsSignIn(!isSignIn)}
+          className="w-full text-center text-primary hover:text-primary/80 font-medium text-sm mt-4 transition-colors duration-200"
         >
           {isSignIn ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
         </button>

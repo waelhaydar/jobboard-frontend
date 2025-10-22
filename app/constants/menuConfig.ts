@@ -11,7 +11,6 @@ export const MENU_ITEMS: Record<string, readonly MenuItem[]> = {
   ],
   EMPLOYER: [
     { href: '/employer', label: 'Dashboard' },
-    { href: '/employer/applications', label: 'Applications' },
     { href: '/employer/profile', label: 'Profile' }
   ],
   CANDIDATE: [

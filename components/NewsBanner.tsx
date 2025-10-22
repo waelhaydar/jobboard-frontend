@@ -50,30 +50,39 @@ export default function NewsBanner() {
   }, [])
 
   return (
-    <div className="relative text-white text-center py-3 z-50">
-      <div className="max-w-4xl mx-auto px-4">
-        <div className="flex items-center justify-center gap-3">
-          <div className="flex items-center gap-2 bg-cyan-500/20 px-3 py-1 rounded-full">
-            <span className="text-cyan-400 text-sm font-semibold">📢</span>
-            <span className="text-cyan-400 text-xs font-medium">NEWS</span>
+    <div className="relative bg-muted/50 border-b border-border py-3 z-2">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-center gap-4">
+          {/* News Badge */}
+          <div className="flex items-center gap-2 bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
+            <span className="text-primary text-sm font-semibold">📢</span>
+            <span className="text-primary text-xs font-medium uppercase tracking-wide">News</span>
           </div>
+
+          {/* News Content */}
           {newsItems.length > 0 ? (
-            <>
-              <p className="text-sm font-medium text-white animate-pulse">
+            <div className="flex items-center gap-4 flex-1 justify-center">
+              <p className="text-sm font-medium text-foreground line-clamp-1">
                 {newsItems[currentNewsIndex]?.title}: {newsItems[currentNewsIndex]?.content}
               </p>
-              <div className="flex gap-1">
+              
+              {/* Progress Dots */}
+              <div className="flex gap-1.5 flex-shrink-0">
                 {newsItems.map((_, index) => (
                   <button
                     key={index}
                     onClick={() => setCurrentNewsIndex(index)}
-                    className="w-2 h-2 rounded-full bg-cyan-400"
+                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                      index === currentNewsIndex 
+                        ? 'bg-primary' 
+                        : 'bg-muted-foreground/30 hover:bg-muted-foreground/50'
+                    }`}
                   />
                 ))}
               </div>
-            </>
+            </div>
           ) : (
-            <p className="text-sm font-medium text-white">
+            <p className="text-sm text-muted-foreground">
               Welcome to our Job Board! Check back for news and updates.
             </p>
           )}

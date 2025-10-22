@@ -1,4 +1,4 @@
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react'
+import { AlertTriangle, RefreshCw, Home, CheckCircle } from 'lucide-react'
 
 interface ErrorBoundaryProps {
   error?: string
@@ -23,20 +23,20 @@ export default function ErrorBoundary({
 }: ErrorBoundaryProps) {
   return (
     <div className={`flex items-center justify-center min-h-[400px] ${className}`}>
-      <div className="glass-dark text-center max-w-md mx-auto p-8 rounded-2xl border border-white/10">
-        <div className="w-16 h-16 bg-gradient-to-r from-red-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+      <div className="bg-card border border-border text-center max-w-md mx-auto p-8 rounded-xl shadow-lg">
+        <div className="w-16 h-16 bg-destructive rounded-full flex items-center justify-center mx-auto mb-4">
           <AlertTriangle className="w-8 h-8 text-white" />
         </div>
 
-        <h2 className="text-2xl font-bold text-white mb-2">{title}</h2>
-        <p className="text-gray-300 mb-6">{description}</p>
+        <h2 className="text-2xl font-bold text-foreground mb-2">{title}</h2>
+        <p className="text-muted-foreground mb-6">{description}</p>
 
         {error && (
           <details className="mt-4 text-left cursor-pointer">
-            <summary className="text-sm text-gray-400 hover:text-gray-300 transition-colors">
+            <summary className="text-sm text-muted-foreground hover:text-foreground transition-colors">
               Technical Details
             </summary>
-            <pre className="mt-2 p-3 bg-black/30 rounded-lg text-xs text-red-400 overflow-auto max-h-32">
+            <pre className="mt-2 p-3 bg-muted rounded-lg text-xs text-destructive overflow-auto max-h-32">
               {error}
             </pre>
           </details>
@@ -46,7 +46,7 @@ export default function ErrorBoundary({
           {showRetry && onRetry && (
             <button
               onClick={onRetry}
-              className="secondaryButton-dark"
+              className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 flex items-center gap-2"
             >
               <RefreshCw className="w-4 h-4" />
               Try Again
@@ -56,7 +56,7 @@ export default function ErrorBoundary({
           {showHome && onHome && (
             <button
               onClick={onHome}
-              className="secondaryButton-dark"
+              className="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200 flex items-center gap-2"
             >
               <Home className="w-4 h-4" />
               Go Home
@@ -78,16 +78,16 @@ export function ErrorMessage({
   variant?: 'default' | 'inline' | 'card'
 }) {
   const variants = {
-    default: 'p-4 bg-red-500/10 border border-red-500/20 rounded-xl',
-    inline: 'p-3 bg-red-500/10 border border-red-500/20 rounded-lg',
-    card: 'p-6 bg-red-500/10 border border-red-500/20 rounded-2xl'
+    default: 'p-4 bg-destructive/10 border border-destructive/20 rounded-lg',
+    inline: 'p-3 bg-destructive/10 border border-destructive/20 rounded-lg',
+    card: 'p-6 bg-destructive/10 border border-destructive/20 rounded-xl'
   }
 
   return (
     <div className={`${variants[variant]} ${className}`}>
       <div className="flex items-center gap-3">
-        <AlertTriangle className="w-5 h-5 text-red-400 flex-shrink-0" />
-        <p className="text-red-400 text-sm">{message}</p>
+        <AlertTriangle className="w-5 h-5 text-destructive flex-shrink-0" />
+        <p className="text-destructive text-sm">{message}</p>
       </div>
     </div>
   )
@@ -103,18 +103,16 @@ export function SuccessMessage({
   variant?: 'default' | 'inline' | 'card'
 }) {
   const variants = {
-    default: 'p-4 bg-green-500/10 border border-green-500/20 rounded-xl',
-    inline: 'p-3 bg-green-500/10 border border-green-500/20 rounded-lg',
-    card: 'p-6 bg-green-500/10 border border-green-500/20 rounded-2xl'
+    default: 'p-4 bg-primary/10 border border-primary/20 rounded-lg',
+    inline: 'p-3 bg-primary/10 border border-primary/20 rounded-lg',
+    card: 'p-6 bg-primary/10 border border-primary/20 rounded-xl'
   }
 
   return (
     <div className={`${variants[variant]} ${className}`}>
       <div className="flex items-center gap-3">
-        <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
-          <span className="text-white text-xs">✓</span>
-        </div>
-        <p className="text-green-400 text-sm">{message}</p>
+        <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
+        <p className="text-primary text-sm">{message}</p>
       </div>
     </div>
   )

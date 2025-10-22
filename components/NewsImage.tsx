@@ -7,27 +7,44 @@ interface NewsImageProps {
   src: string;
   alt: string;
   className?: string;
+  fallbackIcon?: string;
+  priority?: boolean;
 }
 
-export default function NewsImage({ src, alt, className = '' }: NewsImageProps) {
+export default function NewsImage({ 
+  src, 
+  alt, 
+  className = '', 
+  fallbackIcon = '📰',
+  priority = false 
+}: NewsImageProps) {
   const [error, setError] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   if (error) {
     return (
-      <div className={`bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center ${className}`}>
-        <span className="text-gray-500 text-2xl">📰</span>
+      <div className={`bg-muted flex items-center justify-center ${className}`}>
+        <span className="text-muted-foreground text-2xl">{fallbackIcon}</span>
       </div>
     )
   }
 
   return (
-    <Image
-      src={src}
-      alt={alt}
-      className={`${className} object-cover`}
-      width={400}
-      height={200}
-      onError={() => setError(true)}
-    />
+    <div className={`relative ${className}`}>
+      <Image
+        src={src}
+        alt={alt}
+        className="object-cover"
+        fill
+        priority={priority}
+        onLoad={() => setLoading(false)}
+        onError={() => setError(true)}
+      />
+      {loading && (
+        <div className="absolute inset-0 bg-muted animate-pulse flex items-center justify-center">
+          <span className="text-muted-foreground text-lg">Loading...</span>
+        </div>
+      )}
+    </div>
   )
 }
