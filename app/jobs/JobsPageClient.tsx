@@ -57,7 +57,7 @@ export default function JobsPageClient({ jobs = [], stats = [] }: JobsPageClient
       location: job.location || 'Location not specified',
       salary: job.salary || null,
       employmentType: job.employmentType || 'Not specified',
-      jobType: job.jobType || 'Not specified',
+      jobType: job.jobType?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified',
       experience: job.experience || 'Not specified',
       category: job.category || 'Not specified',
       basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || 0,

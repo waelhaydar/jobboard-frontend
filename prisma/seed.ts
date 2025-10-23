@@ -11,6 +11,17 @@ async function main(){
     create: { email: 'wael@local.test', password: adminPw, name: 'Wael' }
   })
 
+  const candidatePw = await bcrypt.hash('myname', 10)
+  await prisma.candidate.upsert({
+    where: { email: 'wael.leb@live.com' },
+    update: {},
+    create: {
+      email: 'wael.leb@live.com',
+      password: candidatePw,
+      name: 'Wael Leb'
+    }
+  })
+
   const empPw = await bcrypt.hash('employerpass', 10)
   const emp = await prisma.employer.upsert({
     where: { email: 'acme@local.test' },

@@ -75,6 +75,7 @@ model Job {
   category              JobCategory    @default(FOOD_RETAIL)
   applicantLimit        Int            @default(100)
   applicationsCount     Int            @default(0)
+  views                 Int            @default(0)
   endDate               DateTime       @default(now())
   createdAt             DateTime       @default(now())
   employerId            Int
@@ -88,6 +89,7 @@ model Job {
   applications          Application[]
   employer              Employer       @relation(fields: [employerId], references: [id])
   notifications         Notification[]
+  viewsList             JobView[]
 }
 
 model Application {
@@ -229,4 +231,15 @@ enum NewsPosition {
   BANNER
   SIDEBAR
   MODAL
+}
+
+model JobView {
+  id        Int      @id @default(autoincrement())
+  jobId     String
+  ipAddress String
+  userAgent String?
+  viewedAt  DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, ipAddress])
 }

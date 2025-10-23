@@ -1,6 +1,6 @@
 import { prisma } from '../../../lib/prismaClient'
 import { getEntityFromToken } from '../../../lib/auth'
-import { cookies, headers } from 'next/headers'
+import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import JobPageClient from './JobPageClient'
 import { Job, Application, Employer, Candidate } from '../../../lib/types'
@@ -41,13 +41,55 @@ export default async function JobPage({ params }: JobPageProps) {
     const token = cookies().get('token')?.value
     const entity = await getEntityFromToken(token)
     const isLoggedIn = !!entity
-    const isEmployer = entity && entity.type === 'employer' && entity.employer?.id === job.employerId
-    
+
+    // Increment job views only for not logged-in users and only once per visit
+    let updatedJob = job
+    if (!isLoggedIn) {
+      const cookieName = `viewed_job_${job.id}`
+      const viewedCookie = cookies().get(cookieName)?.value
+      if (!viewedCookie) {
+        // Call API route to increment views
+        try {
+          await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/jobs/${params.jobId}/increment-views`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+          })
+          // Re-fetch job to get updated views
+          updatedJob = await prisma.job.findFirst({
+            where: { slug: params.jobId },
+            include: {
+              employer: {
+                select: {
+                  id: true,
+                  companyName: true,
+                  email: true,
+                  imageUrl: true,
+                  about: true,
+                  approved: true
+                }
+              }
+            }
+          }) as typeof job
+        } catch (error) {
+          console.error('Error incrementing views:', error)
+        }
+      }
+    }
+
+    const isEmployer = entity && entity.type === 'employer' && entity.employer?.id === updatedJob.employerId
+
+    // Always fetch application count for statistics
+    const applicationCount = await prisma.application.count({
+      where: { jobId: updatedJob.id }
+    })
+
     let applications = []
     if (isEmployer) {
-      applications = await prisma.application.findMany({ 
-        where: { jobId: job.id }, 
-        include: { 
+      applications = await prisma.application.findMany({
+        where: { jobId: updatedJob.id },
+        include: {
           candidate: {
             select: {
               id: true,
@@ -64,19 +106,11 @@ export default async function JobPage({ params }: JobPageProps) {
     }
 
     // Clean the job data for client component
-    const cleanJob: Job = {
-      ...job,
-      createdAt: job.createdAt,
-      // updatedAt: job.updatedAt?.toISOString() || null, // Removed as updatedAt is not in Job model
-      employer: job.employer ? {
-        ...job.employer,
-        // Ensure employer data is safe to pass
-      } as Employer : null
-    }
+    const cleanJob: Job = updatedJob as Job
 
     return (
       <JobPageClient
-        job={cleanJob}
+        job={{ ...cleanJob, applicationsCount: applicationCount }}
         isLoggedIn={isLoggedIn}
         entity={entity}
         isEmployer={isEmployer}

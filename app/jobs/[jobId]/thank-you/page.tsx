@@ -115,9 +115,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
             <div className="relative w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg animate-bounce">
               <CheckCircle className="w-12 h-12 text-white" />
             </div>
-            <div className="absolute -top-2 -right-2 w-8 h-8 bg-accent rounded-full flex items-center justify-center animate-pulse">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
+  
           </div>
 
           {/* Success message */}

@@ -27,7 +27,6 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
   const router = useRouter()
   const pathname = usePathname()
   const [isEditing, setIsEditing] = useState(false)
-  const [views, setViews] = useState(0)
 
   const isThankYouPage = pathname.endsWith('/thank-you')
 
@@ -37,9 +36,9 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
   const jobDetails = [
     { icon: MapPin, label: 'Location', value: job.location || 'Remote' },
-    { icon: Briefcase, label: 'Job Type', value: job.jobType?.replace('_', ' ') || 'Not specified' },
-    { icon: Clock, label: 'Experience', value: job.experience || 'Not specified' },
-    { icon: DollarSign, label: 'Salary', value: job.basicMonthlySalaryUSD ? `$${job.basicMonthlySalaryUSD.toLocaleString()}/month` : 'Not specified' },
+    { icon: Briefcase, label: 'Job Type', value: job.jobType?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified' },
+    { icon: Clock, label: 'Experience', value: job.experience?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified' },
+    { icon: DollarSign, label: 'Salary', value: job.basicMonthlySalaryUSD ? `${job.basicMonthlySalaryUSD.toLocaleString()}/month` : 'Not specified' },
     { icon: Users, label: 'Vacancies', value: job.vacancies || 'Not specified' },
     { icon: Calendar, label: 'Posted', value: job.createdAt ? formatDistanceToNow(new Date(job.createdAt), { addSuffix: true }) : 'Recently' }
   ]
@@ -54,78 +53,80 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
           <EmployerProfileCard employer={job.employer} />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="flex flex-col lg:flex-row gap-8">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Job Header */}
-            <div className="bg-card border border-border rounded-xl p-6">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h1 className="text-3xl font-bold text-foreground mb-2">{job.title}</h1>
-                  {isEmployer && !isEditing && (
-                    <div className="flex gap-2">
-                      {job.jobStatus === 'CLOSED' || job.jobStatus === 'LIMIT_REACHED' ? (
+          <div className="lg:flex-1 space-y-6">
+            {/* Job Header - Hide when editing */}
+            {!isEditing && (
+              <div className="bg-card border border-border rounded-xl p-6">
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h1 className="text-3xl font-bold text-foreground mb-2">{job.title}</h1>
+                    {isEmployer && !isEditing && (
+                      <div className="flex gap-2">
+                        {job.status === 'CLOSED' || job.status === 'LIMIT_REACHED' ? (
+                          <button
+                            onClick={async () => {
+                              const formData = new FormData()
+                              formData.append('reopen', 'true')
+                              const response = await fetch(`/api/employer/jobs/${job.id}`, {
+                                method: 'PUT',
+                                body: formData,
+                              })
+                              if (response.ok) {
+                                router.refresh()
+                              } else {
+                                alert('Failed to reopen job.')
+                              }
+                            }}
+                            className="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200"
+                          >
+                            Reopen Job
+                          </button>
+                        ) : null}
                         <button
-                          onClick={async () => {
-                            const formData = new FormData()
-                            formData.append('reopen', 'true')
-                            const response = await fetch(`/api/employer/jobs/${job.id}`, {
-                              method: 'PUT',
-                              body: formData,
-                            })
-                            if (response.ok) {
-                              router.refresh()
-                            } else {
-                              alert('Failed to reopen job.')
-                            }
-                          }}
-                          className="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200"
+                          onClick={() => setIsEditing(true)}
+                          className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 flex items-center gap-2"
                         >
-                          Reopen Job
+                          <Edit3 className="w-4 h-4" />
+                          Edit Job
                         </button>
-                      ) : null}
-                      <button
-                        onClick={() => setIsEditing(true)}
-                        className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 flex items-center gap-2"
-                      >
-                        <Edit3 className="w-4 h-4" />
-                        Edit Job
-                      </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {job.category && (
+                    <div className="mb-4">
+                      <span className="text-xs font-medium px-3 py-1 bg-accent/20 text-accent rounded-full border border-accent/30">
+                        {job.category.replace('_', ' ')}
+                      </span>
                     </div>
                   )}
-                </div>
 
-                {job.category && (
-                  <div className="mb-4">
-                    <span className="text-xs font-medium px-3 py-1 bg-accent/20 text-accent rounded-full border border-accent/30">
-                      {job.category.replace('_', ' ')}
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <span className="font-medium">{job.employer.companyName}</span>
+                    <span>•</span>
+                    <span className="flex items-center gap-1">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      Verified Employer
                     </span>
                   </div>
-                )}
 
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <span className="font-medium">{job.employer.companyName}</span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <CheckCircle className="w-4 h-4 text-green-500" />
-                    Verified Employer
-                  </span>
-                </div>
-
-                {/* Job Details Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {jobDetails.map((detail, index) => (
-                    <div key={index} className="flex items-center gap-2 p-3 bg-muted rounded-lg">
-                      <detail.icon className="w-4 h-4 text-primary flex-shrink-0" />
-                      <div>
-                        <div className="text-xs text-muted-foreground">{detail.label}</div>
-                        <div className="text-sm font-medium text-foreground">{detail.value}</div>
+                  {/* Job Details Grid */}
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {jobDetails.map((detail, index) => (
+                      <div key={index} className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                        <detail.icon className="w-4 h-4 text-primary flex-shrink-0" />
+                        <div>
+                          <div className="text-xs text-muted-foreground">{detail.label}</div>
+                          <div className="text-sm font-medium text-foreground">{detail.value}</div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Edit Mode */}
             {isEmployer && isEditing && (
@@ -150,16 +151,18 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
               </div>
             )}
 
-            {/* Job Description */}
-            <div className="bg-card border border-border rounded-xl p-6">
-              <h2 className="text-xl font-semibold text-foreground mb-4">Job Description</h2>
-              <div className="prose max-w-none">
-                <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.description}</div>
+            {/* Job Description - Hide when editing */}
+            {!isEditing && (
+              <div className="bg-card border border-border rounded-xl p-6">
+                <h2 className="text-xl font-semibold text-foreground mb-4">Job Description</h2>
+                <div className="prose max-w-none">
+                  <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.description}</div>
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* Benefits */}
-            {(job.transportation || job.accommodation || job.freeMeals || job.bonuses || job.companyCar) && (
+            {/* Benefits - Hide when editing */}
+            {!isEditing && (job.transportation || job.accommodation || job.freeMeals || job.bonuses || job.companyCar) && (
               <div className="bg-card border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Benefits & Perks</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -199,35 +202,11 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-6">
-            {/* Application Card */}
-            <div>
-              <div className="bg-card border border-border rounded-xl p-6">
-                <h3 className="text-lg font-semibold text-foreground mb-4">Apply for this job</h3>
-
-                {isLoggedIn && entity.type === 'employer' ? (
-                  <div className="space-y-4">
-                    <div className="p-4 bg-muted rounded-lg">
-                      <h4 className="font-semibold text-foreground mb-2">Job Applications</h4>
-                      <p className="text-sm text-muted-foreground mb-3">
-                        {applications.length} application{applications.length !== 1 ? 's' : ''} received
-                      </p>
-                      {applications.length > 0 && (
-                        <div className="space-y-2">
-                          {applications.slice(0, 3).map((app: any) => (
-                            <div key={app.id} className="text-xs p-2 bg-background rounded">
-                              <p className="font-medium text-foreground">{app.candidate.name || app.candidate.email}</p>
-                              <p className="text-muted-foreground">Status: {app.status}</p>
-                            </div>
-                          ))}
-                          {applications.length > 3 && (
-                            <p className="text-xs text-muted-foreground">+{applications.length - 3} more</p>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ) : isLoggedIn && entity.type === 'admin' ? (
+          <div className="w-full lg:w-80 space-y-6">
+            {/* Application Card - Hide for employers */}
+            {!(isLoggedIn && entity.type === 'employer') && (
+              <div>
+                {isLoggedIn && entity.type === 'admin' ? (
                   <div className="p-4 bg-muted rounded-lg">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <AlertCircle className="w-4 h-4" />
@@ -239,11 +218,12 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                     <ApplicationForm jobId={job.id} employerId={job.employerId} jobSlug={job.slug} />
                   </ApplicationFormProvider>
                 ) : (
-                  <div className="space-y-4">
-                    <div className="p-6 bg-muted rounded-lg">
-                      <p className="text-sm text-foreground mb-4">
-                        Sign in to apply for this job
-                      </p>
+                  <div className="card">
+                    <div className="card-header">
+                      <h2 className="card-title heading-lg gradient-text">Apply for this Position</h2>
+                      <p className="card-description">Sign in to apply for this job</p>
+                    </div>
+                    <div className="card-content">
                       <button
                         onClick={() => openModal(job.id)}
                         className="w-full bg-primary text-primary-foreground py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 text-center"
@@ -254,7 +234,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                   </div>
                 )}
               </div>
-            </div>
+            )}
 
             {/* Job Stats */}
             <div className="bg-card border border-border rounded-xl p-6">
@@ -262,22 +242,26 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Applications</span>
-                  <span className="font-medium text-foreground">{applications.length} / {job.applicantLimit || 'No Limit'}</span>
+                  <span className="font-medium text-foreground">{isEmployer ? applications.length : (job.applicationsCount || 0)} / {job.applicantLimit || 'No Limit'}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Views</span>
-                  <span suppressHydrationWarning className="font-medium text-foreground">{views}</span>
+                  <span suppressHydrationWarning className="font-medium text-foreground">{job.views || 0}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Status</span>
                   <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                    job.jobStatus === 'ACTIVE' 
-                      ? 'bg-green-500/20 text-green-700' 
-                      : job.jobStatus === 'CLOSED' 
-                      ? 'bg-red-500/20 text-red-700' 
-                      : 'bg-yellow-500/20 text-yellow-700'
+                    job.status === 'ACTIVE'
+                      ? 'bg-green-100 text-green-800 border border-green-200'
+                      : job.status === 'CLOSED'
+                      ? 'bg-red-100 text-red-800 border border-red-200'
+                      : job.status === 'FILLED'
+                      ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                      : job.status === 'LIMIT_REACHED'
+                      ? 'bg-orange-100 text-orange-800 border border-orange-200'
+                      : 'bg-yellow-100 text-yellow-800 border border-yellow-200'
                   }`}>
-                    {job.jobStatus}
+                    {job.status ? job.status.replace('_', ' ') : 'Unknown'}
                   </span>
                 </div>
                 {job.endDate && (
@@ -286,10 +270,10 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                     <span className="font-medium text-foreground">{new Date(job.endDate).toLocaleDateString()}</span>
                   </div>
                 )}
-                {job.jobStatus === 'CLOSED' && (
+                {job.status === 'CLOSED' && (
                   <p className="text-red-600 text-sm font-medium">This job is currently closed.</p>
                 )}
-                {job.jobStatus === 'LIMIT_REACHED' && (
+                {job.status === 'LIMIT_REACHED' && (
                   <p className="text-red-600 text-sm font-medium">Applications limit reached for this job.</p>
                 )}
               </div>

@@ -233,7 +233,6 @@ const ResumeSelector = ({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">Select Resume</label>
         {(selectedResumePath && resumes.find(r => r.path === selectedResumePath)) && (
           <div className="badge badge-primary">
             Current CV: {resumes.find(r => r.path === selectedResumePath)?.name}
@@ -246,36 +245,7 @@ const ResumeSelector = ({
         )}
       </div>
 
-      {resumes.length > 0 ? (
-        <div className="space-y-3">
-          {resumes.map((resume) => (
-            <div key={resume.path} className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-muted transition-colors">
-              <input
-                id={resume.path}
-                name="resumeOption"
-                type="radio"
-                className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border"
-                checked={selectedResumePath === resume.path}
-                onChange={() => onResumeSelect(resume.path)}
-                disabled={loading}
-              />
-              <label htmlFor={resume.path} className="flex-1 cursor-pointer">
-                <div className="font-medium text-foreground">{resume.name}</div>
-                <div className="text-sm text-muted-foreground">
-                  Uploaded: {new Date(resume.uploadedAt).toLocaleDateString()}
-                </div>
-              </label>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-4 border-2 border-dashed border-border rounded-lg">
-          <p className="text-sm text-muted-foreground">No existing resumes found. Please upload a new one.</p>
-        </div>
-      )}
-
-      <div className="space-y-3 pt-4 border-t border-border">
-        <label className="text-sm font-medium text-foreground">Upload New Resume</label>
+      <div className="space-y-3">
         <input
           name="resume"
           type="file"
@@ -314,7 +284,7 @@ const ResumeSelector = ({
 
 const AlreadyAppliedMessage = ({ applicationDate }: { applicationDate: string | null }) => (
   <div className="card bg-green-50 border-green-200">
-    <div className="card-content">
+    <div className="card-content py-4">
       <div className="flex items-center space-x-3">
         <div className="h-8 w-8 bg-green-600 rounded-full flex items-center justify-center">
           <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -325,7 +295,7 @@ const AlreadyAppliedMessage = ({ applicationDate }: { applicationDate: string | 
           <p className="font-semibold text-green-800">Application Submitted</p>
           {applicationDate && (
             <p className="text-sm text-green-600">
-              Applied on {new Date(applicationDate).toLocaleDateString('en-US', {
+              on {new Date(applicationDate).toLocaleDateString('en-US', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric'
@@ -681,7 +651,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
         <div className="card-header">
           <h2 className="card-title heading-lg gradient-text">Apply for this Position</h2>
           <p className="card-description">
-            Complete your application by selecting a resume and providing your email address.
+            Complete your application by uploading your resume.
           </p>
         </div>
         
@@ -690,9 +660,8 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
             <AlreadyAppliedMessage applicationDate={applicationDate} />
           ) : (
             <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-6">
-              {/* Resume Selection Section */}
+              {/* Resume Upload Section */}
               <div className="space-y-4">
-                <h3 className="font-semibold text-foreground">Resume Selection</h3>
                 <ResumeSelector
                   resumes={processedResumes}
                   selectedResumePath={selectedResumePath}
@@ -703,31 +672,6 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
                   uploadingResume={uploadingResume}
                   uploadSuccess={uploadSuccess}
                 />
-              </div>
-
-              {/* Email Section */}
-              <div className="space-y-3">
-                <label htmlFor="email" className="text-sm font-medium text-foreground">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  value={email}
-                  onChange={(e) => handleEmailChange(e.target.value)}
-                  placeholder="your.email@example.com"
-                  className={`input ${errors.email ? 'border-destructive focus:border-destructive' : ''}`}
-                  required
-                  disabled={isSubmitting}
-                />
-                {errors.email && (
-                  <p className="text-sm text-destructive flex items-center space-x-2">
-                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
-                    <span>{errors.email}</span>
-                  </p>
-                )}
               </div>
 
               {/* Error Display */}

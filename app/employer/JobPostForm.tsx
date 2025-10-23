@@ -29,6 +29,7 @@ interface Job {
   freeMeals?: boolean;
   bonuses?: boolean;
   companyCar?: boolean;
+  status?: string;
 }
 
 interface JobPostFormProps {
@@ -50,6 +51,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
     category: job?.category || 'FOOD_RETAIL',
     hiringFrom: job?.hiringFrom || '',
     basicMonthlySalaryUSD: job?.basicMonthlySalaryUSD || '',
+    status: job?.status || 'ACTIVE',
     transportation: job?.transportation || false,
     accommodation: job?.accommodation || false,
     freeMeals: job?.freeMeals || false,
@@ -79,6 +81,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         category: job.category || 'FOOD_RETAIL',
         hiringFrom: job.hiringFrom || '',
         basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || '',
+        status: job.status || 'ACTIVE',
         transportation: job.transportation || false,
         accommodation: job.accommodation || false,
         freeMeals: job.freeMeals || false,
@@ -150,6 +153,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             category: 'FOOD_RETAIL',
             hiringFrom: '',
             basicMonthlySalaryUSD: '',
+            status: 'ACTIVE',
             transportation: false,
             accommodation: false,
             freeMeals: false,
@@ -279,6 +283,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                   <option value="CONTRACT">Contract</option>
                   <option value="REMOTE">Remote</option>
                   <option value="HYBRID">Hybrid</option>
+                  <option value="ONLINE">Online</option>
                 </select>
               </div>
             </div>
@@ -319,6 +324,22 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                   />
                 </div>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2">
+                Job Status
+              </label>
+              <select
+                value={formData.status}
+                onChange={(e) => updateFormData('status', e.target.value)}
+                className="input"
+              >
+                <option value="ACTIVE">Active</option>
+                <option value="CLOSED">Closed</option>
+                <option value="FILLED">Filled</option>
+                <option value="LIMIT_REACHED">Limit Reached</option>
+              </select>
             </div>
           </div>
         )
@@ -380,11 +401,11 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Type:</span>
-                    <span className="font-medium text-foreground">{formData.jobType.replace('_', ' ')}</span>
+                    <span className="font-medium text-foreground">{formData.jobType.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Experience:</span>
-                    <span className="font-medium text-foreground">{formData.experience.replace('_', ' ')}</span>
+                    <span className="font-medium text-foreground">{formData.experience.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Location:</span>
@@ -425,11 +446,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                     }
                     return null
                   })}
-                  {!Object.values(formData).some(v =>
-                    typeof v === 'boolean' && v &&
-                    (v.toString().includes('transportation') || v.toString().includes('accommodation') ||
-                     v.toString().includes('freeMeals') || v.toString().includes('bonuses') || v.toString().includes('companyCar'))
-                  ) && (
+                  {!(formData.transportation || formData.accommodation || formData.freeMeals || formData.bonuses || formData.companyCar) && (
                     <span className="text-muted-foreground text-sm">No benefits selected</span>
                   )}
                 </div>

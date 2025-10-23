@@ -244,10 +244,10 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
                 <Download className="w-4 h-4" />
                 Export
               </button>
-              <button className="btn btn-primary">
+              <Link href="/employer/create-job" className="btn btn-primary">
                 <Building className="w-4 h-4" />
                 Post New Job
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -362,9 +362,9 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
                           <span className="text-sm text-muted-foreground">
                             {jobApplications.length} applications
                           </span>
-                          <button className="btn btn-outline btn-sm">
-                            View Details
-                          </button>
+                          <Link href={`/employer/applications/${encodeURIComponent(job.title)}`} className="btn btn-outline btn-sm">
+                            Select Candidates
+                          </Link>
                         </div>
                       </div>
                     )

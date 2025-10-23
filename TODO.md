@@ -1,9 +1,15 @@
-# TODO: Update Jobs Page to Include All Job Card Items
+# Views Counter Update Plan
 
 ## Tasks
-- [ ] Update Job interface in `app/jobs/page.tsx` to include slug, jobType, experience, category, basicMonthlySalaryUSD
-- [ ] Modify job transformation in `page.tsx` to map new fields from database
-- [ ] Update Job interface in `app/jobs/JobsPageClient.tsx` to match
-- [ ] Import JobCard component in JobsPageClient.tsx
-- [ ] Replace custom job list items with JobCard component
-- [ ] Update sample jobs in error fallback to include new fields
+- [ ] Modify `app/jobs/[jobId]/page.tsx` to conditionally increment views only for not logged-in users and only once per job visit using a cookie.
+
+## Details
+- Check if user is not logged in (entity is null).
+- Check if cookie `viewed_job_${jobId}` is not set.
+- If both conditions true, increment views and set cookie with 30-day expiration.
+- Use updated job data for the component.
+
+## Followup Steps
+- Test for not logged-in users: views should increment only once per job.
+- Test for logged-in users: no view increment.
+- Verify cookie behavior in browser.
