@@ -19,9 +19,9 @@ export async function GET(req) {
     // Get candidate's profile resume
     const candidate = await prisma.candidate.findUnique({
       where: { id: candidateId },
-      select: { 
+      select: {
         resumeUrl: true,
-        updatedAt: true 
+        updatedAt: true
       },
     });
 

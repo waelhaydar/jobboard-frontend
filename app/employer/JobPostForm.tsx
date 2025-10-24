@@ -18,6 +18,9 @@ interface Job {
   id: string;
   title: string;
   description: string;
+  jobIntro?: string;
+  keyResponsibilities?: string;
+  requirements?: string;
   location: string;
   jobType?: string;
   experience?: string;
@@ -44,10 +47,12 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   const [currentStep, setCurrentStep] = useState(1)
   const [formData, setFormData] = useState({
     title: job?.title || '',
-    description: job?.description || '',
+    jobIntro: job?.description ? job.description.split('\n\n')[0] || '' : '',
+    keyResponsibilities: job?.description ? job.description.split('\n\n')[1] || '' : '',
+    requirements: job?.description ? job.description.split('\n\n')[2] || '' : '',
     location: job?.location || '',
     jobType: job?.jobType || 'FULL_TIME',
-    experience: job?.experience ?? (job ? '' : 'ENTRY_LEVEL'),
+    experience: job?.experience || 'ENTRY_LEVEL',
     category: job?.category || 'FOOD_RETAIL',
     hiringFrom: job?.hiringFrom || '',
     basicMonthlySalaryUSD: job?.basicMonthlySalaryUSD || '',
@@ -72,12 +77,56 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
 
   useEffect(() => {
     if (job) {
+      // Use database fields directly if available, otherwise parse from description
+      let jobIntro = job.jobIntro || ''
+      let keyResponsibilities = job.keyResponsibilities || ''
+      let requirements = job.requirements || ''
+
+      // Fallback to parsing description if database fields are empty
+      if (!jobIntro && !keyResponsibilities && !requirements) {
+        const desc = job.description || ''
+        const sections = desc.split(/\n\n(?=Key Responsibilities:|Requirements:)/)
+
+        if (sections.length >= 1) {
+          const firstSection = sections[0]
+          if (firstSection.includes('Job Intro:')) {
+            jobIntro = firstSection.replace('Job Intro:', '').trim()
+          } else {
+            jobIntro = firstSection.trim()
+          }
+        }
+
+        if (sections.length >= 2) {
+          const secondSection = sections[1]
+          if (secondSection.includes('Key Responsibilities:')) {
+            keyResponsibilities = secondSection.replace('Key Responsibilities:', '').trim()
+          }
+        }
+
+        if (sections.length >= 3) {
+          const thirdSection = sections[2]
+          if (thirdSection.includes('Requirements:')) {
+            requirements = thirdSection.replace('Requirements:', '').trim()
+          }
+        }
+
+        // If no headers found, try old format
+        if (!keyResponsibilities && !requirements) {
+          const parts = desc.split('\n\n')
+          jobIntro = parts[0] || ''
+          keyResponsibilities = parts[1] || ''
+          requirements = parts[2] || ''
+        }
+      }
+
       setFormData({
         title: job.title,
-        description: job.description,
+        jobIntro,
+        keyResponsibilities,
+        requirements,
         location: job.location || '',
         jobType: job.jobType || 'FULL_TIME',
-        experience: job.experience ?? '',
+        experience: job.experience || 'ENTRY_LEVEL',
         category: job.category || 'FOOD_RETAIL',
         hiringFrom: job.hiringFrom || '',
         basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || '',
@@ -110,7 +159,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   const validateStep = (step: number) => {
     switch (step) {
       case 1:
-        return formData.title.trim() && formData.description.trim()
+        return formData.title.trim() && (formData.jobIntro.trim() || formData.keyResponsibilities.trim() || formData.requirements.trim())
       case 2:
         return formData.location.trim() && formData.jobType
       case 3:
@@ -125,10 +174,36 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   const handleSubmit = async () => {
     setIsSubmitting(true)
     try {
+      const descriptionParts = []
+      if (formData.jobIntro.trim()) {
+        descriptionParts.push(`Job Intro:\n${formData.jobIntro}`)
+      }
+      if (formData.keyResponsibilities.trim()) {
+        descriptionParts.push(`Key Responsibilities:\n${formData.keyResponsibilities}`)
+      }
+      if (formData.requirements.trim()) {
+        descriptionParts.push(`Requirements:\n${formData.requirements}`)
+      }
+      const description = descriptionParts.join('\n\n')
+
       const submitData = new FormData()
-      Object.entries(formData).forEach(([key, value]) => {
-        submitData.append(key, value.toString())
-      })
+      submitData.append('title', formData.title)
+      submitData.append('description', description)
+      submitData.append('jobIntro', formData.jobIntro)
+      submitData.append('keyResponsibilities', formData.keyResponsibilities)
+      submitData.append('requirements', formData.requirements)
+      submitData.append('location', formData.location)
+      submitData.append('jobType', formData.jobType)
+      submitData.append('experience', formData.experience)
+      submitData.append('category', formData.category)
+      submitData.append('hiringFrom', formData.hiringFrom)
+      submitData.append('basicMonthlySalaryUSD', formData.basicMonthlySalaryUSD.toString())
+      submitData.append('status', formData.status)
+      submitData.append('transportation', formData.transportation.toString())
+      submitData.append('accommodation', formData.accommodation.toString())
+      submitData.append('freeMeals', formData.freeMeals.toString())
+      submitData.append('bonuses', formData.bonuses.toString())
+      submitData.append('companyCar', formData.companyCar.toString())
 
       const url = job ? `/api/employer/jobs/${job.id}` : '/api/employer/jobs'
       const method = job ? 'PUT' : 'POST'
@@ -146,7 +221,9 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         if (!job) {
           setFormData({
             title: '',
-            description: '',
+            jobIntro: '',
+            keyResponsibilities: '',
+            requirements: '',
             location: '',
             jobType: 'FULL_TIME',
             experience: 'ENTRY_LEVEL',
@@ -194,21 +271,72 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Job Description *
-              </label>
-              <textarea
-                value={formData.description}
-                onChange={(e) => updateFormData('description', e.target.value)}
-                rows={8}
-                className="input resize-none"
-                placeholder="Describe the role, responsibilities, requirements, and what makes this opportunity exciting..."
-                required
-              />
-              <p className="text-xs text-muted-foreground mt-2">
-                {formData.description.length}/2000 characters
-              </p>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Job Intro
+                </label>
+                <textarea
+                  value={formData.jobIntro}
+                  onChange={(e) => {
+                    updateFormData('jobIntro', e.target.value)
+                    e.target.style.height = 'auto'
+                    e.target.style.height = e.target.scrollHeight + 'px'
+                  }}
+                  rows={6}
+                  className="input resize-none overflow-hidden"
+                  placeholder="Brief introduction to the role and company..."
+                  onInput={(e) => {
+                    const target = e.target as HTMLTextAreaElement
+                    target.style.height = 'auto'
+                    target.style.height = target.scrollHeight + 'px'
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Key Responsibilities
+                </label>
+                <textarea
+                  value={formData.keyResponsibilities}
+                  onChange={(e) => {
+                    updateFormData('keyResponsibilities', e.target.value)
+                    e.target.style.height = 'auto'
+                    e.target.style.height = e.target.scrollHeight + 'px'
+                  }}
+                  rows={6}
+                  className="input resize-none overflow-hidden"
+                  placeholder="Main duties and responsibilities..."
+                  onInput={(e) => {
+                    const target = e.target as HTMLTextAreaElement
+                    target.style.height = 'auto'
+                    target.style.height = target.scrollHeight + 'px'
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Requirements
+                </label>
+                <textarea
+                  value={formData.requirements}
+                  onChange={(e) => {
+                    updateFormData('requirements', e.target.value)
+                    e.target.style.height = 'auto'
+                    e.target.style.height = e.target.scrollHeight + 'px'
+                  }}
+                  rows={6}
+                  className="input resize-none overflow-hidden"
+                  placeholder="Skills, experience, and qualifications needed..."
+                  onInput={(e) => {
+                    const target = e.target as HTMLTextAreaElement
+                    target.style.height = 'auto'
+                    target.style.height = target.scrollHeight + 'px'
+                  }}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -242,8 +370,9 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                   className="input"
                 >
                   <option value="ENTRY_LEVEL">Entry Level</option>
-                  <option value="MID_LEVEL">Mid Level</option>
-                  <option value="SENIOR">Senior</option>
+                  <option value="ASSOCIATE">Associate</option>
+                  <option value="MID_SENIOR_LEVEL">Mid Senior Level</option>
+                  <option value="DIRECTOR">Director</option>
                   <option value="EXECUTIVE">Executive</option>
                 </select>
               </div>
@@ -422,11 +551,29 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
 
               <div className="card p-6">
                 <h4 className="font-semibold text-foreground mb-3">Description</h4>
-                <p className="text-foreground text-sm leading-relaxed">
-                  {formData.description.length > 200
-                    ? `${formData.description.substring(0, 200)}...`
-                    : formData.description}
-                </p>
+                <div className="text-foreground text-sm leading-relaxed space-y-3">
+                  {formData.jobIntro && (
+                    <div>
+                      <span className="text-foreground">Job Intro:</span>
+                      <p>{formData.jobIntro}</p>
+                    </div>
+                  )}
+                  {formData.keyResponsibilities && (
+                    <div>
+                      <span className="text-foreground">Key Responsibilities:</span>
+                      <p>{formData.keyResponsibilities}</p>
+                    </div>
+                  )}
+                  {formData.requirements && (
+                    <div>
+                      <span className="text-foreground">Requirements:</span>
+                      <p>{formData.requirements}</p>
+                    </div>
+                  )}
+                  {!formData.jobIntro && !formData.keyResponsibilities && !formData.requirements && (
+                    <p className="text-muted-foreground">No description provided</p>
+                  )}
+                </div>
               </div>
 
               <div className="card p-6">
@@ -507,7 +654,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         <button
           onClick={prevStep}
           disabled={currentStep === 1}
-          className={`btn btn-outline ${currentStep === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className={`btn btn-md btn-outline ${currentStep === 1 ? 'opacity-50 cursor-not-allowed' : ''}`}
         >
           <ChevronLeft className="w-4 h-4" />
           Previous
@@ -533,7 +680,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             <button
               onClick={nextStep}
               disabled={!validateStep(currentStep)}
-              className={`btn btn-primary ${!validateStep(currentStep) ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`btn btn-md btn-primary ${!validateStep(currentStep) ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               Next
               <ChevronRight className="w-4 h-4" />
@@ -542,7 +689,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             <button
               onClick={handleSubmit}
               disabled={isSubmitting || !validateStep(currentStep)}
-              className={`btn btn-primary ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`btn btn-md btn-primary ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isSubmitting ? 'Creating...' : job ? 'Update Job' : 'Create Job'}
             </button>

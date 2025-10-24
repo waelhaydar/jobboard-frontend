@@ -20,6 +20,9 @@ export async function GET(req: Request) {
         id: true,
         title: true,
         description: true,
+        jobIntro: true,
+        keyResponsibilities: true,
+        requirements: true,
         location: true,
         slug: true
       }
@@ -43,6 +46,9 @@ export async function POST(req: Request){
     const form = await req.formData()
     const title = form.get('title')?.toString()
     const description = form.get('description')?.toString()
+    const jobIntro = form.get('jobIntro')?.toString()
+    const keyResponsibilities = form.get('keyResponsibilities')?.toString()
+    const requirements = form.get('requirements')?.toString()
     const location = form.get('location')?.toString()
     const jobType = form.get('jobType')?.toString()
     const category = form.get('category')?.toString()
@@ -69,6 +75,9 @@ export async function POST(req: Request){
       title,
       slug: slug,
       description,
+      jobIntro,
+      keyResponsibilities,
+      requirements,
       location,
       jobType: jobType as JobType,
       salary: basicMonthlySalaryUSD ? parseInt(basicMonthlySalaryUSD) : 0,

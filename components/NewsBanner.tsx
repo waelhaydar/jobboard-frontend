@@ -50,7 +50,7 @@ export default function NewsBanner() {
   }, [])
 
   return (
-    <div className="relative bg-muted/50 border-b border-border py-3 z-2">
+    <div className="relative border-b border-border py-3 z-2">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-center gap-4">
           {/* News Badge */}

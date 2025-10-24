@@ -1,15 +1,19 @@
-# Views Counter Update Plan
+# TODO: Add Hero-emp.png to Hero Section with Overlay
 
-## Tasks
-- [ ] Modify `app/jobs/[jobId]/page.tsx` to conditionally increment views only for not logged-in users and only once per job visit using a cookie.
+## Steps to Complete
+
+- [x] Add `.hero-overlay` CSS class to `app/globals.css` in the `@layer components` section with the provided styles
+- [x] Edit `app/HomeClient.tsx` to add background image styles to the hero section and insert the overlay div
+- [x] Test the hero section to ensure the image displays correctly with the overlay
 
 ## Details
-- Check if user is not logged in (entity is null).
-- Check if cookie `viewed_job_${jobId}` is not set.
-- If both conditions true, increment views and set cookie with 30-day expiration.
-- Use updated job data for the component.
 
-## Followup Steps
-- Test for not logged-in users: views should increment only once per job.
-- Test for logged-in users: no view increment.
-- Verify cookie behavior in browser.
+**Information Gathered:**
+- Hero section is in `app/HomeClient.tsx`
+- Image `Hero-emp.png` is in `public/` folder
+- Overlay CSS provided by user
+
+**Plan:**
+- Add CSS class to globals.css
+- Modify hero section in HomeClient.tsx with background image and overlay div
+- Verify functionality

@@ -21,20 +21,13 @@
         "name": "next"
       }
     ],
-    "baseUrl": ".",
+   
  
-    "paths": {
-      "@/lib/*": [
-        "./lib/*"
-      ],
-      "lib/*": [
-        "./lib/*"
-      ],
-      
-
-
-      
-    },
+   "paths": {
+"@app/*": ["./app/*"],
+"@lib/*": ["./lib/*"],
+"*": ["./*"] // Optional catch-all replacement for baseUrl
+},
     "target": "ES2017"
 
     

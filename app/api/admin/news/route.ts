@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prismaClient';
-import { getEntityFromToken } from '@/lib/auth';
+import { prisma } from '../../../../lib/prismaClient';
+import { getEntityFromToken } from '../../../../lib/auth';
 import { cookies } from 'next/headers';
 export const dynamic = 'force-dynamic'
 export async function POST(req: NextRequest) {

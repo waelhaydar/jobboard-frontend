@@ -32,6 +32,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const formData = await request.formData()
     const title = formData.get('title') as string
     const description = formData.get('description') as string
+    const jobIntro = formData.get('jobIntro') as string
+    const keyResponsibilities = formData.get('keyResponsibilities') as string
+    const requirements = formData.get('requirements') as string
     const location = formData.get('location') as string
     const jobType = formData.get('jobType') as string
     const category = formData.get('category') as string
@@ -42,6 +45,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const freeMeals = formData.get('freeMeals') as string === 'true'
     const bonuses = formData.get('bonuses') as string === 'true'
     const companyCar = formData.get('companyCar') as string === 'true'
+    const experience = formData.get('experience') as string
     const reopen = formData.get('reopen') as string === 'true'
 
     if (!title || !description) {
@@ -53,6 +57,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const updateData: any = {
       title,
       description,
+      jobIntro,
+      keyResponsibilities,
+      requirements,
       location,
       jobType: jobType as any,
       hiringFrom,
@@ -66,6 +73,10 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
     if (category) {
       updateData.category = category
+    }
+
+    if (experience) {
+      updateData.experience = experience
     }
 
     if (status) {

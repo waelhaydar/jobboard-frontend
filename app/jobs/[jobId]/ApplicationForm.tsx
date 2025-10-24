@@ -233,40 +233,61 @@ const ResumeSelector = ({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        {(selectedResumePath && resumes.find(r => r.path === selectedResumePath)) && (
-          <div className="badge badge-primary">
-            Current CV: {resumes.find(r => r.path === selectedResumePath)?.name}
-          </div>
-        )}
+        <div className="space-y-2">
+          {resumes.map((resume) => (
+            <div
+              key={resume.path}
+              onClick={() => onResumeSelect(resume.path)}
+              className={`p-3 border rounded-lg cursor-pointer transition-colors ${
+                selectedResumePath === resume.path
+                  ? 'border-primary bg-primary/5'
+                  : 'border-border hover:border-primary/50'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">{resume.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  {resume.uploadedAt}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
         {resumeFile && (
           <div className="badge badge-secondary">
-            Current CV: {resumeFile.name}
+            New upload: {resumeFile.name}
           </div>
         )}
       </div>
 
       <div className="space-y-3">
-        <input
-          name="resume"
-          type="file"
-          accept=".pdf,.docx"
-          className="input cursor-pointer file:btn file:btn-outline file:btn-sm"
-          onChange={(e) => {
-            const file = e.target.files?.[0] || null
-            if (file) {
-              onFileUpload(file)
-            }
-          }}
-          disabled={loading || uploadingResume}
-        />
-        
+        {/* Upload New Resume */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-foreground">
+            Or upload a new resume:
+          </label>
+          <input
+            name="resume"
+            type="file"
+            accept=".pdf,.docx"
+            className="input cursor-pointer file:btn file:btn-outline file:btn-sm"
+            onChange={(e) => {
+              const file = e.target.files?.[0] || null
+              if (file) {
+                onFileUpload(file)
+              }
+            }}
+            disabled={loading || uploadingResume}
+          />
+        </div>
+
         {uploadingResume && (
           <div className="flex items-center space-x-2 text-sm text-primary">
             <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
             <span>Uploading resume...</span>
           </div>
         )}
-        
+
         {uploadSuccess && (
           <div className="flex items-center space-x-2 text-sm text-green-600">
             <div className="h-4 w-4 bg-green-600 rounded-full flex items-center justify-center">
@@ -343,10 +364,14 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
 
   // Memoized values
   const processedResumes = useMemo(() => {
-    return resumes.map(resume => ({
-      ...resume,
-      uploadedAt: new Date(resume.uploadedAt).toLocaleDateString()
-    }))
+    return resumes.map(resume => {
+      const date = new Date(resume.uploadedAt)
+      const formattedDate = isNaN(date.getTime()) ? 'Unknown date' : date.toLocaleDateString()
+      return {
+        ...resume,
+        uploadedAt: formattedDate
+      }
+    })
   }, [resumes])
 
   // Effects
@@ -474,16 +499,6 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   }
 
   const validateForm = (): boolean => {
-    if (!email) {
-      setError('Email is required')
-      return false
-    }
-
-    if (!validateEmail(email)) {
-      setError('Please enter a valid email address')
-      return false
-    }
-
     if (!uploadedResumePath && !selectedResumePath) {
       setError('Please select a resume or upload a new one.')
       return false
@@ -636,11 +651,40 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
     }
   }
 
-  // Loading state
+  // Loading state with skeleton
   if (profileLoading || resumesLoading) {
     return (
-      <div className="flex justify-center items-center py-8">
-        <div className="text-lg text-muted-foreground">Loading application form...</div>
+      <div className="application-form space-y-6">
+        <div className="card">
+          <div className="card-header">
+            <div className="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
+            <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
+          </div>
+
+          <div className="card-content space-y-6">
+            {/* Resume Upload Section Skeleton */}
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <div className="h-4 bg-gray-200 rounded animate-pulse w-1/4"></div>
+                <div className="space-y-2">
+                  <div className="h-16 bg-gray-200 rounded animate-pulse"></div>
+                  <div className="h-16 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div className="h-4 bg-gray-200 rounded animate-pulse w-1/3"></div>
+                <div className="h-10 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+            </div>
+
+            {/* Submit Button Skeleton */}
+            <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
+
+            {/* Footer Note Skeleton */}
+            <div className="h-3 bg-gray-200 rounded animate-pulse w-2/3 mx-auto"></div>
+          </div>
+        </div>
       </div>
     )
   }
@@ -672,6 +716,9 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
                   uploadingResume={uploadingResume}
                   uploadSuccess={uploadSuccess}
                 />
+                {errors.resume && (
+                  <div className="text-red-500 text-sm">{errors.resume}</div>
+                )}
               </div>
 
               {/* Error Display */}
@@ -689,7 +736,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={isSubmitting || (!uploadedResumePath && !selectedResumePath) || !email || !!errors.email}
+                disabled={isSubmitting || (!uploadedResumePath && !selectedResumePath)}
                 className="btn btn-primary btn-lg w-full disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
               >
                 {isSubmitting ? (

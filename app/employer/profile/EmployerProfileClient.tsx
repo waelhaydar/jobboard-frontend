@@ -17,6 +17,10 @@ interface Employer {
   companySize?: string | null
   approved: boolean
   jobs?: Job[]
+  // HR Contact Information
+  hrName?: string | null
+  hrEmail?: string | null
+  hrTitle?: string | null
 }
 
 interface Job {
@@ -52,6 +56,10 @@ export default function EmployerProfileClient({
   const [address, setAddress] = useState(employer?.address || '')
   const [industry, setIndustry] = useState(employer?.industry || '')
   const [companySize, setCompanySize] = useState(employer?.companySize || '')
+  // HR Contact Information
+  const [hrName, setHrName] = useState(employer?.hrName || '')
+  const [hrEmail, setHrEmail] = useState(employer?.hrEmail || '')
+  const [hrTitle, setHrTitle] = useState(employer?.hrTitle || '')
   const [image, setImage] = useState<File | null>(null)
   const [message, setMessage] = useState('')
   const [currentImageUrl, setCurrentImageUrl] = useState(employer?.imageUrl || null)
@@ -72,6 +80,10 @@ export default function EmployerProfileClient({
       formData.append('address', address)
       formData.append('industry', industry)
       formData.append('companySize', companySize)
+      // HR Contact Information
+      formData.append('hrName', hrName)
+      formData.append('hrEmail', hrEmail)
+      formData.append('hrTitle', hrTitle)
       if (image) {
         formData.append('image', image)
       }
@@ -106,6 +118,10 @@ export default function EmployerProfileClient({
     setAddress(employer?.address || '')
     setIndustry(employer?.industry || '')
     setCompanySize(employer?.companySize || '')
+    // HR Contact Information
+    setHrName(employer?.hrName || '')
+    setHrEmail(employer?.hrEmail || '')
+    setHrTitle(employer?.hrTitle || '')
     setImage(null)
     setMessage('')
     setIsEditing(false)

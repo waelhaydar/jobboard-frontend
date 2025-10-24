@@ -23,6 +23,10 @@ export async function PUT(req: Request){
     const address = formData.get('address') as string | null
     const industry = formData.get('industry') as string | null
     const companySize = formData.get('companySize') as string | null
+    // HR Contact Information
+    const hrName = formData.get('hrName') as string | null
+    const hrEmail = formData.get('hrEmail') as string | null
+    const hrTitle = formData.get('hrTitle') as string | null
     const image = formData.get('image') as File | null
 
     if (!companyName || !email) {
@@ -57,6 +61,9 @@ export async function PUT(req: Request){
         address,
         industry,
         companySize,
+        hrName,
+        hrEmail,
+        hrTitle,
         ...(imageUrl && { imageUrl })
       }
     })

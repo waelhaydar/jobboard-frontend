@@ -67,7 +67,7 @@ export async function POST(req) {
     // Save resume path to candidate profile in database
     await prisma.candidate.update({
       where: { id: candidateId },
-      data: { 
+      data: {
         resumeUrl: resumePath,
         updatedAt: new Date()
       }

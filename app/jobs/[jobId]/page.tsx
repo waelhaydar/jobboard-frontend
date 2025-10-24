@@ -17,7 +17,30 @@ export default async function JobPage({ params }: JobPageProps) {
     
     const job = await prisma.job.findFirst({
       where: { slug: params.jobId }, // Query by slug
-      include: { 
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        jobIntro: true,
+        keyResponsibilities: true,
+        requirements: true,
+        location: true,
+        jobType: true,
+        experience: true,
+        category: true,
+        hiringFrom: true,
+        basicMonthlySalaryUSD: true,
+        transportation: true,
+        accommodation: true,
+        freeMeals: true,
+        bonuses: true,
+        companyCar: true,
+        status: true,
+        slug: true,
+        createdAt: true,
+        endDate: true,
+        views: true,
+        employerId: true,
         employer: {
           select: {
             id: true,
@@ -25,10 +48,11 @@ export default async function JobPage({ params }: JobPageProps) {
             email: true,
             imageUrl: true,
             about: true,
+            companyDescription: true,
             approved: true
           }
         }
-      } 
+      }
     })
 
     if (!job) {
@@ -38,12 +62,64 @@ export default async function JobPage({ params }: JobPageProps) {
 
     console.log(`Job found: ${job.title}`)
 
+    // Check if job has expired and update status if needed
+    let finalJob = job
+    if (job.endDate && new Date(job.endDate) < new Date() && job.status === 'ACTIVE') {
+      await prisma.job.update({
+        where: { id: job.id },
+        data: { status: 'CLOSED' }
+      })
+      // Re-fetch job with updated status
+      const updatedJob = await prisma.job.findFirst({
+        where: { slug: params.jobId },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          jobIntro: true,
+          keyResponsibilities: true,
+          requirements: true,
+          location: true,
+          jobType: true,
+          experience: true,
+          category: true,
+          hiringFrom: true,
+          basicMonthlySalaryUSD: true,
+          transportation: true,
+          accommodation: true,
+          freeMeals: true,
+          bonuses: true,
+          companyCar: true,
+          status: true,
+          slug: true,
+          createdAt: true,
+          endDate: true,
+          views: true,
+          employerId: true,
+          employer: {
+            select: {
+              id: true,
+              companyName: true,
+              email: true,
+              imageUrl: true,
+              about: true,
+              companyDescription: true,
+              approved: true
+            }
+          }
+        }
+      })
+      if (updatedJob) {
+        finalJob = updatedJob
+      }
+    }
+
     const token = cookies().get('token')?.value
     const entity = await getEntityFromToken(token)
     const isLoggedIn = !!entity
 
     // Increment job views only for not logged-in users and only once per visit
-    let updatedJob = job
+    let updatedJob = finalJob
     if (!isLoggedIn) {
       const cookieName = `viewed_job_${job.id}`
       const viewedCookie = cookies().get(cookieName)?.value
@@ -59,7 +135,30 @@ export default async function JobPage({ params }: JobPageProps) {
           // Re-fetch job to get updated views
           updatedJob = await prisma.job.findFirst({
             where: { slug: params.jobId },
-            include: {
+            select: {
+              id: true,
+              title: true,
+              description: true,
+              jobIntro: true,
+              keyResponsibilities: true,
+              requirements: true,
+              location: true,
+              jobType: true,
+              experience: true,
+              category: true,
+              hiringFrom: true,
+              basicMonthlySalaryUSD: true,
+              transportation: true,
+              accommodation: true,
+              freeMeals: true,
+              bonuses: true,
+              companyCar: true,
+              status: true,
+              slug: true,
+              createdAt: true,
+              endDate: true,
+              views: true,
+              employerId: true,
               employer: {
                 select: {
                   id: true,
@@ -67,6 +166,7 @@ export default async function JobPage({ params }: JobPageProps) {
                   email: true,
                   imageUrl: true,
                   about: true,
+                  companyDescription: true,
                   approved: true
                 }
               }

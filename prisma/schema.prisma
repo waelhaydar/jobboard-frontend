@@ -54,6 +54,10 @@ model Employer {
   companySize      String?
   resetToken       String?
   resetTokenExpiry DateTime?
+  // HR Contact Information
+  hrName           String?
+  hrEmail          String?
+  hrTitle          String?
   applications     Application[]
   jobs             Job[]
   notifications    Notification[]
@@ -64,6 +68,9 @@ model Job {
   slug                  String         @unique
   title                 String
   description           String
+  jobIntro              String?
+  keyResponsibilities   String?
+  requirements          String?
   location              String
   jobType               JobType        @default(FULL_TIME)
   salaryType            SalaryType     @default(ANNUAL)

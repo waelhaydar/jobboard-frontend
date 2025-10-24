@@ -19,7 +19,8 @@ import {
   Edit3,
   X,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  Share
 } from 'lucide-react'
 
 export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, applications }: any) {
@@ -62,37 +63,57 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h1 className="text-3xl font-bold text-foreground mb-2">{job.title}</h1>
-                    {isEmployer && !isEditing && (
-                      <div className="flex gap-2">
-                        {job.status === 'CLOSED' || job.status === 'LIMIT_REACHED' ? (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          if (navigator.share) {
+                            navigator.share({
+                              title: job.title,
+                              text: `Check out this job opportunity: ${job.title}`,
+                              url: window.location.href,
+                            })
+                          } else {
+                            navigator.clipboard.writeText(window.location.href)
+                            alert('Link copied to clipboard!')
+                          }
+                        }}
+                        className="btn btn-md btn-outline"
+                      >
+                        <Share className="w-4 h-4" />
+                        Share
+                      </button>
+                      {isEmployer && !isEditing && (
+                        <>
+                          {job.status === 'CLOSED' || job.status === 'LIMIT_REACHED' ? (
+                            <button
+                              onClick={async () => {
+                                const formData = new FormData()
+                                formData.append('reopen', 'true')
+                                const response = await fetch(`/api/employer/jobs/${job.id}`, {
+                                  method: 'PUT',
+                                  body: formData,
+                                })
+                                if (response.ok) {
+                                  router.refresh()
+                                } else {
+                                  alert('Failed to reopen job.')
+                                }
+                              }}
+                              className="btn btn-md btn-secondary"
+                            >
+                              Reopen Job
+                            </button>
+                          ) : null}
                           <button
-                            onClick={async () => {
-                              const formData = new FormData()
-                              formData.append('reopen', 'true')
-                              const response = await fetch(`/api/employer/jobs/${job.id}`, {
-                                method: 'PUT',
-                                body: formData,
-                              })
-                              if (response.ok) {
-                                router.refresh()
-                              } else {
-                                alert('Failed to reopen job.')
-                              }
-                            }}
-                            className="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200"
+                            onClick={() => setIsEditing(true)}
+                            className="btn btn-md btn-primary"
                           >
-                            Reopen Job
+                            <Edit3 className="w-4 h-4" />
+                            Edit Job
                           </button>
-                        ) : null}
-                        <button
-                          onClick={() => setIsEditing(true)}
-                          className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 flex items-center gap-2"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                          Edit Job
-                        </button>
-                      </div>
-                    )}
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   {job.category && (
@@ -156,7 +177,27 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
               <div className="bg-card border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Job Description</h2>
                 <div className="prose max-w-none">
-                  <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.description}</div>
+                  {job.jobIntro && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-medium text-foreground mb-2">Job Intro</h3>
+                      <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.jobIntro}</div>
+                    </div>
+                  )}
+                  {job.keyResponsibilities && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-medium text-foreground mb-2">Key Responsibilities</h3>
+                      <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.keyResponsibilities}</div>
+                    </div>
+                  )}
+                  {job.requirements && (
+                    <div className="mb-6">
+                      <h3 className="text-lg font-medium text-foreground mb-2">Requirements</h3>
+                      <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.requirements}</div>
+                    </div>
+                  )}
+                  {!job.jobIntro && !job.keyResponsibilities && !job.requirements && (
+                    <div className="text-muted-foreground whitespace-pre-wrap leading-relaxed">{job.description}</div>
+                  )}
                 </div>
               </div>
             )}
@@ -203,8 +244,8 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
           {/* Sidebar */}
           <div className="w-full lg:w-80 space-y-6">
-            {/* Application Card - Hide for employers */}
-            {!(isLoggedIn && entity.type === 'employer') && (
+            {/* Application Card - Hide for employers and when job is not active */}
+            {!(isLoggedIn && entity.type === 'employer') && job.status === 'ACTIVE' && (
               <div>
                 {isLoggedIn && entity.type === 'admin' ? (
                   <div className="p-4 bg-muted rounded-lg">
@@ -226,7 +267,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                     <div className="card-content">
                       <button
                         onClick={() => openModal(job.id)}
-                        className="w-full bg-primary text-primary-foreground py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 text-center"
+                        className="btn btn-lg btn-primary w-full"
                       >
                         Sign In / Sign Up
                       </button>

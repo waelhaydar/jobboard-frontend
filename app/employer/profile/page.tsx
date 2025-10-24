@@ -31,7 +31,11 @@ export default async function EmployerProfile() {
       address: true,
       industry: true,
       companySize: true,
-      createdAt: true
+      createdAt: true,
+      // HR Contact Information
+      hrName: true,
+      hrEmail: true,
+      hrTitle: true
     }
   })
 

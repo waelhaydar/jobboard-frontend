@@ -8,6 +8,8 @@ import CryptoMarketWidget from './CryptoMarketWidget'
 import Breadcrumbs from './Breadcrumbs'
 import { usePathname } from 'next/navigation'
 import { UserType } from '../app/constants/menuConfig'
+import { usePreloader } from './PreloaderContext'
+import { useEffect, useState } from 'react'
 
 interface HeaderProps {
   isSignedIn: boolean
@@ -21,6 +23,23 @@ interface HeaderProps {
 export default function Header({ isSignedIn, userType, employerApproved, isPending = false, applicationTitle, candidateName }: HeaderProps) {
   const { openModal } = useAuthModal()
   const pathname = usePathname()
+  const { isLoading } = usePreloader()
+  const [isScrolled, setIsScrolled] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 50) { // Adjust this value as needed
+        setIsScrolled(true)
+      } else {
+        setIsScrolled(false)
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll)
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [])
 
   let isInApplicationForm = false
   let jobSlug: string | null = null
@@ -38,29 +57,37 @@ export default function Header({ isSignedIn, userType, employerApproved, isPendi
   // We can't fetch it here because this is a header component used across the app
 
   return (
-    <header className="bg-card/95 backdrop-blur-md border-b border-border sticky top-0 z-50 shadow-sm">
-      <div className="max-w-7xl mx-auto">
-       
-        
-        <TopMenu
-          isSignedIn={isSignedIn}
-          userType={userType}
-          employerApproved={employerApproved}
-          onOpenModal={openModal}
-          isFixed={false}
-          isInApplicationForm={isInApplicationForm}
-          isPending={isPending}
-        />
-        
-      {pathname.startsWith('/employer/applications') && (
-        <Breadcrumbs
-          pathname={pathname}
-          jobSlug={jobSlug}
-          applicationTitle={applicationTitle}
-          candidateName={candidateName}
-        />
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-card/95 backdrop-blur-md border-b border-border shadow-sm' : 'bg-transparent'}`}>
+      {/* Loading Bar */}
+      {isLoading && (
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20">
+          <div className="h-full bg-primary animate-pulse"></div>
+        </div>
       )}
-      </div>
+      {isScrolled && (
+        <div className="max-w-7xl mx-auto">
+         
+          
+          <TopMenu
+            isSignedIn={isSignedIn}
+            userType={userType}
+            employerApproved={employerApproved}
+            onOpenModal={openModal}
+            isFixed={false}
+            isInApplicationForm={isInApplicationForm}
+            isPending={isPending}
+          />
+          
+        {pathname.startsWith('/employer/applications') && (
+          <Breadcrumbs
+            pathname={pathname}
+            jobSlug={jobSlug}
+            applicationTitle={applicationTitle}
+            candidateName={candidateName}
+          />
+        )}
+        </div>
+      )}
     </header>
   )
 }

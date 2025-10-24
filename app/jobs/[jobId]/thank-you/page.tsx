@@ -196,20 +196,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
             </Link> 
           </div>
 
-          {/* Social sharing */}
-          <div className="mt-8 pt-6 border-t border-border animate-slide-up" style={{ animationDelay: '0.5s' }}>
-            <p className="text-muted-foreground text-sm mb-3">Share your achievement!</p>
-            <div className="flex justify-center gap-3">
-              <button className="btn btn-outline btn-sm">
-                <Share2 className="w-4 h-4" />
-                Share
-              </button>
-              <button className="btn btn-outline btn-sm">
-                <Heart className="w-4 h-4" />
-                Like
-              </button>
-            </div>
-          </div>
+
         </div>
 
         {/* Additional info card */}

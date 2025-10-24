@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AccessDenied from 'components/AccessDenied'
-import { User, Calendar, MapPin, Briefcase, Phone, Mail, CheckCircle, XCircle, Clock, Eye, UserCheck, UserX, FileText } from 'lucide-react'
+import { User, Calendar, MapPin, Briefcase, Phone, Mail, CheckCircle, XCircle, Clock, Eye, UserCheck, UserX, FileText, ChevronDown, ChevronUp } from 'lucide-react'
 
 interface Application {
   id: number
@@ -38,6 +38,7 @@ export default function CandidateProfile() {
   const [isEditing, setIsEditing] = useState(false)
   const [isPending, setIsPending] = useState(false)
   const [showSuccessMessage, setShowSuccessMessage] = useState(false)
+  const [showValidationError, setShowValidationError] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
     dob: '',
@@ -160,9 +161,17 @@ export default function CandidateProfile() {
       requiredFields.push('password')
     }
 
+    const fieldLabels: { [key: string]: string } = {
+      dob: 'Date of Birth',
+      lastJobPosition: 'Last Job Position',
+      lastJobLocation: 'Last Job Location',
+      mobileNumber: 'Mobile Number',
+    }
+
     for (const field of requiredFields) {
       if (!formData[field as keyof typeof formData]?.trim()) {
-        return `${field.charAt(0).toUpperCase() + field.slice(1).replace(/([A-Z])/g, ' $1')} is required`
+        const label = fieldLabels[field] || field.charAt(0).toUpperCase() + field.slice(1).replace(/([A-Z])/g, ' $1')
+        return `${label} is required`
       }
     }
 
@@ -175,6 +184,7 @@ export default function CandidateProfile() {
       const validationError = validateForm()
       if (validationError) {
         setError(validationError)
+        setShowValidationError(true)
         return
       }
 
@@ -198,6 +208,7 @@ export default function CandidateProfile() {
         setIsEditing(false)
         setIsPending(false)
         setError('')
+        setShowValidationError(false)
         setShowSuccessMessage(true)
 
         // Show success message and redirect
@@ -216,10 +227,16 @@ export default function CandidateProfile() {
         }, 2000) // Redirect after 2 seconds to show the success message
       } else {
         setError(data.error || 'Failed to update profile')
+        setShowValidationError(true)
       }
     } catch (error) {
       setError('Failed to update profile')
+      setShowValidationError(true)
     }
+  }
+
+  const handleCloseValidationError = () => {
+    setShowValidationError(false)
   }
 
   // Show AccessDenied component for unauthorized users
@@ -227,44 +244,71 @@ export default function CandidateProfile() {
     return <AccessDenied message="Please sign in to access your candidate profile." />
   }
 
-  if (loading) return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div></div>
-  if (error && !isPending) return <div className="flex items-center justify-center min-h-screen text-red-600 text-lg">{error}</div>
-  if (!candidate && !isPending) return <div className="flex items-center justify-center min-h-screen text-gray-600 text-lg">No profile found</div>
+  if (loading) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+    </div>
+  )
+  if (error && !isPending && !showValidationError) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="text-destructive text-lg">{error}</div>
+    </div>
+  )
+  if (!candidate && !isPending) return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="text-muted-foreground text-lg">No profile found</div>
+    </div>
+  )
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto bg-card rounded-lg shadow-sm p-6 border border-border">
-        <div className="flex items-center mb-8">
-          <User className="h-8 w-8 text-blue-600 mr-3" />
-          <h1 className="text-4xl font-bold text-gray-800">
-            {isPending ? 'Complete Your Profile' : 'Candidate Profile'}
-          </h1>
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center">
+            <div className="p-3 rounded-full bg-gradient-to-br from-primary to-secondary mr-4">
+              <User className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-bold gradient-text">
+                {isPending ? 'Complete Your Profile' : 'Candidate Profile'}
+              </h1>
+              <p className="text-muted-foreground mt-1">
+                {isPending ? 'Finish setting up your account' : 'Manage your profile information'}
+              </p>
+            </div>
+          </div>
+          {!isEditing && !isPending && (
+            <button
+              onClick={handleEditClick}
+              className="btn btn-md btn-primary"
+            >
+              <User className="h-4 w-4 mr-2" />
+              Edit Profile
+            </button>
+          )}
         </div>
 
         {isPending && (
-          <div className="mb-8 p-4 bg-blue-500/20 border-blue-500/50 rounded-lg">
-            <p className="text-blue-800">
-              Welcome! Please complete your profile to finish registration.
-            </p>
+          <div className="mb-8 p-4 bg-gradient-to-r from-primary/10 to-secondary/10 border border-primary/20 rounded-lg animate-fade-in">
+            <div className="flex items-center">
+              <div className="p-2 rounded-full bg-gradient-to-br from-primary to-secondary mr-3">
+                <User className="h-4 w-4 text-white" />
+              </div>
+              <p className="text-foreground font-medium">
+                Welcome! Please complete your profile to finish registration.
+              </p>
+            </div>
           </div>
         )}
 
-        {!isEditing && !isPending && (
-          <button
-            onClick={handleEditClick}
-            className="mb-8 btn btn-primary"
-          >
-            <User className="h-4 w-4 mr-2" />
-            Edit Profile
-          </button>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-6">
-            <div>
-              <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                <User className="h-5 w-5 mr-2 text-blue-600" />
-                Name <span className="text-red-500 ml-1">*</span>
+            <div className="form-group">
+              <label className="form-label flex items-center">
+                <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                  <User className="h-4 w-4 text-primary" />
+                </div>
+                Name <span className="text-destructive ml-1">*</span>
               </label>
               {isEditing ? (
                 <input
@@ -272,38 +316,44 @@ export default function CandidateProfile() {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full input input-bordered"
+                  className="form-input"
                   required
                 />
               ) : (
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.name || 'Not provided'}</p>
+                <div className="form-display">{candidate?.name || 'Not provided'}</div>
               )}
             </div>
 
             {!candidate && (
-              <div>
-                <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                  <Mail className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="form-group">
+                <label className="form-label flex items-center">
+                  <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                    <Mail className="h-4 w-4 text-primary" />
+                  </div>
                   Email
                 </label>
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">Will be set after registration completion</p>
+                <div className="form-display">Will be set after registration completion</div>
               </div>
             )}
 
             {candidate && (
-              <div>
-                <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                  <Mail className="h-5 w-5 mr-2 text-blue-600" />
+              <div className="form-group">
+                <label className="form-label flex items-center">
+                  <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                    <Mail className="h-4 w-4 text-primary" />
+                  </div>
                   Email
                 </label>
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate.email}</p>
+                <div className="form-display">{candidate.email}</div>
               </div>
             )}
 
-            <div>
-              <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                <Calendar className="h-5 w-5 mr-2 text-blue-600" />
-                Date of Birth <span className="text-red-500 ml-1">*</span>
+            <div className="form-group">
+              <label className="form-label flex items-center">
+                <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                  <Calendar className="h-4 w-4 text-primary" />
+                </div>
+                Date of Birth <span className="text-destructive ml-1">*</span>
               </label>
               {isEditing ? (
                 <input
@@ -311,17 +361,19 @@ export default function CandidateProfile() {
                   name="dob"
                   value={formData.dob}
                   onChange={handleChange}
-                  className="w-full input input-bordered"
+                  className="form-input"
                 />
               ) : (
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.dob ? new Date(candidate.dob).toLocaleDateString() : 'Not provided'}</p>
+                <div className="form-display">{candidate?.dob ? new Date(candidate.dob).toLocaleDateString() : 'Not provided'}</div>
               )}
             </div>
 
-            <div>
-              <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                <MapPin className="h-5 w-5 mr-2 text-blue-600" />
-                Address <span className="text-red-500 ml-1">*</span>
+            <div className="form-group">
+              <label className="form-label flex items-center">
+                <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                  <MapPin className="h-4 w-4 text-primary" />
+                </div>
+                Address <span className="text-destructive ml-1">*</span>
               </label>
               {isEditing ? (
                 <input
@@ -329,19 +381,21 @@ export default function CandidateProfile() {
                   name="address"
                   value={formData.address}
                   onChange={handleChange}
-                  className="w-full input input-bordered"
+                  className="form-input"
                 />
               ) : (
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.address || 'Not provided'}</p>
+                <div className="form-display">{candidate?.address || 'Not provided'}</div>
               )}
             </div>
           </div>
 
           <div className="space-y-6">
-            <div>
-              <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                <Briefcase className="h-5 w-5 mr-2 text-blue-600" />
-                Last Job Position <span className="text-red-500 ml-1">*</span>
+            <div className="form-group">
+              <label className="form-label flex items-center">
+                <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                  <Briefcase className="h-4 w-4 text-primary" />
+                </div>
+                Last Job Position <span className="text-destructive ml-1">*</span>
               </label>
               {isEditing ? (
                 <input
@@ -349,17 +403,19 @@ export default function CandidateProfile() {
                   name="lastJobPosition"
                   value={formData.lastJobPosition}
                   onChange={handleChange}
-                  className="w-full input input-bordered"
+                  className="form-input"
                 />
               ) : (
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.lastJobPosition || 'Not provided'}</p>
+                <div className="form-display">{candidate?.lastJobPosition || 'Not provided'}</div>
               )}
             </div>
 
-            <div>
-              <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                <MapPin className="h-5 w-5 mr-2 text-blue-600" />
-                Last Job Location <span className="text-red-500 ml-1">*</span>
+            <div className="form-group">
+              <label className="form-label flex items-center">
+                <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                  <MapPin className="h-4 w-4 text-primary" />
+                </div>
+                Last Job Location <span className="text-destructive ml-1">*</span>
               </label>
               {isEditing ? (
                 <input
@@ -367,17 +423,19 @@ export default function CandidateProfile() {
                   name="lastJobLocation"
                   value={formData.lastJobLocation}
                   onChange={handleChange}
-                  className="w-full input input-bordered"
+                  className="form-input"
                 />
               ) : (
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.lastJobLocation || 'Not provided'}</p>
+                <div className="form-display">{candidate?.lastJobLocation || 'Not provided'}</div>
               )}
             </div>
 
-            <div>
-              <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                <Phone className="h-5 w-5 mr-2 text-blue-600" />
-                Mobile Number <span className="text-red-500 ml-1">*</span>
+            <div className="form-group">
+              <label className="form-label flex items-center">
+                <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                  <Phone className="h-4 w-4 text-primary" />
+                </div>
+                Mobile Number <span className="text-destructive ml-1">*</span>
               </label>
               {isEditing ? (
                 <input
@@ -385,40 +443,44 @@ export default function CandidateProfile() {
                   name="mobileNumber"
                   value={formData.mobileNumber}
                   onChange={handleChange}
-                  className="w-full input input-bordered"
+                  className="form-input"
                 />
               ) : (
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">{candidate?.mobileNumber || 'Not provided'}</p>
+                <div className="form-display">{candidate?.mobileNumber || 'Not provided'}</div>
               )}
             </div>
 
-            <div>
-              <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                <FileText className="h-5 w-5 mr-2 text-blue-600" />
+            <div className="form-group">
+              <label className="form-label flex items-center">
+                <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                  <FileText className="h-4 w-4 text-primary" />
+                </div>
                 Resume
               </label>
               {candidate?.resumeUrl ? (
-                <a href={candidate.resumeUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 underline px-4 py-3 bg-gray-50 rounded-lg block">
+                <a href={candidate.resumeUrl} target="_blank" rel="noopener noreferrer" className="form-link">
                   View Resume
                 </a>
               ) : (
-                <p className="px-4 py-3 bg-gray-50 rounded-lg text-gray-900">Not uploaded</p>
+                <div className="form-display">Not uploaded</div>
               )}
             </div>
 
             {/* Password field for new candidates */}
             {isPending && (
-              <div>
-                <label className="flex items-center text-lg font-medium text-gray-700 mb-2">
-                  <User className="h-5 w-5 mr-2 text-blue-600" />
-                  Password <span className="text-red-500 ml-1">*</span>
+              <div className="form-group">
+                <label className="form-label flex items-center">
+                  <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                    <User className="h-4 w-4 text-primary" />
+                  </div>
+                  Password <span className="text-destructive ml-1">*</span>
                 </label>
                 <input
                   type="password"
                   name="password"
                   value={formData.password}
                   onChange={handleChange}
-                  className="w-full input input-bordered"
+                  className="form-input"
                   placeholder="Enter your password to complete registration"
                   required
                 />
@@ -431,7 +493,7 @@ export default function CandidateProfile() {
           <div className="mt-8 flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
             <button
               onClick={handleSaveClick}
-              className="btn btn-success"
+              className="btn btn-md btn-success"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               {isPending ? 'Complete Registration' : 'Save'}
@@ -439,7 +501,7 @@ export default function CandidateProfile() {
             {!isPending && (
               <button
                 onClick={handleCancelClick}
-                className="btn btn-outline"
+                className="btn btn-md btn-outline"
               >
                 <XCircle className="h-4 w-4 mr-2" />
                 Cancel
@@ -448,16 +510,41 @@ export default function CandidateProfile() {
           </div>
         )}
 
+        {/* Validation error message */}
+        {showValidationError && error && (
+          <div className="mt-8 p-4 bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-500/20 rounded-lg animate-fade-in">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center">
+                <div className="p-2 rounded-full bg-gradient-to-br from-red-500 to-orange-500 mr-3">
+                  <XCircle className="h-4 w-4 text-white" />
+                </div>
+                <p className="text-foreground font-medium">
+                  {error}
+                </p>
+              </div>
+              <button
+                onClick={handleCloseValidationError}
+                className="p-1 rounded-full hover:bg-red-500/20 transition-colors"
+                aria-label="Close error message"
+              >
+                <XCircle className="h-4 w-4 text-red-500" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Success message after registration */}
         {showSuccessMessage && (
-          <div className="mt-8 p-4 bg-green-500/20 border-green-500/50 rounded-lg">
+          <div className="mt-8 p-4 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-lg animate-fade-in">
             <div className="flex items-center">
-              <CheckCircle className="h-5 w-5 text-green-400 mr-3" />
+              <div className="p-2 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 mr-3">
+                <CheckCircle className="h-4 w-4 text-white" />
+              </div>
               <div>
-                <p className="text-sm font-medium text-green-800">
+                <p className="text-foreground font-medium">
                   Your profile is ready now you can continue your job application
                 </p>
-                <p className="text-sm text-green-700 mt-1">
+                <p className="text-muted-foreground text-sm mt-1">
                   Redirecting to jobs page in 2 seconds...
                 </p>
               </div>
@@ -468,35 +555,52 @@ export default function CandidateProfile() {
         {/* Only show applications section for registered candidates */}
         {candidate && (
           <div className="mt-12">
-            <h2 className="text-3xl font-bold text-gray-800 mb-6 flex items-center">
-              <Briefcase className="h-6 w-6 mr-3 text-blue-600" />
-              My Applications
-            </h2>
+            <div className="flex items-center mb-8">
+              <div className="p-3 rounded-full bg-gradient-to-br from-primary to-secondary mr-4">
+                <Briefcase className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-3xl font-bold gradient-text">
+                  My Applications
+                </h2>
+                <p className="text-muted-foreground mt-1">
+                  Track your job application status
+                </p>
+              </div>
+            </div>
             {(candidate.applications && candidate.applications.length > 0) ? (
-              <ul className="space-y-4">
+              <div className="grid gap-4">
                 {candidate.applications.map(app => (
-                  <li key={app.id} className="bg-card p-6 rounded-lg shadow-sm border border-border hover:shadow-md transition duration-200">
+                  <div key={app.id} className="card hover:shadow-lg transition-all duration-300 animate-fade-in p-6">
                     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
-                      <div className="mb-2 sm:mb-0">
-                        <div className="font-semibold text-lg text-gray-800">{app.job.title}</div>
-                        <div className="text-sm text-muted-foreground flex items-center mt-1">
-                          <Clock className="h-4 w-4 mr-1" />
-                          Applied: {new Date(app.createdAt).toLocaleString()}
+                      <div className="mb-4 sm:mb-0">
+                        <h3 className="font-semibold text-lg text-foreground mb-2">{app.job.title}</h3>
+                        <div className="flex items-center text-muted-foreground">
+                          <div className="p-1.5 rounded-full bg-primary/10 mr-2">
+                            <Clock className="h-3 w-3 text-primary" />
+                          </div>
+                          <span className="text-sm">Applied: {new Date(app.createdAt).toLocaleString()}</span>
                         </div>
                       </div>
-                      <div className={`px-3 py-1 rounded-full text-sm font-medium ${app.status === 'PENDING' ? 'bg-yellow-500/20 text-yellow-800' : app.status === 'VIEWED' ? 'bg-blue-500/20 text-blue-800' : app.status === 'ACCEPTED' ? 'bg-green-500/20 text-green-800' : app.status === 'REJECTED' ? 'bg-red-500/20 text-red-800' : 'bg-gray-500/20 text-gray-800'} flex items-center`}>
-                        {app.status === 'PENDING' && <Clock className="h-4 w-4 mr-1" />}
-                        {app.status === 'VIEWED' && <Eye className="h-4 w-4 mr-1" />}
-                        {app.status === 'ACCEPTED' && <UserCheck className="h-4 w-4 mr-1" />}
-                        {app.status === 'REJECTED' && <UserX className="h-4 w-4 mr-1" />}
+                      <div className={`status-badge ${app.status.toLowerCase()}`}>
+                        {app.status === 'PENDING' && <Clock className="h-4 w-4 mr-2" />}
+                        {app.status === 'VIEWED' && <Eye className="h-4 w-4 mr-2" />}
+                        {app.status === 'ACCEPTED' && <UserCheck className="h-4 w-4 mr-2" />}
+                        {app.status === 'REJECTED' && <UserX className="h-4 w-4 mr-2" />}
                         {app.status}
                       </div>
                     </div>
-                  </li>
+                  </div>
                 ))}
-              </ul>
+              </div>
             ) : (
-              <p className="text-gray-600 text-lg">No applications yet.</p>
+              <div className="text-center py-12">
+                <div className="p-4 rounded-full bg-muted/50 w-fit mx-auto mb-4">
+                  <Briefcase className="h-8 w-8 text-muted-foreground" />
+                </div>
+                <p className="text-muted-foreground text-lg">No applications yet.</p>
+                <p className="text-muted-foreground text-sm mt-2">Start applying to jobs to see your applications here.</p>
+              </div>
             )}
           </div>
         )}
