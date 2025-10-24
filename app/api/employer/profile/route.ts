@@ -14,24 +14,39 @@ export async function PUT(req: Request){
     }
 
     const formData = await req.formData()
-    const companyName = formData.get('companyName') as string
-    const email = formData.get('email') as string
-    const about = formData.get('about') as string | null
-    const companyDescription = formData.get('companyDescription') as string | null
-    const website = formData.get('website') as string | null
-    const phone = formData.get('phone') as string | null
-    const address = formData.get('address') as string | null
-    const industry = formData.get('industry') as string | null
-    const companySize = formData.get('companySize') as string | null
-    // HR Contact Information
-    const hrName = formData.get('hrName') as string | null
-    const hrEmail = formData.get('hrEmail') as string | null
-    const hrTitle = formData.get('hrTitle') as string | null
+    const rawFields = {
+      companyName: formData.get('companyName'),
+      email: formData.get('email'),
+      about: formData.get('about'),
+      companyDescription: formData.get('companyDescription'),
+      website: formData.get('website'),
+      phone: formData.get('phone'),
+      address: formData.get('address'),
+      industry: formData.get('industry'),
+      companySize: formData.get('companySize'),
+      hrName: formData.get('hrName'),
+      hrEmail: formData.get('hrEmail'),
+      hrTitle: formData.get('hrTitle'),
+    } as Record<string, FormDataEntryValue | null>
     const image = formData.get('image') as File | null
 
-    if (!companyName || !email) {
-      return NextResponse.json({ error: 'Company name and email are required' }, { status: 400 })
+    const missingEntry = Object.entries(rawFields).find(
+      ([, value]) => typeof value !== 'string' || value.trim().length === 0,
+    )
+
+    if (missingEntry) {
+      return NextResponse.json(
+        { error: `Field '${missingEntry[0]}' is required.` },
+        { status: 400 },
+      )
     }
+
+    const fields = Object.fromEntries(
+      Object.entries(rawFields).map(([key, value]) => [key, (value as string).trim()]),
+    ) as Record<
+      'companyName' | 'email' | 'about' | 'companyDescription' | 'website' | 'phone' | 'address' | 'industry' | 'companySize' | 'hrName' | 'hrEmail' | 'hrTitle',
+      string
+    >
 
     let imageUrl: string | undefined
     if (image) {
@@ -52,18 +67,7 @@ export async function PUT(req: Request){
     const updatedEmployer = await prisma.employer.update({
       where: { id: authResult.employer.id },
       data: {
-        companyName,
-        email,
-        about,
-        companyDescription,
-        website,
-        phone,
-        address,
-        industry,
-        companySize,
-        hrName,
-        hrEmail,
-        hrTitle,
+        ...fields,
         ...(imageUrl && { imageUrl })
       }
     })

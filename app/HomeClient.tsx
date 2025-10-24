@@ -4,12 +4,12 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import JoinEmployerModal from '../components/JoinEmployerModal'
-import { Briefcase, Building2, Users, ArrowRight, Sparkles } from 'lucide-react'
+import { Briefcase, Building2, Users, ArrowRight } from 'lucide-react'
 import dynamic from 'next/dynamic'
 // Lazy-load NewsBanner to reduce above-the-fold work
 const NewsBanner = dynamic(() => import('../components/NewsBanner'), { ssr: false, loading: () => null })
 import HeroSection from '../components/HeroSection'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion, Variants } from 'framer-motion'
 
 const JobCard = dynamic(() => import('../components/JobCard'), {
   loading: () => (
@@ -39,6 +39,25 @@ export default function HomeClient({
   isSignedIn = false
 }: HomeClientProps) {
   const [isJoinEmployerModalOpen, setIsJoinEmployerModalOpen] = useState(false)
+  const prefersReducedMotion = useReducedMotion()
+
+  const statsMotionProps = prefersReducedMotion
+    ? { initial: false }
+    : {
+        initial: 'hidden',
+        whileInView: 'visible',
+        viewport: { once: true, margin: '-120px' },
+        variants: containerVariants
+      }
+
+  const sectionMotionProps = prefersReducedMotion
+    ? { initial: false }
+    : {
+        initial: 'hidden',
+        whileInView: 'visible',
+        viewport: { once: true, margin: '-120px' },
+        variants: containerVariants
+      }
 
   return (
     <motion.div
@@ -61,27 +80,28 @@ export default function HomeClient({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             className="grid grid-cols-1 md:grid-cols-3 gap-8"
-            initial="hidden"
-            animate="visible"
-            variants={containerVariants}
+            {...statsMotionProps}
           >
             <StatCard
               icon={Briefcase}
               value={totalJobs}
               label="Active Jobs"
               color="primary"
+              prefersReducedMotion={prefersReducedMotion}
             />
             <StatCard
               icon={Building2}
               value={totalEmployers}
               label="Verified Employers"
               color="secondary"
+              prefersReducedMotion={prefersReducedMotion}
             />
             <StatCard
               icon={Users}
               value={totalCandidates}
               label="Active Candidates"
               color="accent"
+              prefersReducedMotion={prefersReducedMotion}
             />
           </motion.div>
         </div>
@@ -97,14 +117,12 @@ export default function HomeClient({
       {/* Latest Jobs Section */}
       <motion.section
         className="py-8"
-        initial="hidden"
-        animate="visible"
-        variants={containerVariants}
+        {...sectionMotionProps}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             className="text-center mb-16"
-            variants={itemVariants}
+            variants={prefersReducedMotion ? undefined : itemVariants}
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Latest <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Job Opportunities</span>
@@ -115,15 +133,29 @@ export default function HomeClient({
           </motion.div>
 
           {jobs.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {jobs.map((job) => (
-                <JobCard key={job.id} job={job} />
+            <motion.div
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              variants={prefersReducedMotion ? undefined : gridVariants}
+            >
+              {jobs.map((job, index) => (
+                <motion.div
+                  key={job.id}
+                  custom={index}
+                  variants={prefersReducedMotion ? undefined : jobCardVariants}
+                  {...(!prefersReducedMotion && {
+                    whileHover: { y: -8, scale: 1.02 },
+                    whileTap: { scale: 0.98 }
+                  })}
+                  transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                >
+                  <JobCard job={job} />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           ) : (
             <motion.div
               className="text-center py-12"
-              variants={itemVariants}
+              variants={prefersReducedMotion ? undefined : itemVariants}
             >
               <p className="text-muted-foreground">No jobs available at the moment.</p>
             </motion.div>
@@ -131,7 +163,7 @@ export default function HomeClient({
 
           <motion.div
             className="text-center mt-12"
-            variants={itemVariants}
+            variants={prefersReducedMotion ? undefined : itemVariants}
           >
             <Link
               href="/jobs"
@@ -182,12 +214,14 @@ export default function HomeClient({
   )
 }
 
-const containerVariants = {
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.2
+      staggerChildren: 0.18,
+      duration: 0.6,
+      ease: 'easeOut'
     }
   }
 }
@@ -197,12 +231,14 @@ function StatCard({
   icon: Icon,
   value,
   label,
-  color = 'primary'
+  color = 'primary',
+  prefersReducedMotion
 }: {
   icon: React.ComponentType<any>
   value: number
   label: string
   color: 'primary' | 'secondary' | 'accent'
+  prefersReducedMotion: boolean
 }) {
   const colorClasses = {
     primary: 'bg-primary text-primary-foreground',
@@ -212,8 +248,13 @@ function StatCard({
 
   return (
     <motion.div
-      variants={itemVariants}
+      variants={prefersReducedMotion ? undefined : itemVariants}
       className="bg-card border border-border rounded-2xl p-8 text-center transition-all duration-300 hover:shadow-lg"
+      {...(!prefersReducedMotion && {
+        whileHover: { y: -10, scale: 1.03 },
+        whileTap: { scale: 0.98 }
+      })}
+      transition={{ type: 'spring', stiffness: 320, damping: 26 }}
     >
       <div className={`w-16 h-16 ${colorClasses[color]} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
         <Icon className="w-8 h-8" />
@@ -226,7 +267,43 @@ function StatCard({
   )
 }
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 50 },
-  visible: { opacity: 1, y: 0 }
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 48 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: 'easeOut'
+    }
+  }
+}
+
+const gridVariants: Variants = {
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+      delayChildren: 0.08
+    }
+  }
+}
+
+const jobCardVariants: Variants = {
+  hidden: (index: number) => ({
+    opacity: 0,
+    y: 40,
+    scale: 0.96,
+    transition: {
+      delay: index * 0.04
+    }
+  }),
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.5,
+      ease: 'easeOut'
+    }
+  }
 }

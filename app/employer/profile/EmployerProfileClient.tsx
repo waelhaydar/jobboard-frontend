@@ -68,22 +68,45 @@ export default function EmployerProfileClient({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    setMessage('')
     setIsSubmitting(true)
     try {
+      const values = {
+        companyName,
+        email,
+        about,
+        companyDescription,
+        website,
+        phone,
+        address,
+        industry,
+        companySize,
+        hrName,
+        hrEmail,
+        hrTitle,
+      }
+
+      const missingEntry = Object.entries(values).find(([, value]) => !value.trim())
+      if (missingEntry) {
+        setMessage('Please fill out all profile fields before saving.')
+        setIsSubmitting(false)
+        return
+      }
+
       const formData = new FormData()
-      formData.append('companyName', companyName)
-      formData.append('email', email)
-      formData.append('about', about)
-      formData.append('companyDescription', companyDescription)
-      formData.append('website', website)
-      formData.append('phone', phone)
-      formData.append('address', address)
-      formData.append('industry', industry)
-      formData.append('companySize', companySize)
+      formData.append('companyName', values.companyName.trim())
+      formData.append('email', values.email.trim())
+      formData.append('about', values.about.trim())
+      formData.append('companyDescription', values.companyDescription.trim())
+      formData.append('website', values.website.trim())
+      formData.append('phone', values.phone.trim())
+      formData.append('address', values.address.trim())
+      formData.append('industry', values.industry.trim())
+      formData.append('companySize', values.companySize.trim())
       // HR Contact Information
-      formData.append('hrName', hrName)
-      formData.append('hrEmail', hrEmail)
-      formData.append('hrTitle', hrTitle)
+      formData.append('hrName', values.hrName.trim())
+      formData.append('hrEmail', values.hrEmail.trim())
+      formData.append('hrTitle', values.hrTitle.trim())
       if (image) {
         formData.append('image', image)
       }
@@ -250,6 +273,29 @@ export default function EmployerProfileClient({
                 </div>
               </div>
 
+              {(hrName || hrEmail || hrTitle) && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-border">
+                  <div>
+                    <span className="text-sm font-medium text-foreground">HR Contact</span>
+                    <p className="text-muted-foreground">{hrName || 'Not provided'}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm font-medium text-foreground">HR Email</span>
+                    <p className="text-muted-foreground">
+                      {hrEmail ? (
+                        <a href={`mailto:${hrEmail}`} className="text-primary hover:underline">
+                          {hrEmail}
+                        </a>
+                      ) : 'Not provided'}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-sm font-medium text-foreground">HR Title</span>
+                    <p className="text-muted-foreground">{hrTitle || 'Not provided'}</p>
+                  </div>
+                </div>
+              )}
+
               {/* Stats */}
               {employer?.jobs && employer.jobs.length > 0 && (
                 <div className="pt-4 border-t border-border">
@@ -364,6 +410,21 @@ export default function EmployerProfileClient({
               </div>
 
               <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="about">
+                  About Summary
+                </label>
+                <textarea
+                  id="about"
+                  value={about}
+                  onChange={e => setAbout(e.target.value)}
+                  className="input resize-none"
+                  required
+                  rows={3}
+                  placeholder="Short summary about your organisation"
+                />
+              </div>
+
+              <div>
                 <label className="block text-sm font-medium text-foreground mb-2" htmlFor="companyDescription">
                   Company Description
                 </label>
@@ -372,6 +433,7 @@ export default function EmployerProfileClient({
                   value={companyDescription}
                   onChange={e => setCompanyDescription(e.target.value)}
                   className="input resize-none"
+                  required
                   rows={4}
                   placeholder="Describe your company, culture, mission, and what makes you a great place to work..."
                 />
@@ -388,6 +450,7 @@ export default function EmployerProfileClient({
                     value={industry}
                     onChange={e => setIndustry(e.target.value)}
                     className="input"
+                    required
                     placeholder="e.g., Technology, Healthcare"
                   />
                 </div>
@@ -402,6 +465,7 @@ export default function EmployerProfileClient({
                     value={companySize}
                     onChange={e => setCompanySize(e.target.value)}
                     className="input"
+                    required
                     placeholder="e.g., 50-100 employees"
                   />
                 </div>
@@ -413,39 +477,87 @@ export default function EmployerProfileClient({
                     Website
                   </label>
                   <input
-                    id="website"
-                    type="url"
-                    value={website}
-                    onChange={e => setWebsite(e.target.value)}
-                    className="input"
-                    placeholder="https://www.company.com"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="phone">
-                    Phone Number
-                  </label>
-                  <input
-                    id="phone"
-                    type="tel"
-                    value={phone}
-                    onChange={e => setPhone(e.target.value)}
-                    className="input"
-                    placeholder="+1 (555) 123-4567"
-                  />
-                </div>
+                  id="website"
+                  type="url"
+                  value={website}
+                  onChange={e => setWebsite(e.target.value)}
+                  className="input"
+                  required
+                  placeholder="https://www.company.com"
+                />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="address">
-                  Company Address
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="phone">
+                  Phone Number
                 </label>
+                <input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  className="input"
+                  required
+                  placeholder="+1 (555) 123-4567"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrName">
+                  HR Contact Name
+                </label>
+                <input
+                  id="hrName"
+                  type="text"
+                  value={hrName}
+                  onChange={e => setHrName(e.target.value)}
+                  className="input"
+                  required
+                  placeholder="Full name"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrEmail">
+                  HR Email
+                </label>
+                <input
+                  id="hrEmail"
+                  type="email"
+                  value={hrEmail}
+                  onChange={e => setHrEmail(e.target.value)}
+                  className="input"
+                  required
+                  placeholder="hr@company.com"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrTitle">
+                  HR Title
+                </label>
+                <input
+                  id="hrTitle"
+                  type="text"
+                  value={hrTitle}
+                  onChange={e => setHrTitle(e.target.value)}
+                  className="input"
+                  required
+                  placeholder="HR Manager"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-2" htmlFor="address">
+                Company Address
+              </label>
                 <textarea
                   id="address"
                   value={address}
                   onChange={e => setAddress(e.target.value)}
                   className="input resize-none"
+                  required
                   rows={3}
                   placeholder="Enter your company address"
                 />
