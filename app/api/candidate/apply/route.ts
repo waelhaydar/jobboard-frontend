@@ -5,8 +5,8 @@ import path from 'path'
 
 import mammoth from 'mammoth'
 import pdfParse from 'pdf-parse'
-import { prisma } from '@/lib/prismaClient'
-import { authMiddleware } from '@/lib/authMiddleware'
+import { prisma } from '../../../../lib/prismaClient'
+import { authMiddleware } from '../../../../lib/authMiddleware'
 import { Job, JobStatus, Prisma } from '@prisma/client'
 
 type JobWithApplicationsCount = Prisma.JobGetPayload<{
