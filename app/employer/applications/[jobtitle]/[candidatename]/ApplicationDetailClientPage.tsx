@@ -27,6 +27,7 @@ import {
   Code,
   Heart
 } from 'lucide-react'
+import EmployerPageHero from '../../../../../components/EmployerPageHero'
 
 interface ApplicationDetailClientPageProps {
   application: any // Replace 'any' with the actual type of application
@@ -112,80 +113,69 @@ export default function ApplicationDetailClientPage({
   const softSkills = parseSkills(application.softSkills)
   const lastPositions = parsePositions(application.last3Positions)
   const topKeywords = parseKeywords(application.topKeywords)
+  const decodedJobTitle = decodeURIComponent(jobtitle)
+  const candidateDisplayName = application.candidate?.name || application.extractedName || decodeURIComponent(candidatename)
+  const appliedDate = new Date(application.createdAt).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
+  const companyName = application.job?.employer?.name ?? 'Company'
 
   return (
-    <div className="min-h-screen bg-background p-4 md:p-8">
+    <div className="space-y-6">
       <div className="mx-auto max-w-6xl space-y-6">
-        {/* Header Section */}
-        <div className="bg-card rounded-xl shadow-lg border border-border overflow-hidden">
-          <div className="bg-gradient-to-r from-primary to-secondary px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-background/20 rounded-full flex items-center justify-center">
-                  <User className="w-6 h-6 text-primary-foreground" />
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-primary-foreground">
-                    {application.candidate?.name || application.extractedName || decodeURIComponent(candidatename)}
-                  </h1>
-                  <p className="text-primary-foreground/80">
-                    Applied for: {decodeURIComponent(jobtitle)}
-                  </p>
-                </div>
+        <EmployerPageHero
+          breadcrumbs={[
+            { label: 'Dashboard', href: '/employer' },
+            { label: 'Applications', href: '/employer/applications' },
+            { label: decodedJobTitle, href: `/employer/applications/${jobtitle}` },
+            { label: candidateDisplayName },
+          ]}
+          title={candidateDisplayName}
+          subtitle={`Applied for: ${decodedJobTitle}`}
+          meta={
+            <>
+              <span className="flex items-center gap-2">
+                <Building className="w-4 h-4" />
+                {companyName}
+              </span>
+              <span className="flex items-center gap-2">
+                <MapPin className="w-4 h-4" />
+                {application.job.location}
+              </span>
+              <span className="flex items-center gap-2">
+                <Calendar className="w-4 h-4" />
+                Applied {appliedDate}
+              </span>
+            </>
+          }
+          actions={
+            <div className="flex items-center gap-3">
+              <div className={`px-4 py-2 rounded-full border flex items-center gap-2 ${getStatusColor(status)}`}>
+                {getStatusIcon(status)}
+                <span className="font-medium">{status?.replace(/_/g, ' ') || 'PENDING'}</span>
               </div>
-              <div className="flex items-center space-x-4">
-                <div className={`px-4 py-2 rounded-full border flex items-center space-x-2 ${getStatusColor(status)}`}>
-                  {getStatusIcon(status)}
-                  <span className="font-medium">{status?.replace(/_/g, ' ') || 'PENDING'}</span>
-                </div>
-                <select
-                  className="px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent bg-background"
-                  value={status || ''}
-                  onChange={(e) => handleStatusChange(e.target.value as ApplicationStatus)}
-                >
-                  {Object.values(ApplicationStatus).map((s) => (
-                    <option key={s} value={s}>
-                      {s.replace(/_/g, ' ')}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                className="input"
+                value={status || ''}
+                onChange={(e) => handleStatusChange(e.target.value as ApplicationStatus)}
+              >
+                {Object.values(ApplicationStatus).map((s) => (
+                  <option key={s} value={s}>
+                    {s.replace(/_/g, ' ')}
+                  </option>
+                ))}
+              </select>
             </div>
-          </div>
-
-          <div className="px-6 py-4 bg-muted/50 border-b border-border">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex items-center space-x-2">
-                <Building className="w-5 h-5 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">Company:</span> {application.job.employer.name}
-                </span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Calendar className="w-5 h-5 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">Applied:</span> {new Date(application.createdAt).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                  })}
-                </span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <MapPin className="w-5 h-5 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">
-                  <span className="font-medium text-foreground">Location:</span> {application.job.location}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Personal Info & Skills */}
           <div className="lg:col-span-2 space-y-6">
             {/* Personal Information */}
-            <div className="bg-card rounded-xl shadow-lg border border-border p-6">
+            <div className="card p-6">
               <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
                 <User className="w-5 h-5 mr-2 text-primary" />
                 Personal Information
@@ -225,7 +215,7 @@ export default function ApplicationDetailClientPage({
             </div>
 
             {/* Skills Section */}
-            <div className="bg-card rounded-xl shadow-lg border border-border p-6">
+            <div className="card p-6">
               <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
                 <Code className="w-5 h-5 mr-2 text-primary" />
                 Skills & Expertise
@@ -296,7 +286,7 @@ export default function ApplicationDetailClientPage({
 
             {/* Career History */}
             {(lastPositions.length > 0 || application.careerLevel) && (
-              <div className="bg-card rounded-xl shadow-lg border border-border p-6">
+              <div className="card p-6">
                 <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
                   <Briefcase className="w-5 h-5 mr-2 text-primary" />
                   Career Information
@@ -335,7 +325,7 @@ export default function ApplicationDetailClientPage({
 
             {/* Resume Preview */}
             {application.extractedText && (
-              <div className="bg-card rounded-xl shadow-lg border border-border p-6">
+              <div className="card p-6">
                 <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
                   <BookOpen className="w-5 h-5 mr-2 text-primary" />
                   Resume Preview
@@ -352,7 +342,7 @@ export default function ApplicationDetailClientPage({
           {/* Right Column - Analysis & Actions */}
           <div className="space-y-6">
             {/* Job Fit Analysis */}
-            <div className="bg-card rounded-xl shadow-lg border border-border p-6">
+            <div className="card p-6">
               <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
                 <TrendingUp className="w-5 h-5 mr-2 text-primary" />
                 Job Fit Analysis
@@ -405,7 +395,7 @@ export default function ApplicationDetailClientPage({
 
             {/* Top Keywords */}
             {(topKeywords.length > 0 || application.textPreview) && (
-              <div className="bg-card rounded-xl shadow-lg border border-border p-6">
+              <div className="card p-6">
                 <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
                   <Star className="w-5 h-5 mr-2 text-primary" />
                   Keywords & Preview
@@ -436,7 +426,7 @@ export default function ApplicationDetailClientPage({
             )}
 
             {/* Action Buttons */}
-            <div className="bg-card rounded-xl shadow-lg border border-border p-6">
+            <div className="card p-6">
               <h2 className="text-xl font-bold text-foreground mb-4">Actions</h2>
               <div className="space-y-3">
                 <button
@@ -463,7 +453,7 @@ export default function ApplicationDetailClientPage({
         {/* Job Post Form Modal */}
         {showJobPostForm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-2xl bg-card rounded-xl shadow-2xl border border-border">
+            <div className="card w-full max-w-2xl">
               <div className="p-6">
                 <h2 className="text-2xl font-bold text-foreground mb-4">Edit Job Post</h2>
                 <JobPostForm

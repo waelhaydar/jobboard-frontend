@@ -3,6 +3,7 @@ import { getEntityFromToken } from '../../../lib/auth'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import JobPostForm from '../JobPostForm'
+import EmployerPageHero from '../../../components/EmployerPageHero'
 
 export const dynamic = 'force-dynamic'
 
@@ -28,19 +29,21 @@ export default async function CreateJobPage() {
     }
 
     if (!employer.approved) {
-      redirect('/')
+      redirect('/employer/join?status=pending')
     }
 
     return (
-      <div className="min-h-screen bg-job-background-bg dark:bg-gray-900">
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Create New Job Post</h1>
-            <p className="text-gray-600 dark:text-white">Fill out the form below to create a new job posting.</p>
-          </div>
+      <div className="space-y-8">
+        <EmployerPageHero
+          breadcrumbs={[
+            { label: 'Dashboard', href: '/employer' },
+            { label: 'Create Job' },
+          ]}
+          title="Create New Job Post"
+          subtitle="Fill out the form below to publish a new opportunity for candidates."
+        />
 
-          <JobPostForm employerId={employer.id} />
-        </div>
+        <JobPostForm employerId={employer.id} />
       </div>
     )
   } catch (error) {

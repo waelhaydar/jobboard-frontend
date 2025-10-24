@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Building, Mail, Lock, ArrowRight, CheckCircle, AlertCircle } from 'lucide-react'
 
 export default function Join() {
@@ -9,6 +10,16 @@ export default function Join() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const searchParams = useSearchParams()
+
+  useEffect(() => {
+    const status = searchParams.get('status')
+    if (status === 'pending') {
+      setSuccess('Your account is pending admin approval. You will receive an email when it is ready.')
+      setError('')
+    }
+  }, [searchParams])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -22,14 +33,11 @@ export default function Join() {
         body: JSON.stringify({ companyName, email, password })
       })
       const data = await res.json()
-      if(res.ok) {
-        setSuccess('Registration successful! Your account is pending admin approval.')
-        // Set token cookie and redirect or reload page to log in user
-        document.cookie = `token=${data.token}; path=/; max-age=${7*24*60*60}`
-        // Optional: Redirect after a short delay to show success message
-        setTimeout(() => {
-          window.location.href = '/'
-        }, 2000)
+      if (res.ok) {
+        setSuccess('Registration successful! Your account is pending admin approval. We will notify you once it is active.')
+        setCompanyName('')
+        setEmail('')
+        setPassword('')
       } else setError(data.error || 'Registration failed. Please try again.')
     } catch (err) {
       setError('Network error. Please check your connection and try again.')

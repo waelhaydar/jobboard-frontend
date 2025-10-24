@@ -20,9 +20,9 @@ export const ApplicationFormHeader: React.FC<ApplicationFormHeaderProps> = ({
         <button
           onClick={onLogout}
           disabled={isLoggingOut}
-          className="bg-destructive text-white px-4 py-2 rounded-lg font-medium hover:bg-destructive/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full"
         >
-          {isLoggingOut ? 'Logging out...' : 'Logout'}
+          {isLoggingOut ? "Logging out..." : "Logout"}
         </button>
       </div>
     </header>

@@ -6,8 +6,10 @@ import Link from 'next/link'
 import JoinEmployerModal from '../components/JoinEmployerModal'
 import { Briefcase, Building2, Users, ArrowRight, Sparkles } from 'lucide-react'
 import dynamic from 'next/dynamic'
-import NewsBanner from '../components/NewsBanner'
+// Lazy-load NewsBanner to reduce above-the-fold work
+const NewsBanner = dynamic(() => import('../components/NewsBanner'), { ssr: false, loading: () => null })
 import HeroSection from '../components/HeroSection'
+import { motion } from 'framer-motion'
 
 const JobCard = dynamic(() => import('../components/JobCard'), {
   loading: () => (
@@ -39,7 +41,12 @@ export default function HomeClient({
   const [isJoinEmployerModalOpen, setIsJoinEmployerModalOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-background">
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="min-h-screen bg-background"
+    >
       <HeroSection
         totalJobs={totalJobs}
         totalEmployers={totalEmployers}
@@ -52,7 +59,12 @@ export default function HomeClient({
       {/* Stats Section */}
       <section className="py-8 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            initial="hidden"
+            animate="visible"
+            variants={containerVariants}
+          >
             <StatCard
               icon={Briefcase}
               value={totalJobs}
@@ -71,7 +83,7 @@ export default function HomeClient({
               label="Active Candidates"
               color="accent"
             />
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -83,16 +95,24 @@ export default function HomeClient({
       </section>
 
       {/* Latest Jobs Section */}
-      <section className="py-8">
+      <motion.section
+        className="py-8"
+        initial="hidden"
+        animate="visible"
+        variants={containerVariants}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
+          <motion.div
+            className="text-center mb-16"
+            variants={itemVariants}
+          >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
               Latest <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Job Opportunities</span>
             </h2>
             <p className="text-lg text-muted-foreground">
               Fresh opportunities added daily by top companies
             </p>
-          </div>
+          </motion.div>
 
           {jobs.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -101,12 +121,18 @@ export default function HomeClient({
               ))}
             </div>
           ) : (
-            <div className="text-center py-12">
+            <motion.div
+              className="text-center py-12"
+              variants={itemVariants}
+            >
               <p className="text-muted-foreground">No jobs available at the moment.</p>
-            </div>
+            </motion.div>
           )}
 
-          <div className="text-center mt-12">
+          <motion.div
+            className="text-center mt-12"
+            variants={itemVariants}
+          >
             <Link
               href="/jobs"
               className="bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-300 inline-flex items-center gap-2"
@@ -114,15 +140,20 @@ export default function HomeClient({
               View All Jobs
               <ArrowRight className="w-5 h-5" />
             </Link>
-          </div>
+          </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Employer CTA Section */}
       {!isEmployer && (
         <section className="py-8 bg-gradient-to-r from-primary/10 to-secondary/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="bg-card border border-border rounded-2xl p-12">
+            <motion.div
+              className="bg-card border border-border rounded-2xl p-12"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+            >
               <h2 className="text-3xl md:text-4xl font-bold mb-6">
                 Ready to <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Hire Talent</span>?
               </h2>
@@ -130,12 +161,13 @@ export default function HomeClient({
                 Join thousands of employers finding their perfect candidates. Post jobs, manage applications, and grow your team.
               </p>
               <button
+                type="button"
                 onClick={() => setIsJoinEmployerModalOpen(true)}
                 className="bg-accent text-white px-8 py-4 rounded-lg font-semibold hover:bg-accent/90 transition-all duration-300"
               >
                 Join as Employer
               </button>
-            </div>
+            </motion.div>
           </div>
         </section>
       )}
@@ -146,8 +178,18 @@ export default function HomeClient({
           setIsOpen={setIsJoinEmployerModalOpen} 
         />
       )}
-    </div>
+    </motion.div>
   )
+}
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.2
+    }
+  }
 }
 
 // Stat Card Component
@@ -169,7 +211,10 @@ function StatCard({
   }
 
   return (
-    <div className="bg-card border border-border rounded-2xl p-8 text-center transition-all duration-300 hover:shadow-lg">
+    <motion.div
+      variants={itemVariants}
+      className="bg-card border border-border rounded-2xl p-8 text-center transition-all duration-300 hover:shadow-lg"
+    >
       <div className={`w-16 h-16 ${colorClasses[color]} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
         <Icon className="w-8 h-8" />
       </div>
@@ -177,6 +222,11 @@ function StatCard({
         {value.toLocaleString()}+
       </h3>
       <p className="text-lg font-medium text-muted-foreground">{label}</p>
-    </div>
+    </motion.div>
   )
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 50 },
+  visible: { opacity: 1, y: 0 }
 }

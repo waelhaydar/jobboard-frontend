@@ -1,23 +1,46 @@
 import { prisma } from '../../../../lib/prismaClient'
-import { notFound } from 'next/navigation'
+import { getEntityFromToken } from '../../../../lib/auth'
+import { cookies } from 'next/headers'
+import { notFound, redirect } from 'next/navigation'
 import JobPostForm from '../../JobPostForm'
+import EmployerPageHero from '../../../../components/EmployerPageHero'
 
 interface EditJobPageProps {
   params: { jobId: string }
 }
 
 export default async function EditJobPage({ params }: EditJobPageProps) {
+  const token = cookies().get('token')?.value
+  const entity = await getEntityFromToken(token)
+
+  if (!entity || entity.type !== 'employer') {
+    redirect('/auth/login')
+  }
+
+  if (!entity.employer?.approved) {
+    redirect('/employer/join?status=pending')
+  }
+
   const job = await prisma.job.findUnique({
     where: { id: params.jobId },
   })
 
-  if (!job) {
+  if (!job || job.employerId !== entity.employer.id) {
     notFound()
   }
 
   return (
-    <div className="container-responsive py-8">
-      <h1 className="heading-lg mb-6">Edit Job Posting</h1>
+    <div className="space-y-8">
+      <EmployerPageHero
+        breadcrumbs={[
+          { label: 'Dashboard', href: '/employer' },
+          { label: 'Jobs', href: '/employer' },
+          { label: 'Edit Job' },
+        ]}
+        title="Edit Job Posting"
+        subtitle={`Update details for ${job.title}`}
+      />
+
       <JobPostForm employerId={job.employerId} job={job} />
     </div>
   )

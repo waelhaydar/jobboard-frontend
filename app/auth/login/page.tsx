@@ -19,7 +19,7 @@ export default function Login() {
       {/* The button to open the modal is no longer needed if the modal is open by default */}
     <button
         onClick={openModal}
-        className="w-full bg-job-primary-bg text-white px-4 py-2 rounded-md hover:bg-job-primary-hover-bg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="btn btn-lg btn-primary w-full"
       >
         Open Login Modal
       </button> 

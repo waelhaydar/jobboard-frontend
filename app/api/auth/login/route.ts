@@ -36,6 +36,10 @@ export async function POST(req: Request){
   const emp = await prisma.employer.findUnique({ where: { email } })
   if(emp){
     if(await bcrypt.compare(password, emp.password)){
+      if (!emp.approved) {
+        return NextResponse.json({ error: 'Your employer account is pending approval.' }, { status: 403 })
+      }
+
       const token = jwt.sign({ id: emp.id, type: 'employer' }, SECRET, { expiresIn: '7d' })
       const res = NextResponse.json({ success: true, userType: 'employer' })
       res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60*60*24*7 })

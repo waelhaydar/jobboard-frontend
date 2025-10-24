@@ -11,6 +11,8 @@ import { getEntityFromToken } from '../lib/auth'
 import { cookies } from 'next/headers'
 import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
+import HeaderHeightProvider from '../components/HeaderHeightProvider'
+import GlobalLoadingBar from '../components/GlobalLoadingBar'
 import { UserType } from './constants/menuConfig'
 
 // Lazy load client-side components
@@ -93,10 +95,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased bg-background text-foreground">
         <PreloaderProvider>
+          <GlobalLoadingBar />
           <AuthModalProvider isSignedIn={isSignedIn}>
             <ApplicationFormProvider>
               {/* Main Layout Structure */}
-              <div className="min-h-dvh flex flex-col">
+              <HeaderHeightProvider>
+                <div className="min-h-dvh flex flex-col">
                 {/* Header */}
                 <DynamicHeader
                   isSignedIn={isSignedIn}
@@ -118,7 +122,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
                 {/* Footer - pushed to bottom */}
                 <Footer />
-              </div>
+                </div>
+              </HeaderHeightProvider>
             </ApplicationFormProvider>
           </AuthModalProvider>
 

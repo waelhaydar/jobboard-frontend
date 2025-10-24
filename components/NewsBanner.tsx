@@ -62,7 +62,7 @@ export default function NewsBanner() {
           {/* News Content */}
           {newsItems.length > 0 ? (
             <div className="flex items-center gap-4 flex-1 justify-center">
-              <p className="text-sm font-medium text-foreground line-clamp-1">
+              <p className="text-sm font-medium text-foreground line-clamp-1" role="status" aria-live="polite">
                 {newsItems[currentNewsIndex]?.title}: {newsItems[currentNewsIndex]?.content}
               </p>
               

@@ -11,8 +11,12 @@ export default async function EmployerDashboard() {
   const entity = await getEntityFromToken(token)
 
   // Check if user is logged in and is an approved employer
-  if (!entity || entity.type !== 'employer' || !entity.employer?.approved) {
+  if (!entity || entity.type !== 'employer') {
     redirect('/auth/login')
+  }
+
+  if (!entity.employer?.approved) {
+    redirect('/employer/join?status=pending')
   }
 
   // Fetch employer's jobs

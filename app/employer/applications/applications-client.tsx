@@ -1,8 +1,9 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { Search, Filter, Download, Eye, Mail, Phone, Calendar, Building, MapPin, Users, BarChart3, CheckCircle, Clock, XCircle, ArrowLeft } from 'lucide-react'
+import { Search, Download, Eye, Mail, Phone, Building, Users, CheckCircle, Clock, XCircle } from 'lucide-react'
 import Link from 'next/link'
+import EmployerPageHero from '../../../components/EmployerPageHero'
 
 // Types matching Prisma schema
 interface Job {
@@ -77,7 +78,7 @@ const ApplicationCard = ({ application, onView }: { application: Application, on
   }
 
   return (
-    <div className="card p-6 hover:shadow-md transition-shadow duration-200">
+    <div className="card p-6 transition-colors duration-200 hover:border-primary/40 hover:bg-primary/5">
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">
           <h3 className="font-semibold text-foreground text-lg mb-1">{candidateName}</h3>
@@ -182,106 +183,103 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container-responsive py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <Link href="/employer" className="btn btn-outline mb-4">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Link>
+    <div className="space-y-8">
+      <EmployerPageHero
+        breadcrumbs={[
+          { label: 'Dashboard', href: '/employer' },
+          { label: 'Applications' },
+        ]}
+        title={
+          <span>
+            Applications for{' '}
+            <span className="gradient-text">{employer?.companyName || 'Company'}</span>
+          </span>
+        }
+        subtitle="Review and manage job applications"
+        actions={
+          <>
+            <button className="btn btn-outline">
+              <Download className="w-4 h-4" />
+              Export
+            </button>
+            <Link href="/employer" className="btn btn-primary">
+              <Building className="w-4 h-4" />
+              Back to Dashboard
+            </Link>
+          </>
+        }
+      />
 
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-            <div>
-              <h1 className="heading-lg text-foreground mb-2">
-                Applications for <span className="gradient-text">{employer?.companyName || 'Company'}</span>
-              </h1>
-              <p className="text-muted-foreground">Review and manage job applications</p>
+      {/* Filters */}
+      <div className="card p-6">
+        <div className="flex flex-col lg:flex-row gap-4">
+          {/* Search */}
+          <div className="flex-1">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+              <input
+                type="text"
+                placeholder="Search applications..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="input pl-10 w-full"
+              />
             </div>
-            <div className="flex gap-3">
-              <button className="btn btn-outline">
-                <Download className="w-4 h-4" />
-                Export
-              </button>
-              <Link href="/employer" className="btn btn-primary">
-                <Building className="w-4 h-4" />
-                Back to Dashboard
-              </Link>
-            </div>
+          </div>
+
+          {/* Status Filter */}
+          <div className="flex gap-3">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="input"
+            >
+              <option value="all">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
           </div>
         </div>
 
-        {/* Filters */}
-        <div className="card p-6 mb-6">
-          <div className="flex flex-col lg:flex-row gap-4">
-            {/* Search */}
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                <input
-                  type="text"
-                  placeholder="Search applications..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="input pl-10 w-full"
-                />
-              </div>
-            </div>
-
-            {/* Status Filter */}
-            <div className="flex gap-3">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="input"
-              >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="rejected">Rejected</option>
-              </select>
-            </div>
-          </div>
-
-          {/* Job Quick Filters */}
-          <div className="mt-4">
-            <JobFilter
-              jobs={jobs}
-              selectedJob={selectedJob}
-              onJobChange={setSelectedJob}
-            />
-          </div>
+        {/* Job Quick Filters */}
+        <div className="mt-4">
+          <JobFilter
+            jobs={jobs}
+            selectedJob={selectedJob}
+            onJobChange={setSelectedJob}
+          />
         </div>
-
-        {/* Applications Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {filteredApplications.map((application) => (
-            <ApplicationCard
-              key={application.id}
-              application={application}
-              onView={handleViewApplication}
-            />
-          ))}
-        </div>
-
-        {/* Empty State */}
-        {filteredApplications.length === 0 && (
-          <div className="card p-12 text-center">
-            <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">No applications found</h3>
-            <p className="text-muted-foreground mb-6">
-              {(!applications || applications.length === 0)
-                ? "You haven't received any applications yet."
-                : "No applications match your current filters."}
-            </p>
-            {(!applications || applications.length === 0) && (
-              <Link href="/employer" className="btn btn-primary">
-                Post Your First Job
-              </Link>
-            )}
-          </div>
-        )}
       </div>
+
+      {/* Applications Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {filteredApplications.map((application) => (
+          <ApplicationCard
+            key={application.id}
+            application={application}
+            onView={handleViewApplication}
+          />
+        ))}
+      </div>
+
+      {/* Empty State */}
+      {filteredApplications.length === 0 && (
+        <div className="card p-12 text-center">
+          <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-foreground mb-2">No applications found</h3>
+          <p className="text-muted-foreground mb-6">
+            {(!applications || applications.length === 0)
+              ? "You haven't received any applications yet."
+              : "No applications match your current filters."}
+          </p>
+          {(!applications || applications.length === 0) && (
+            <Link href="/employer" className="btn btn-primary">
+              Post Your First Job
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -5,8 +5,6 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { Menu, X } from 'lucide-react'
 import { useApplicationForm } from './ApplicationFormContext'
-import { ApplicationFormHeader } from './ApplicationFormHeader'
-import { PendingRegistrationHeader } from './PendingRegistrationHeader'
 import { NavigationItem } from './NavigationItem'
 import { MENU_ITEMS, UserType } from '../app/constants/menuConfig'
 
@@ -35,6 +33,12 @@ const TopMenu: React.FC<TopMenuProps> = ({
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { showAccessDenied } = useApplicationForm()
+  const variant: 'default' | 'application' | 'pending' =
+    userType === 'candidate' && isInApplicationForm
+      ? 'application'
+      : userType === 'candidate' && isPending
+      ? 'pending'
+      : 'default'
 
   const handleLogout = useCallback(async () => {
     setIsLoggingOut(true)
@@ -74,14 +78,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
     return items
   }, [isSignedIn, userType, employerApproved])
 
-  // Handle restricted states
-  if (userType === 'candidate' && isInApplicationForm) {
-    return <ApplicationFormHeader onLogout={handleLogout} isLoggingOut={isLoggingOut} />
-  }
-
-  if (userType === 'candidate' && isPending) {
-    return <PendingRegistrationHeader onLogout={handleLogout} isLoggingOut={isLoggingOut} />
-  }
+  // Unified restricted states handled via variant rendering below
 
   const navigationItems = getNavigationItems()
 
@@ -93,9 +90,30 @@ const TopMenu: React.FC<TopMenuProps> = ({
     setIsMobileMenuOpen(false)
   }, [])
 
+  if (variant !== 'default') {
+    return (
+      <div className="w-full p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8">
+        <div className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          JobBoard
+        </div>
+        <div className="flex items-center gap-4">
+          {variant === 'pending' && (
+            <span className="text-sm font-medium px-3 py-1.5 rounded-full bg-warning/10 text-warning border border-warning/20">
+              Complete Registration Required
+            </span>
+          )}
+          <NotificationPoller />
+          <button onClick={handleLogout} disabled={isLoggingOut} className="btn btn-md btn-ghost w-full">
+            {isLoggingOut ? 'Logging out...' : 'Logout'}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
-      <header className={`relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50 ${isFixed ? 'bg-background/80 backdrop-blur-md border-b border-border' : ''}`}>
+      <div className={`relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50 ${isFixed ? 'bg-background/80 backdrop-blur-md border-b border-border' : ''}`}>
         {/* Navigation Items - Desktop */}
         <div className="hidden md:flex items-center gap-6">
           {navigationItems.map((item) => (
@@ -110,11 +128,12 @@ const TopMenu: React.FC<TopMenuProps> = ({
         </div>
 
         {/* Mobile Menu Button */}
-        <button
-          onClick={toggleMobileMenu}
-          className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors duration-200"
-          aria-label="Toggle mobile menu"
-        >
+          <button
+            type="button"
+            onClick={toggleMobileMenu}
+            className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors duration-200"
+            aria-label="Toggle mobile menu"
+          >
           {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
 
@@ -124,23 +143,25 @@ const TopMenu: React.FC<TopMenuProps> = ({
             <>
               <NotificationPoller />
               <button
+                type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="bg-destructive text-destructive-foreground px-4 py-2 rounded-lg font-medium hover:bg-destructive/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-md btn-ghost w-full"
               >
                 {isLoggingOut ? 'Logging out...' : 'Logout'}
               </button>
             </>
           ) : (
             <button
+              type="button"
               onClick={() => onOpenModal()}
-              className="bg-primary text-primary-foreground px-6 py-2.5 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200"
+              className="btn btn-md btn-ghost w-full"
             >
               Sign In
             </button>
           )}
         </div>
-      </header>
+      </div>
 
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (

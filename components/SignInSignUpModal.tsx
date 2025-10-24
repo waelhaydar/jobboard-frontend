@@ -199,7 +199,7 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({ isSignedIn, isMod
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-primary text-primary-foreground py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn btn-lg btn-primary w-full"
           >
             {isLoading ? (
               <div className="flex items-center justify-center gap-2">
@@ -215,7 +215,7 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({ isSignedIn, isMod
         {/* Toggle between Sign In/Sign Up */}
         <button
           onClick={() => setIsSignIn(!isSignIn)}
-          className="w-full text-center text-primary hover:text-primary/80 font-medium text-sm mt-4 transition-colors duration-200"
+          className="btn btn-md btn-ghost w-full"
         >
           {isSignIn ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
         </button>

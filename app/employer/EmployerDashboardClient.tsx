@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { Search, Filter, Download, Eye, Mail, Phone, Calendar, Building, MapPin, Users, BarChart3, CheckCircle, Clock, XCircle } from 'lucide-react'
+import EmployerPageHero from '../../components/EmployerPageHero'
 
 // Types matching Prisma schema
 interface Job {
@@ -49,19 +50,29 @@ interface EmployerDashboardProps {
 }
 
 // Sub-components
-const StatCard = ({ title, value, icon: Icon, color = 'primary' }: { title: string, value: string, icon: any, color?: 'primary' | 'secondary' | 'accent' }) => (
-  <div className="card p-6">
-    <div className="flex items-center justify-between">
-      <div>
-        <p className="text-sm font-medium text-muted-foreground">{title}</p>
-        <p className="text-2xl font-bold text-foreground mt-1">{value}</p>
-      </div>
-      <div className={`p-3 rounded-full bg-${color}/10`}>
-        <Icon className={`w-6 h-6 text-${color}`} />
+const iconStyles: Record<'primary' | 'secondary' | 'accent', string> = {
+  primary: 'bg-primary/10 text-primary',
+  secondary: 'bg-secondary/10 text-secondary',
+  accent: 'bg-accent/10 text-accent',
+}
+
+const StatCard = ({ title, value, icon: Icon, color = 'primary' }: { title: string, value: string, icon: any, color?: 'primary' | 'secondary' | 'accent' }) => {
+  const iconClassName = iconStyles[color] ?? iconStyles.primary
+
+  return (
+    <div className="card p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground">{title}</p>
+          <p className="text-2xl font-bold text-foreground mt-1">{value}</p>
+        </div>
+        <div className={`p-3 rounded-full ${iconClassName}`}>
+          <Icon className="w-6 h-6" />
+        </div>
       </div>
     </div>
-  </div>
-)
+  )
+}
 
 const ApplicationCard = ({ application, onView }: { application: Application, onView: (app: Application) => void }) => {
   const candidateName = application.candidate?.name || application.extractedName || 'Unknown Candidate'
@@ -91,7 +102,7 @@ const ApplicationCard = ({ application, onView }: { application: Application, on
   }
 
   return (
-    <div className="card p-6 hover:shadow-md transition-shadow duration-200">
+    <div className="card p-6 transition-colors duration-200 hover:border-primary/40 hover:bg-primary/5">
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">
           <h3 className="font-semibold text-foreground text-lg mb-1">{candidateName}</h3>
@@ -228,30 +239,28 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container-responsive py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
-            <div>
-              <h1 className="heading-lg text-foreground mb-2">
-                Welcome back, <span className="gradient-text">{employer?.companyName || 'Company'}</span>
-              </h1>
-              <p className="text-muted-foreground">Manage your job postings and review applications</p>
-            </div>
-            <div className="flex gap-3">
-              <button className="btn btn-outline">
-                <Download className="w-4 h-4" />
-                Export
-              </button>
-              <Link href="/employer/create-job" className="btn btn-primary">
-                <Building className="w-4 h-4" />
-                Post New Job
-              </Link>
-            </div>
-          </div>
-
-          {/* Navigation Tabs */}
+    <div className="space-y-8">
+      <EmployerPageHero
+        title={
+          <span>
+            Welcome back,{' '}
+            <span className="gradient-text">{employer?.companyName || 'Company'}</span>
+          </span>
+        }
+        subtitle="Manage your job postings and review applications"
+        actions={
+          <>
+            <button className="btn btn-outline">
+              <Download className="w-4 h-4" />
+              Export
+            </button>
+            <Link href="/employer/create-job" className="btn btn-primary">
+              <Building className="w-4 h-4" />
+              Post New Job
+            </Link>
+          </>
+        }
+        bottomSlot={
           <div className="flex border-b border-border">
             <button
               onClick={() => setView('overview')}
@@ -276,10 +285,11 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
               Applications ({applications?.length || 0})
             </Link>
           </div>
-        </div>
+        }
+      />
 
-        {view === 'overview' && (
-          <div className="space-y-8">
+      {view === 'overview' && (
+        <div className="space-y-8">
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <StatCard
@@ -317,7 +327,10 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
               <div className="card-content">
                 <div className="space-y-4">
                   {(applications || []).slice(0, 5).map((application) => (
-                    <div key={application.id} className="flex items-center justify-between p-4 border border-border rounded-lg">
+                    <div
+                      key={application.id}
+                      className="flex items-center justify-between rounded-xl border border-border/70 bg-card/80 p-4 backdrop-blur-sm transition-colors duration-200 hover:border-primary/40"
+                    >
                       <div className="flex items-center gap-4">
                         <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
                           <Users className="w-5 h-5 text-primary" />
@@ -352,7 +365,10 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
                   {(jobs || []).map((job) => {
                     const jobApplications = (applications || []).filter(app => app.jobId === job.id)
                     return (
-                      <div key={job.id} className="p-4 border border-border rounded-lg">
+                      <div
+                        key={job.id}
+                        className="rounded-xl border border-border/70 bg-card/80 p-4 backdrop-blur-sm transition-colors duration-200 hover:border-primary/40"
+                      >
                         <h3 className="font-semibold text-foreground mb-2">{job.title}</h3>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
                           <MapPin className="w-4 h-4" />
@@ -375,8 +391,8 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
           </div>
         )}
 
-        {view === 'applications' && (
-          <div className="space-y-6">
+      {view === 'applications' && (
+        <div className="space-y-6">
             {/* Filters */}
             <div className="card p-6">
               <div className="flex flex-col lg:flex-row gap-4">
@@ -447,9 +463,8 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
                 )}
               </div>
             )}
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

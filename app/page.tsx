@@ -1,5 +1,6 @@
 // app/page.tsx
 import { prisma } from '../lib/prismaClient'
+import type { Metadata } from 'next'
 import { getEntityFromToken } from '../lib/auth'
 import { cookies } from 'next/headers'
 
@@ -7,6 +8,9 @@ import { cookies } from 'next/headers'
 import HomeClient from './HomeClient'
 
 export const dynamic = 'force-dynamic'
+export const metadata: Metadata = {
+  description: 'Discover opportunities from verified employers — local-first, private hiring with modern technology.'
+}
 
 export default async function Home() {
   const token = cookies().get('token')?.value

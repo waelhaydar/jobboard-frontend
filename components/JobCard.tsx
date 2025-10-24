@@ -80,9 +80,10 @@ const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) =>
                 <div className="relative mb-3">
                   <Image
                     src={job.employer.imageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : job.employer.imageUrl}
-                    alt={job.employer.companyName}
+                    alt={job.employer?.companyName || 'Company logo'}
                     width={56}
                     height={56}
+                    sizes="56px"
                     className="object-cover rounded-lg border border-border transition-all duration-300 group-hover:scale-105"
                     onError={() => setImageError(true)}
                   />

@@ -108,7 +108,7 @@ export default function ApplicationList({ applications }: ApplicationListProps) 
             const candidatePhone = app.extractedPhone || app.candidate?.mobileNumber || 'No phone'
             
             return (
-              <div key={app.id} className="card p-6 hover:shadow-md transition-shadow duration-200">
+              <div key={app.id} className="card p-6 transition-colors duration-200 hover:border-primary/40 hover:bg-primary/5">
                 <div className="flex flex-col lg:flex-row lg:items-start gap-6">
                   {/* Candidate Info */}
                   <div className="flex-1 space-y-4">
