@@ -457,3 +457,15 @@
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
+
+/* Add to your globals.css */
+
+/* Default: Add padding to main content for non-home pages */
+body:not(.home-page) main#main-content {
+  padding-top: 80px; /* Adjust based on your header height */
+}
+
+/* Home page: No padding needed */
+.home-page main#main-content {
+  padding-top: 0;
+}

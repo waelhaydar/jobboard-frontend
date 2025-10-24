@@ -1,7 +1,6 @@
-// app/layout.tsx
 import './globals.css'
 import { ReactNode, Suspense } from 'react'
-import Header from '../components/Header'
+import DynamicHeader from '../components/DynamicHeader'
 import { AuthModalProvider } from '../components/AuthModalContext'
 import { PreloaderProvider } from '../components/PreloaderContext'
 import { ApplicationFormProvider } from '../components/ApplicationFormContext'
@@ -99,14 +98,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {/* Main Layout Structure */}
               <div className="min-h-dvh flex flex-col">
                 {/* Header */}
-                <Header
+                <DynamicHeader
                   isSignedIn={isSignedIn}
                   userType={userType}
                   employerApproved={employerApproved}
                   isPending={isPending}
                 />
 
-                {/* Main Content - grows to fill space */}
+                {/* Main Content - NO padding here, let the header handle it */}
                 <main id="main-content" className="flex-1">
                   <Suspense fallback={
                     <div className="flex items-center justify-center min-h-[400px]">
