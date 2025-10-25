@@ -185,26 +185,43 @@ export async function POST(req) {
     let parsed = null;
     try {
       parsed = await parseCV(fileBuffer, filename, job.description);
-      extractedName = parsed.basic_info.name || null;
-      extractedEmail = parsed.basic_info.email || null;
-      extractedPhone = parsed.basic_info.phone || null;
-      extractedLinkedIn = parsed.basic_info.linkedin || null;
-      extractedSkills = JSON.stringify(parsed.analysis.hard_skills.concat(parsed.analysis.soft_skills)) || null;
-      extractedText = parsed.text_preview || '';
-      yearsExperience = parsed.analysis.years_experience || null;
-      careerLevel = parsed.analysis.career_level || null;
-      experienceRelatedToJob = parsed.analysis.job_fit?.overall_score || null;
-      last3Positions = JSON.stringify(parsed.analysis.last_3_positions) || null;
-      educationLevel = parsed.analysis.education_level || null;
-      totalSkills = parsed.analysis.total_skills || null;
-      hardSkills = JSON.stringify(parsed.analysis.hard_skills) || null;
-      softSkills = JSON.stringify(parsed.analysis.soft_skills) || null;
-      topKeywords = JSON.stringify(parsed.analysis.top_keywords) || null;
-      textPreview = parsed.text_preview || null;
     } catch (parseError) {
       console.error('CV parsing error:', parseError);
-      // Continue without parsed data
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Our resume analyzer is starting up. Please wait 30 seconds and submit your application again.',
+        },
+        { status: 503 },
+      );
     }
+
+    if (!parsed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Our resume analyzer is starting up. Please wait 30 seconds and submit your application again.',
+        },
+        { status: 503 },
+      );
+    }
+
+    extractedName = parsed.basic_info.name || null;
+    extractedEmail = parsed.basic_info.email || null;
+    extractedPhone = parsed.basic_info.phone || null;
+    extractedLinkedIn = parsed.basic_info.linkedin || null;
+    extractedSkills = JSON.stringify(parsed.analysis.hard_skills.concat(parsed.analysis.soft_skills)) || null;
+    extractedText = parsed.text_preview || '';
+    yearsExperience = parsed.analysis.years_experience || null;
+    careerLevel = parsed.analysis.career_level || null;
+    experienceRelatedToJob = parsed.analysis.job_fit?.overall_score || null;
+    last3Positions = JSON.stringify(parsed.analysis.last_3_positions) || null;
+    educationLevel = parsed.analysis.education_level || null;
+    totalSkills = parsed.analysis.total_skills || null;
+    hardSkills = JSON.stringify(parsed.analysis.hard_skills) || null;
+    softSkills = JSON.stringify(parsed.analysis.soft_skills) || null;
+    topKeywords = JSON.stringify(parsed.analysis.top_keywords) || null;
+    textPreview = parsed.text_preview || null;
 
     // Calculate score if extractedText available
     if (extractedText && job.description) {
