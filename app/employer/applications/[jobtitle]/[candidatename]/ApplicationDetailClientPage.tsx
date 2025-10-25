@@ -75,9 +75,14 @@ export default function ApplicationDetailClientPage({
 
   const hardSkills = useMemo(() => parseSkills(application.hardSkills), [application.hardSkills])
   const softSkills = useMemo(() => parseSkills(application.softSkills), [application.softSkills])
+  const fallbackSkills = useMemo(() => parseSkills(application.extractedSkills), [application.extractedSkills])
   const combinedSkills = useMemo(
-    () => Array.from(new Set([...hardSkills, ...softSkills].map((skill) => skill.trim()).filter(Boolean))),
-    [hardSkills, softSkills],
+    () => {
+      const base = [...hardSkills, ...softSkills]
+      const augmented = base.length ? base : fallbackSkills
+      return Array.from(new Set(augmented.map((skill) => skill.trim()).filter(Boolean)))
+    },
+    [hardSkills, softSkills, fallbackSkills],
   )
 
   useEffect(() => {
