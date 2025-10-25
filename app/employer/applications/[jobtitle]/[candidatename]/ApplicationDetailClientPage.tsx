@@ -176,7 +176,10 @@ export default function ApplicationDetailClientPage({
     month: 'long',
     day: 'numeric',
   })
-  const companyName = application.job?.employer?.name ?? 'Company'
+  const companyName =
+    application.job?.employer?.companyName ||
+    application.job?.employer?.name ||
+    'Company'
 
   const summaryData = useMemo(
     () => createSummaryFromApplication(application, jobFitDetails ?? undefined, { includeTextPreview: true }),

@@ -22,36 +22,79 @@ export async function getApplicationData(jobtitle: string, candidatename: string
   const application = await prisma.application.findFirst({
     where: {
       job: {
-        title: decodedJobTitle,
-        employerId: entity.employer?.id, // Ensure the employer owns the job
+        title: {
+          equals: decodedJobTitle,
+          mode: 'insensitive',
+        },
+        employerId: entity.employer?.id,
       },
-      candidate: {
-        name: decodedCandidateName,
-      },
+      OR: [
+        {
+          candidate: {
+            name: {
+              equals: decodedCandidateName,
+              mode: 'insensitive',
+            },
+          },
+        },
+        {
+          extractedName: {
+            equals: decodedCandidateName,
+            mode: 'insensitive',
+          },
+        },
+      ],
     },
     select: {
       id: true,
       status: true,
       createdAt: true,
       score: true,
-      extractedText: true,
+      resumePath: true,
+      experienceRelatedToJob: true,
+      extractedName: true,
       extractedEmail: true,
       extractedPhone: true,
+      extractedLinkedIn: true,
       extractedSkills: true,
-      resumePath: true, // Add resumePath to select
+      extractedText: true,
+      textPreview: true,
+      yearsExperience: true,
+      careerLevel: true,
+      educationLevel: true,
+      last3Positions: true,
+      totalSkills: true,
+      hardSkills: true,
+      softSkills: true,
+      topKeywords: true,
       job: {
-        include: {
-          employer: true,
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          location: true,
+          employerId: true,
+          employer: {
+            select: {
+              id: true,
+              companyName: true,
+            },
+          },
         },
       },
       candidate: {
         select: {
+          id: true,
           name: true,
           email: true,
+          mobileNumber: true,
+          address: true,
+          lastJobPosition: true,
+          lastJobLocation: true,
         },
       },
     },
-  });
+  })
 
   return application
 }
