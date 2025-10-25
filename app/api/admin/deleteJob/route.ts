@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../lib/authMiddleware'
+
 export const dynamic = 'force-dynamic'
+
 export async function DELETE(req: Request) {
   try {
     const authResult = await authMiddleware(req as any)
@@ -18,10 +20,9 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Missing job id' }, { status: 400 })
     }
 
-    // Get job details before deletion for notification
     const job = await prisma.job.findUnique({
       where: { id },
-      include: { employer: true }
+      include: { employer: true },
     })
 
     if (!job) {
@@ -30,14 +31,13 @@ export async function DELETE(req: Request) {
 
     await prisma.job.delete({ where: { id } })
 
-    // Create notification for employer when admin deletes their job
     await prisma.notification.create({
       data: {
         title: 'Job Deleted',
         body: `Your job "${job.title}" was deleted by an administrator`,
         employerId: job.employerId,
-        admin: false
-      }
+        admin: false,
+      },
     })
 
     return NextResponse.json({ message: 'Job deleted successfully' })

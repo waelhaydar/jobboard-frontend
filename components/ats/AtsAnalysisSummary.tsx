@@ -199,11 +199,17 @@ export function createSummaryFromApplication(
   jobFitDetails?: ApplicationJobFitDetails | null,
   options?: { includeTextPreview?: boolean },
 ): AtsSummaryData {
-  const hardSkills = parseSkillsString(application.hardSkills)
-  const softSkills = parseSkillsString(application.softSkills)
+  let hardSkills = parseSkillsString(application.hardSkills)
+  let softSkills = parseSkillsString(application.softSkills)
   const lastPositions = parseJsonArray(application.last3Positions)
   const topKeywords = parseJsonArray(application.topKeywords)
-  const totalSkillsCount = application.totalSkills ?? (hardSkills.length + softSkills.length)
+  const fallbackSkills = parseSkillsString(application.extractedSkills)
+
+  if (!hardSkills.length && !softSkills.length && fallbackSkills.length) {
+    hardSkills = fallbackSkills
+  }
+
+  const totalSkillsCount = application.totalSkills ?? (hardSkills.length + softSkills.length || fallbackSkills.length)
 
   const components: AtsSummaryJobFitComponent[] = []
   if (typeof jobFitDetails?.matchPercentage === 'number') {
