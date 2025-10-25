@@ -6,7 +6,7 @@ import { PreloaderProvider } from '../components/PreloaderContext'
 import { ApplicationFormProvider } from '../components/ApplicationFormContext'
 import GlobalPreloader from '../components/GlobalPreloader'
 import Preloader from '../components/Preloader'
-import dynamic from 'next/dynamic'
+import nextDynamic from 'next/dynamic'
 import { getEntityFromToken } from '../lib/auth'
 import { cookies } from 'next/headers'
 import type { Metadata, Viewport } from 'next'
@@ -14,8 +14,10 @@ import Footer from '../components/Footer'
 import GlobalLoadingBar from '../components/GlobalLoadingBar'
 import { UserType } from './constants/menuConfig'
 
+export const dynamic = 'force-dynamic'
+
 // Lazy load client-side components
-const BrowserCloseHandler = dynamic(
+const BrowserCloseHandler = nextDynamic(
   () => import('../components/BrowserCloseHandler'),
   { 
     ssr: false,
