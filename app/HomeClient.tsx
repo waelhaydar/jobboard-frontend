@@ -167,7 +167,7 @@ export default function HomeClient({
           >
             <Link
               href="/jobs"
-              className="bg-primary text-primary-foreground px-8 py-4 rounded-lg font-semibold hover:bg-primary/90 transition-all duration-300 inline-flex items-center gap-2"
+              className="btn btn-primary btn-lg"
             >
               View All Jobs
               <ArrowRight className="w-5 h-5" />
@@ -195,7 +195,7 @@ export default function HomeClient({
               <button
                 type="button"
                 onClick={() => setIsJoinEmployerModalOpen(true)}
-                className="bg-accent text-white px-8 py-4 rounded-lg font-semibold hover:bg-accent/90 transition-all duration-300"
+                className="btn btn-accent btn-lg"
               >
                 Join as Employer
               </button>

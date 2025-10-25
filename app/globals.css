@@ -215,6 +215,16 @@
     color: var(--color-foreground);
   }
 
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--color-foreground);
+  }
+
+  .btn-ghost:hover {
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+  }
+
   /* Card System */
   .card {
     border-radius: var(--radius-xl);
@@ -433,14 +443,3 @@
   100% { background-position: 0% 50%; }
 }
 
-/* Add to your globals.css */
-
-/* Default: Add padding to main content for non-home pages */
-body:not(.home-page) main#main-content {
-  padding-top: 80px; /* Adjust based on your header height */
-}
-
-/* Home page: No padding needed */
-.home-page main#main-content {
-  padding-top: 0;
-}

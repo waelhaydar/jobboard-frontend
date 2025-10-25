@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import { motion, useReducedMotion, Variants } from 'framer-motion'
 
@@ -20,7 +19,7 @@ export default function HeroSection({
   totalCandidates,
   isEmployer,
   isSignedIn,
-  onOpenJoinEmployerModal
+  onOpenJoinEmployerModal,
 }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion()
 
@@ -37,18 +36,6 @@ export default function HeroSection({
     }),
   }
 
-  const girlImageVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { delay: 0.6, duration: 1.2, ease: 'easeOut' },
-    },
-  }
-
-  const girlMotionProps = prefersReducedMotion
-    ? { initial: false }
-    : { initial: 'hidden', animate: 'visible', variants: girlImageVariants }
-
   const stats = [
     { label: `${totalJobs.toLocaleString()} Active Jobs`, color: 'bg-primary' },
     { label: `${totalEmployers.toLocaleString()} Companies`, color: 'bg-secondary' },
@@ -56,36 +43,15 @@ export default function HeroSection({
   ]
 
   return (
-    <motion.section
-      initial="hidden"
-      animate="visible"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+    <section
+      className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden pt-16 pb-12 md:pt-20 md:pb-16"
       style={{ backgroundImage: "url('/Hero-emp.png')", backgroundSize: 'cover', backgroundPosition: 'center' }}
       aria-label="Hero section"
     >
       <div className="absolute inset-0 bg-black/40 z-0" aria-hidden="true" />
 
       <div className="absolute inset-0 z-10 pointer-events-none">
-        <motion.div
-          className="absolute inset-0 bg-gradient-to-tr from-primary/25 via-transparent to-secondary/20 mix-blend-screen"
-          {...(!prefersReducedMotion && {
-            animate: { opacity: [0.6, 0.8, 0.6], scale: [1, 1.02, 1] },
-            transition: { duration: 12, repeat: Infinity, ease: 'easeInOut' },
-          })}
-          aria-hidden="true"
-        />
-        <motion.div
-          className="relative h-full w-full"
-          {...girlMotionProps}
-        >
-          <Image
-            src="/girl.png"
-            alt="Professional candidate ready to discover new opportunities"
-            fill
-            priority
-            className="object-cover object-center"
-          />
-        </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-tr from-primary/25 via-transparent to-secondary/20 mix-blend-screen" aria-hidden="true" />
       </div>
 
       <div className="relative max-w-7xl w-full px-6 md:px-8 z-20">
@@ -95,12 +61,12 @@ export default function HeroSection({
             <motion.h1
               variants={textVariants}
               custom={0}
-              className="text-6xl md:text-8xl lg:text-9xl font-bold leading-tight text-shadow-sm"
+              className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight text-shadow-sm"
             >
-              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block mb-4">
+              <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent block mb-4">
                 Find Your
               </span>
-              <span className="bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
                 Dream Job
               </span>
             </motion.h1>
@@ -111,7 +77,7 @@ export default function HeroSection({
               custom={1}
               className="text-xl md:text-2xl text-white/90 max-w-3xl text-shadow-sm"
             >
-              Discover opportunities from <span className="font-semibold text-white">verified employers</span>
+              Discover opportunities from <span className="font-semibold text-accent">verified employers</span>
               <br />
               Local, private hiring with modern technology.
             </motion.p>
@@ -124,7 +90,7 @@ export default function HeroSection({
             >
               <Link
                 href="/jobs"
-                className="btn btn-primary btn-lg shadow-lg transition-transform duration-300 hover:-translate-y-1"
+                className="btn btn-primary btn-lg"
               >
                 Explore Jobs
                 <ArrowRight className="w-5 h-5" aria-hidden="true" />
@@ -134,7 +100,7 @@ export default function HeroSection({
                 <button
                   type="button"
                   onClick={onOpenJoinEmployerModal}
-                  className="btn btn-secondary btn-lg shadow-lg transition-transform duration-300 hover:-translate-y-1"
+                  className="btn btn-secondary btn-lg"
                 >
                   Hire Talent
                 </button>
@@ -147,7 +113,7 @@ export default function HeroSection({
               variants={textVariants}
               custom={3}
             >
-              {stats.map((stat, index) => (
+              {stats.map((stat) => (
                 <motion.div
                   key={stat.label}
                   className="flex items-center gap-2"
@@ -164,6 +130,6 @@ export default function HeroSection({
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   )
 }

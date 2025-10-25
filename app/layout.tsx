@@ -1,6 +1,6 @@
 import './globals.css'
 import { ReactNode, Suspense } from 'react'
-import DynamicHeader from '../components/DynamicHeader'
+import Header from '../components/Header'
 import { AuthModalProvider } from '../components/AuthModalContext'
 import { PreloaderProvider } from '../components/PreloaderContext'
 import { ApplicationFormProvider } from '../components/ApplicationFormContext'
@@ -11,7 +11,6 @@ import { getEntityFromToken } from '../lib/auth'
 import { cookies } from 'next/headers'
 import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
-import HeaderHeightProvider from '../components/HeaderHeightProvider'
 import GlobalLoadingBar from '../components/GlobalLoadingBar'
 import { UserType } from './constants/menuConfig'
 
@@ -99,10 +98,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <AuthModalProvider isSignedIn={isSignedIn}>
             <ApplicationFormProvider>
               {/* Main Layout Structure */}
-              <HeaderHeightProvider>
-                <div className="min-h-dvh flex flex-col">
+              <div className="min-h-dvh flex flex-col">
                 {/* Header */}
-                <DynamicHeader
+                <Header
                   isSignedIn={isSignedIn}
                   userType={userType}
                   employerApproved={employerApproved}
@@ -122,8 +120,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
                 {/* Footer - pushed to bottom */}
                 <Footer />
-                </div>
-              </HeaderHeightProvider>
+              </div>
             </ApplicationFormProvider>
           </AuthModalProvider>
 

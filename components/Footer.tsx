@@ -41,16 +41,18 @@ export default function Footer() {
           <div>
             <h4 className="text-foreground font-semibold mb-4">For Job Seekers</h4>
             <ul className="space-y-2">
-              {['Browse Jobs', 'Create Profile', 'Career Advice', 'Salary Tools'].map((link) => (
+              {['Browse Jobs', 'Create Profile', 'Career Advice', 'ATS Check'].map((link) => {
+                const slug = link.toLowerCase().replace(/\s+/g, '-')
+                return (
                 <li key={link}>
                   <Link 
-                    href={`/${link.toLowerCase().replace(' ', '-')}`} 
+                    href={`/${slug}`} 
                     className="text-muted-foreground hover:text-primary transition-colors duration-200"
                   >
                     {link}
                   </Link>
                 </li>
-              ))}
+              )})}
             </ul>
           </div>
 

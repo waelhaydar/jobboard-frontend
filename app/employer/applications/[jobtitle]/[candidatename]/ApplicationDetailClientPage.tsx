@@ -1,38 +1,65 @@
 "use client";
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import JobPostForm from '../../../JobPostForm'
 import { ApplicationStatus } from '@prisma/client'
-import {
-  Mail,
-  Phone,
-  Linkedin,
-  Calendar,
-  Award,
-  Briefcase,
-  GraduationCap,
-  Target,
-  Download,
-  Edit,
-  User,
-  MapPin,
-  Building,
-  CheckCircle,
-  Clock,
-  XCircle,
-  AlertCircle,
-  Star,
-  TrendingUp,
-  BookOpen,
-  Code,
-  Heart
-} from 'lucide-react'
+import { Calendar, Download, Edit, MapPin, Building, CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react'
 import EmployerPageHero from '../../../../../components/EmployerPageHero'
+import AtsAnalysisSummary, {
+  ATS_API_DEFAULT_BASE,
+  createSummaryFromApplication,
+  type ApplicationJobFitDetails,
+} from '../../../../../components/ats/AtsAnalysisSummary'
 
 interface ApplicationDetailClientPageProps {
-  application: any // Replace 'any' with the actual type of application
+  application: any
   jobtitle: string
   candidatename: string
+}
+
+const parseSkills = (skillsString: string | null) => {
+  if (!skillsString) return [] as string[]
+  try {
+    const parsed = JSON.parse(skillsString)
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map((item) => (typeof item === 'string' ? item : item?.name || ''))
+        .filter(Boolean)
+    }
+  } catch {
+    // ignore parsing errors
+  }
+  return skillsString.split(',').map((skill) => skill.trim()).filter(Boolean)
+}
+
+const getStatusColor = (status: ApplicationStatus | null) => {
+  switch (status) {
+    case 'ACCEPTED':
+      return 'bg-green-50 text-green-700 border-green-200'
+    case 'REJECTED':
+      return 'bg-red-50 text-red-700 border-red-200'
+    case 'PENDING':
+      return 'bg-yellow-50 text-yellow-700 border-yellow-200'
+    case 'VIEWED':
+      return 'bg-blue-50 text-blue-700 border-blue-200'
+    default:
+      return 'bg-muted text-muted-foreground border-border'
+  }
+}
+
+const getStatusIcon = (status: ApplicationStatus | null) => {
+  switch (status) {
+    case 'ACCEPTED':
+      return <CheckCircle className="h-4 w-4" />
+    case 'REJECTED':
+      return <XCircle className="h-4 w-4" />
+    case 'PENDING':
+      return <Clock className="h-4 w-4" />
+    case 'VIEWED':
+      return <AlertCircle className="h-4 w-4" />
+    default:
+      return <Clock className="h-4 w-4" />
+  }
 }
 
 export default function ApplicationDetailClientPage({
@@ -40,14 +67,89 @@ export default function ApplicationDetailClientPage({
   jobtitle,
   candidatename,
 }: ApplicationDetailClientPageProps) {
-  const [status, setStatus] = useState<ApplicationStatus | null>(
-    application.status,
-  )
+  const [status, setStatus] = useState<ApplicationStatus | null>(application.status)
   const [showJobPostForm, setShowJobPostForm] = useState(false)
+  const [jobFitDetails, setJobFitDetails] = useState<ApplicationJobFitDetails | null>(null)
+  const [jobFitLoading, setJobFitLoading] = useState(false)
+  const [jobFitError, setJobFitError] = useState<string | null>(null)
+
+  const hardSkills = useMemo(() => parseSkills(application.hardSkills), [application.hardSkills])
+  const softSkills = useMemo(() => parseSkills(application.softSkills), [application.softSkills])
+  const combinedSkills = useMemo(
+    () => Array.from(new Set([...hardSkills, ...softSkills].map((skill) => skill.trim()).filter(Boolean))),
+    [hardSkills, softSkills],
+  )
+
+  useEffect(() => {
+    if (!application.job?.description) {
+      setJobFitDetails(null)
+      setJobFitError(null)
+      setJobFitLoading(false)
+      return
+    }
+
+    if (!combinedSkills.length) {
+      setJobFitDetails({
+        matchPercentage: null,
+        matchingSkills: [],
+        missingSkills: [],
+        notes: 'No skills detected in the parsed resume. Encourage the candidate to add specific tools or responsibilities.',
+      })
+      setJobFitError(null)
+      setJobFitLoading(false)
+      return
+    }
+
+    let isCancelled = false
+    const controller = new AbortController()
+
+    async function fetchJobFit() {
+      try {
+        setJobFitLoading(true)
+        setJobFitError(null)
+        const baseUrl = process.env.NEXT_PUBLIC_ATS_API_BASE_URL?.replace(/\/$/, '') ?? ATS_API_DEFAULT_BASE
+        const response = await fetch(`${baseUrl}/api/v1/analyze-job-fit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            candidate_skills: combinedSkills,
+            job_description: application.job.description,
+          }),
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error('Unable to calculate ATS comparison right now.')
+        }
+
+        const payload = await response.json()
+        if (isCancelled) return
+
+        setJobFitDetails({
+          matchPercentage: typeof payload.match_percentage === 'number' ? payload.match_percentage : null,
+          matchingSkills: Array.isArray(payload.matching_skills) ? payload.matching_skills : [],
+          missingSkills: Array.isArray(payload.missing_skills) ? payload.missing_skills : [],
+        })
+      } catch (error) {
+        if (isCancelled) return
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        setJobFitError(error instanceof Error ? error.message : 'Unable to calculate ATS comparison.')
+        setJobFitDetails(null)
+      } finally {
+        if (!isCancelled) setJobFitLoading(false)
+      }
+    }
+
+    fetchJobFit()
+
+    return () => {
+      isCancelled = true
+      controller.abort()
+    }
+  }, [application.job?.description, combinedSkills])
 
   const handleStatusChange = async (newStatus: ApplicationStatus) => {
     setStatus(newStatus)
-    // Update status in the database
     await fetch(`/api/applications/${application.id}/status`, {
       method: 'PUT',
       headers: {
@@ -59,68 +161,22 @@ export default function ApplicationDetailClientPage({
 
   const handleSaveJobPost = () => {
     setShowJobPostForm(false)
-    // Potentially refresh application data or show a success message
   }
 
-  const getStatusColor = (status: ApplicationStatus | null) => {
-    switch (status) {
-      case 'ACCEPTED': return 'bg-green-50 text-green-700 border-green-200'
-      case 'REJECTED': return 'bg-red-50 text-red-700 border-red-200'
-      case 'PENDING': return 'bg-yellow-50 text-yellow-700 border-yellow-200'
-      case 'VIEWED': return 'bg-blue-50 text-blue-700 border-blue-200'
-      default: return 'bg-muted text-muted-foreground border-border'
-    }
-  }
-
-  const getStatusIcon = (status: ApplicationStatus | null) => {
-    switch (status) {
-      case 'ACCEPTED': return <CheckCircle className="w-4 h-4" />
-      case 'REJECTED': return <XCircle className="w-4 h-4" />
-      case 'PENDING': return <Clock className="w-4 h-4" />
-      case 'VIEWED': return <AlertCircle className="w-4 h-4" />
-      default: return <Clock className="w-4 h-4" />
-    }
-  }
-
-  const parseSkills = (skillsString: string | null) => {
-    if (!skillsString) return []
-    try {
-      return JSON.parse(skillsString)
-    } catch {
-      return skillsString.split(',').map(s => s.trim())
-    }
-  }
-
-  const parsePositions = (positionsString: string | null) => {
-    if (!positionsString) return []
-    try {
-      return JSON.parse(positionsString)
-    } catch {
-      return []
-    }
-  }
-
-  const parseKeywords = (keywordsString: string | null) => {
-    if (!keywordsString) return []
-    try {
-      return JSON.parse(keywordsString)
-    } catch {
-      return []
-    }
-  }
-
-  const hardSkills = parseSkills(application.hardSkills)
-  const softSkills = parseSkills(application.softSkills)
-  const lastPositions = parsePositions(application.last3Positions)
-  const topKeywords = parseKeywords(application.topKeywords)
   const decodedJobTitle = decodeURIComponent(jobtitle)
-  const candidateDisplayName = application.candidate?.name || application.extractedName || decodeURIComponent(candidatename)
+  const candidateDisplayName =
+    application.candidate?.name || application.extractedName || decodeURIComponent(candidatename)
   const appliedDate = new Date(application.createdAt).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   })
   const companyName = application.job?.employer?.name ?? 'Company'
+
+  const summaryData = useMemo(
+    () => createSummaryFromApplication(application, jobFitDetails ?? undefined, { includeTextPreview: true }),
+    [application, jobFitDetails],
+  )
 
   return (
     <div className="space-y-6">
@@ -137,33 +193,33 @@ export default function ApplicationDetailClientPage({
           meta={
             <>
               <span className="flex items-center gap-2">
-                <Building className="w-4 h-4" />
+                <Building className="h-4 w-4" />
                 {companyName}
               </span>
               <span className="flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
+                <MapPin className="h-4 w-4" />
                 {application.job.location}
               </span>
               <span className="flex items-center gap-2">
-                <Calendar className="w-4 h-4" />
+                <Calendar className="h-4 w-4" />
                 Applied {appliedDate}
               </span>
             </>
           }
           actions={
             <div className="flex items-center gap-3">
-              <div className={`px-4 py-2 rounded-full border flex items-center gap-2 ${getStatusColor(status)}`}>
+              <div className={`flex items-center gap-2 rounded-full border px-4 py-2 ${getStatusColor(status)}`}>
                 {getStatusIcon(status)}
-                <span className="font-medium">{status?.replace(/_/g, ' ') || 'PENDING'}</span>
+                <span className="font-medium">{status?.replace(/_/g, ' ') ?? 'PENDING'}</span>
               </div>
               <select
                 className="input"
                 value={status || ''}
-                onChange={(e) => handleStatusChange(e.target.value as ApplicationStatus)}
+                onChange={(event) => handleStatusChange(event.target.value as ApplicationStatus)}
               >
-                {Object.values(ApplicationStatus).map((s) => (
-                  <option key={s} value={s}>
-                    {s.replace(/_/g, ' ')}
+                {Object.values(ApplicationStatus).map((value) => (
+                  <option key={value} value={value}>
+                    {value.replace(/_/g, ' ')}
                   </option>
                 ))}
               </select>
@@ -171,302 +227,48 @@ export default function ApplicationDetailClientPage({
           }
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Column - Personal Info & Skills */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Personal Information */}
-            <div className="card p-6">
-              <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
-                <User className="w-5 h-5 mr-2 text-primary" />
-                Personal Information
-              </h2>
-              <div className="space-y-3">
-                {application.extractedEmail && (
-                  <div className="flex items-center space-x-3 p-3 bg-primary/5 rounded-lg">
-                    <Mail className="w-5 h-5 text-primary" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">Email</p>
-                      <p className="font-medium text-foreground">{application.extractedEmail}</p>
-                    </div>
-                  </div>
-                )}
-                {application.extractedPhone && (
-                  <div className="flex items-center space-x-3 p-3 bg-secondary/5 rounded-lg">
-                    <Phone className="w-5 h-5 text-secondary" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">Phone</p>
-                      <p className="font-medium text-foreground">{application.extractedPhone}</p>
-                    </div>
-                  </div>
-                )}
-                {application.extractedLinkedIn && (
-                  <div className="flex items-center space-x-3 p-3 bg-accent/5 rounded-lg">
-                    <Linkedin className="w-5 h-5 text-accent" />
-                    <div>
-                      <p className="text-sm text-muted-foreground">LinkedIn</p>
-                      <a href={application.extractedLinkedIn} target="_blank" rel="noopener noreferrer"
-                         className="font-medium text-primary hover:underline">
-                        {application.extractedLinkedIn}
-                      </a>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+        <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
 
-            {/* Skills Section */}
-            <div className="card p-6">
-              <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
-                <Code className="w-5 h-5 mr-2 text-primary" />
-                Skills & Expertise
-              </h2>
-              <div className="space-y-4">
-                {hardSkills.length > 0 && (
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-2 flex items-center">
-                      <Target className="w-4 h-4 mr-1 text-primary" />
-                      Technical Skills
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {hardSkills.map((skill: string, index: number) => (
-                        <span key={index} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {softSkills.length > 0 && (
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-2 flex items-center">
-                      <Heart className="w-4 h-4 mr-1 text-secondary" />
-                      Soft Skills
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {softSkills.map((skill: string, index: number) => (
-                        <span key={index} className="px-3 py-1 bg-secondary/10 text-secondary rounded-full text-sm font-medium">
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {application.extractedSkills && (
-                  <div>
-                    <h3 className="font-semibold text-foreground mb-3">Extracted Skills</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {(() => {
-                        try {
-                          const skills = JSON.parse(application.extractedSkills)
-                          return skills.map((skill: string, index: number) => (
-                            <span key={index} className="px-3 py-1 bg-accent/10 text-accent rounded-full text-sm font-medium border border-accent/20">
-                              {skill}
-                            </span>
-                          ))
-                        } catch {
-                          return (
-                            <span className="px-3 py-1 bg-accent/10 text-accent rounded-full text-sm font-medium border border-accent/20">
-                              {application.extractedSkills}
-                            </span>
-                          )
-                        }
-                      })()}
-                    </div>
-                  </div>
-                )}
-                {application.totalSkills && (
-                  <div className="bg-muted rounded-lg p-3">
-                    <p className="text-sm text-muted-foreground">
-                      <span className="font-medium text-foreground">Total Skills Identified:</span> {application.totalSkills}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Career History */}
-            {(lastPositions.length > 0 || application.careerLevel) && (
-              <div className="card p-6">
-                <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
-                  <Briefcase className="w-5 h-5 mr-2 text-primary" />
-                  Career Information
-                </h2>
-                <div className="space-y-4">
-                  {application.careerLevel && (
-                    <div className="bg-primary/5 rounded-lg p-3">
-                      <p className="text-sm text-muted-foreground mb-1">Career Level</p>
-                      <p className="font-medium text-primary">{application.careerLevel}</p>
-                    </div>
-                  )}
-                  {lastPositions.length > 0 && (
-                    <div>
-                      <h3 className="font-semibold text-foreground mb-3">Recent Positions</h3>
-                      <div className="space-y-3">
-                        {lastPositions.map((position: any, index: number) => (
-                          <div key={index} className="flex items-start space-x-3 p-3 bg-muted rounded-lg">
-                            <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                              <Briefcase className="w-4 h-4 text-primary" />
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-medium text-foreground">{position.title || position.position}</h4>
-                              <p className="text-sm text-muted-foreground">{position.company || position.organization}</p>
-                              {position.duration && (
-                                <p className="text-xs text-muted-foreground">{position.duration}</p>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Resume Preview */}
-            {application.extractedText && (
-              <div className="card p-6">
-                <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
-                  <BookOpen className="w-5 h-5 mr-2 text-primary" />
-                  Resume Preview
-                </h2>
-                <div className="max-h-96 overflow-y-auto bg-muted rounded-lg p-4 border border-border">
-                  <p className="text-foreground whitespace-pre-wrap leading-relaxed">
-                    {application.extractedText}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right Column - Analysis & Actions */}
-          <div className="space-y-6">
-            {/* Job Fit Analysis */}
-            <div className="card p-6">
-              <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
-                <TrendingUp className="w-5 h-5 mr-2 text-primary" />
-                Job Fit Analysis
-              </h2>
-              <div className="space-y-4">
-                {/* Score */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-muted-foreground">Match Score</span>
-                    <span className="text-lg font-bold text-foreground">{application.score}/100</span>
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-3">
-                    <div
-                      className="bg-gradient-to-r from-primary to-secondary h-3 rounded-full transition-all duration-500"
-                      style={{ width: `${application.score}%` }}
-                    ></div>
-                  </div>
-                </div>
-
-                {/* Experience Match */}
-                {application.experienceRelatedToJob && (
-                  <div className="bg-primary/5 rounded-lg p-3">
-                    <p className="text-sm text-muted-foreground mb-1">Experience Relevance</p>
-                    <p className="font-medium text-primary">{application.experienceRelatedToJob}%</p>
-                  </div>
-                )}
-
-                {/* Years of Experience */}
-                {application.yearsExperience && (
-                  <div className="bg-accent/5 rounded-lg p-3">
-                    <p className="text-sm text-muted-foreground mb-1">Years of Experience</p>
-                    <p className="font-medium text-accent">{application.yearsExperience} years</p>
-                  </div>
-                )}
-
-                {/* Education Level */}
-                {application.educationLevel && (
-                  <div className="bg-muted rounded-lg p-3">
-                    <div className="flex items-center space-x-2">
-                      <GraduationCap className="w-4 h-4 text-primary" />
-                      <div>
-                        <p className="text-sm text-muted-foreground">Education</p>
-                        <p className="font-medium text-foreground">{application.educationLevel}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Top Keywords */}
-            {(topKeywords.length > 0 || application.textPreview) && (
-              <div className="card p-6">
-                <h2 className="text-xl font-bold text-foreground mb-4 flex items-center">
-                  <Star className="w-5 h-5 mr-2 text-primary" />
-                  Keywords & Preview
-                </h2>
-                <div className="space-y-4">
-                  {topKeywords.length > 0 && (
-                    <div>
-                      <h3 className="font-semibold text-foreground mb-2">Top Keywords</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {topKeywords.slice(0, 10).map((keyword: string, index: number) => (
-                          <span key={index} className="px-2 py-1 bg-primary/10 text-primary rounded text-xs font-medium">
-                            {keyword}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {application.textPreview && (
-                    <div>
-                      <h3 className="font-semibold text-foreground mb-2">Text Preview</h3>
-                      <div className="bg-muted rounded-lg p-3">
-                        <p className="text-muted-foreground text-sm">{application.textPreview}</p>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="card p-6">
-              <h2 className="text-xl font-bold text-foreground mb-4">Actions</h2>
-              <div className="space-y-3">
-                <button
-                  onClick={() => setShowJobPostForm(true)}
-                  className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-                >
-                  <Edit className="w-4 h-4" />
-                  <span>Edit Job Post</span>
-                </button>
-                <a
-                  href={application.resumePath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center space-x-2 px-4 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/90 transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Download Resume</span>
-                </a>
-              </div>
+        <div className="lg:flex lg:justify-end">
+          <div className="card w-full p-6 lg:max-w-sm">
+            <h2 className="mb-4 text-xl font-bold text-foreground">Actions</h2>
+            <div className="space-y-3">
+              <button
+                onClick={() => setShowJobPostForm(true)}
+                className="btn btn-primary btn-lg flex w-full items-center justify-center gap-2"
+              >
+                <Edit className="h-4 w-4" />
+                <span>Edit Job Post</span>
+              </button>
+              <a
+                href={application.resumePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-lg flex w-full items-center justify-center gap-2"
+              >
+                <Download className="h-4 w-4" />
+                <span>Download Resume</span>
+              </a>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Job Post Form Modal */}
-        {showJobPostForm && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="card w-full max-w-2xl">
-              <div className="p-6">
-                <h2 className="text-2xl font-bold text-foreground mb-4">Edit Job Post</h2>
-                <JobPostForm
-                  employerId={application.job.employerId}
-                  job={application.job}
-                  onSuccess={handleSaveJobPost}
-                  onCancel={() => setShowJobPostForm(false)}
-                />
-              </div>
+      {showJobPostForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="card w-full max-w-2xl">
+            <div className="p-6">
+              <h2 className="mb-4 text-2xl font-bold text-foreground">Edit Job Post</h2>
+              <JobPostForm
+                employerId={application.job.employerId}
+                job={application.job}
+                onSuccess={handleSaveJobPost}
+                onCancel={() => setShowJobPostForm(false)}
+              />
             </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   )
 }

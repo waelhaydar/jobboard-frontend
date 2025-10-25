@@ -92,7 +92,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
 
   if (variant !== 'default') {
     return (
-      <div className="w-full p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto w-full flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4">
         <div className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
           JobBoard
         </div>
@@ -103,7 +103,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
             </span>
           )}
           <NotificationPoller />
-          <button onClick={handleLogout} disabled={isLoggingOut} className="btn btn-md btn-ghost w-full">
+          <button onClick={handleLogout} disabled={isLoggingOut} className="btn btn-md btn-destructive w-full">
             {isLoggingOut ? 'Logging out...' : 'Logout'}
           </button>
         </div>
@@ -113,7 +113,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
 
   return (
     <>
-      <div className={`relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50 ${isFixed ? 'bg-background/80 backdrop-blur-md border-b border-border' : ''}`}>
+      <div className={`relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4 z-50 ${isFixed ? 'bg-background/80 backdrop-blur-md border-b border-border' : ''}`}>
         {/* Navigation Items - Desktop */}
         <div className="hidden md:flex items-center gap-6">
           {navigationItems.map((item) => (
@@ -146,7 +146,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="btn btn-md btn-ghost w-full"
+                className="btn btn-md btn-destructive w-full"
               >
                 {isLoggingOut ? 'Logging out...' : 'Logout'}
               </button>
@@ -155,7 +155,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
             <button
               type="button"
               onClick={() => onOpenModal()}
-              className="btn btn-md btn-ghost w-full"
+              className="btn btn-md btn-primary w-full"
             >
               Sign In
             </button>
