@@ -9,7 +9,7 @@ export default function AtsCheckClient() {
   const [jobDescription, setJobDescription] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [analysis, setAnalysis] = useState<CVParseResponse | null>(null)
+  const [analysis, setAnalysis] = useState<CvParseResponse | null>(null)
 
   const backendUrl = useMemo(
     () => process.env.NEXT_PUBLIC_ATS_API_BASE_URL?.replace(/\/$/, '') ?? ATS_API_DEFAULT_BASE,
@@ -79,7 +79,7 @@ export default function AtsCheckClient() {
         throw new Error(message || 'Failed to analyze resume. Please try again.')
       }
 
-      const data = (await response.json()) as CVParseResponse
+      const data = (await response.json()) as CvParseResponse
       setAnalysis(data)
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
