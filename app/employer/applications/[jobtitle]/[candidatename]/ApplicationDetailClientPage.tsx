@@ -223,13 +223,9 @@ export default function ApplicationDetailClientPage({
           }
         />
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="order-2 lg:order-1">
-            <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
-          </div>
-
-          <div className="order-1 lg:order-2">
-            <div className="card w-full p-6">
+        <div className="space-y-6">
+          <div className="flex lg:justify-end">
+            <div className="card w-full p-6 lg:max-w-sm">
               <h2 className="mb-4 text-xl font-bold text-foreground">Actions</h2>
               <div className="space-y-3">
                 <button
@@ -251,6 +247,8 @@ export default function ApplicationDetailClientPage({
               </div>
             </div>
           </div>
+
+          <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
         </div>
       </div>
 
