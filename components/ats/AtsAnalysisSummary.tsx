@@ -1,4 +1,4 @@
-?import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
+import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { ReactNode } from 'react'
 
