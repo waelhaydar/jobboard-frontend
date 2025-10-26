@@ -283,7 +283,9 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Applications</span>
-                  <span className="font-medium text-foreground">{isEmployer ? applications.length : (job.applicationsCount || 0)} / {job.applicantLimit || 'No Limit'}</span>
+                  <span className="font-medium text-foreground">
+                    {isEmployer ? applications.length : (job.applicationsCount || 0)} / {job.applicantLimit ?? 100}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-muted-foreground">Views</span>
