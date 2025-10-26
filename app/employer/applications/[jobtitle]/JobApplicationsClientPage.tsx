@@ -154,13 +154,17 @@ export default function JobApplicationsClientPage({ applications, job, employer 
     setUpdatingStatus(true)
     try {
       await Promise.all(
-        selected.map((id) =>
-          fetch(`/api/applications/${id}/status`, {
-            method: 'PUT',
+        selected.map(async (id) => {
+          const response = await fetch('/api/application/status', {
+            method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ status: 'ACCEPTED' }),
+            body: JSON.stringify({ applicationId: id, newStatus: 'ACCEPTED' }),
           })
-        )
+
+          if (!response.ok) {
+            throw new Error(`Failed to update application ${id} status`)
+          }
+        })
       )
       router.refresh()
       setSelected([])
