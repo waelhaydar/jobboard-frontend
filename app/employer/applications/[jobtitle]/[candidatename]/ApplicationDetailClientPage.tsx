@@ -214,42 +214,34 @@ export default function ApplicationDetailClientPage({
             </>
           }
           actions={
-            <div className="flex items-center gap-3">
-              <div className={`flex items-center gap-2 rounded-full border px-4 py-2 ${getStatusColor(application.status)}`}>
+            <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center">
+              <div className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 ${getStatusColor(application.status)}`}>
                 {getStatusIcon(application.status)}
                 <span className="font-medium">{getStatusLabel(application.status)}</span>
               </div>
-            </div>
-          }
-        />
-
-        <div className="space-y-6">
-          <div className="flex lg:justify-end">
-            <div className="card w-full p-6 lg:max-w-sm">
-              <h2 className="mb-4 text-xl font-bold text-foreground">Actions</h2>
-              <div className="space-y-3">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => setShowJobPostForm(true)}
-                  className="btn btn-primary btn-lg flex w-full items-center justify-center gap-2"
+                  className="btn btn-outline btn-sm flex items-center gap-2"
                 >
                   <Edit className="h-4 w-4" />
-                  <span>Edit Job Post</span>
+                  Edit Job Post
                 </button>
                 <a
                   href={application.resumePath}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-secondary btn-lg flex w-full items-center justify-center gap-2"
+                  className="btn btn-secondary btn-sm flex items-center gap-2"
                 >
                   <Download className="h-4 w-4" />
-                  <span>Download Resume</span>
+                  Download Resume
                 </a>
               </div>
             </div>
-          </div>
+          }
+        />
 
-          <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
-        </div>
+        <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
       </div>
 
       {showJobPostForm && (
