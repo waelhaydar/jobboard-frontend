@@ -223,31 +223,35 @@ export default function ApplicationDetailClientPage({
           }
         />
 
-        <div className="lg:flex lg:justify-end">
-          <div className="card w-full p-6 lg:max-w-sm">
-            <h2 className="mb-4 text-xl font-bold text-foreground">Actions</h2>
-            <div className="space-y-3">
-              <button
-                onClick={() => setShowJobPostForm(true)}
-                className="btn btn-primary btn-lg flex w-full items-center justify-center gap-2"
-              >
-                <Edit className="h-4 w-4" />
-                <span>Edit Job Post</span>
-              </button>
-              <a
-                href={application.resumePath}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary btn-lg flex w-full items-center justify-center gap-2"
-              >
-                <Download className="h-4 w-4" />
-                <span>Download Resume</span>
-              </a>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="order-2 lg:order-1">
+            <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
+          </div>
+
+          <div className="order-1 lg:order-2">
+            <div className="card w-full p-6">
+              <h2 className="mb-4 text-xl font-bold text-foreground">Actions</h2>
+              <div className="space-y-3">
+                <button
+                  onClick={() => setShowJobPostForm(true)}
+                  className="btn btn-primary btn-lg flex w-full items-center justify-center gap-2"
+                >
+                  <Edit className="h-4 w-4" />
+                  <span>Edit Job Post</span>
+                </button>
+                <a
+                  href={application.resumePath}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-lg flex w-full items-center justify-center gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download Resume</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
-
-        <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
       </div>
 
       {showJobPostForm && (
