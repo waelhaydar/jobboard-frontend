@@ -1,4 +1,4 @@
-import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
+﻿﻿﻿import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { ReactNode } from 'react'
 
@@ -322,6 +322,8 @@ export default function AtsAnalysisSummary({
   headerSlot,
 }: AtsAnalysisSummaryProps) {
   const { basicInfo, experience, skills, jobFit, textPreview } = data
+  const hasMatchScore = typeof jobFit?.matchScore === 'number'
+  const isJobFitLoading = jobFitLoading && !hasMatchScore
 
   return (
     <div className={cn('space-y-10', className)}>
@@ -475,10 +477,10 @@ export default function AtsAnalysisSummary({
               )}
             </div>
 
-            {jobFitLoading ? (
+            {isJobFitLoading ? (
               <div className="flex items-center gap-3 rounded-lg bg-muted p-4 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Calculating match scoring…
+                Calculating match scoring
               </div>
             ) : jobFitError ? (
               <div className="flex items-center gap-3 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">
@@ -577,3 +579,7 @@ export default function AtsAnalysisSummary({
     </div>
   )
 }
+
+
+
+
