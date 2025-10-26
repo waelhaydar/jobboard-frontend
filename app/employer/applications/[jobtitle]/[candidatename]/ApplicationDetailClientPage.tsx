@@ -223,8 +223,6 @@ export default function ApplicationDetailClientPage({
           }
         />
 
-        <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
-
         <div className="lg:flex lg:justify-end">
           <div className="card w-full p-6 lg:max-w-sm">
             <h2 className="mb-4 text-xl font-bold text-foreground">Actions</h2>
@@ -248,6 +246,8 @@ export default function ApplicationDetailClientPage({
             </div>
           </div>
         </div>
+
+        <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
       </div>
 
       {showJobPostForm && (
