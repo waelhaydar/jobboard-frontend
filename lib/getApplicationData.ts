@@ -1,3 +1,4 @@
+import { ApplicationStatus } from '@prisma/client'
 import { prisma } from './prismaClient'
 import { getEntityFromToken } from './auth'
 import { cookies } from 'next/headers'
@@ -19,7 +20,57 @@ export async function getApplicationData(jobtitle: string, candidatename: string
   const decodedJobTitle = decodeURIComponent(jobtitle)
   const decodedCandidateName = decodeURIComponent(candidatename)
 
-  const application = await prisma.application.findFirst({
+  const applicationSelect = {
+    id: true,
+    status: true,
+    createdAt: true,
+    score: true,
+    resumePath: true,
+    experienceRelatedToJob: true,
+    extractedName: true,
+    extractedEmail: true,
+    extractedPhone: true,
+    extractedLinkedIn: true,
+    extractedSkills: true,
+    extractedText: true,
+    textPreview: true,
+    yearsExperience: true,
+    careerLevel: true,
+    educationLevel: true,
+    last3Positions: true,
+    totalSkills: true,
+    hardSkills: true,
+    softSkills: true,
+    topKeywords: true,
+    job: {
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        location: true,
+        employerId: true,
+        employer: {
+          select: {
+            id: true,
+            companyName: true,
+          },
+        },
+      },
+    },
+    candidate: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        mobileNumber: true,
+        address: true,
+        lastJobPosition: true,
+        lastJobLocation: true,
+      },
+    },
+  } as const
+
+  let application = await prisma.application.findFirst({
     where: {
       job: {
         title: {
@@ -45,56 +96,16 @@ export async function getApplicationData(jobtitle: string, candidatename: string
         },
       ],
     },
-    select: {
-      id: true,
-      status: true,
-      createdAt: true,
-      score: true,
-      resumePath: true,
-      experienceRelatedToJob: true,
-      extractedName: true,
-      extractedEmail: true,
-      extractedPhone: true,
-      extractedLinkedIn: true,
-      extractedSkills: true,
-      extractedText: true,
-      textPreview: true,
-      yearsExperience: true,
-      careerLevel: true,
-      educationLevel: true,
-      last3Positions: true,
-      totalSkills: true,
-      hardSkills: true,
-      softSkills: true,
-      topKeywords: true,
-      job: {
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          location: true,
-          employerId: true,
-          employer: {
-            select: {
-              id: true,
-              companyName: true,
-            },
-          },
-        },
-      },
-      candidate: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          mobileNumber: true,
-          address: true,
-          lastJobPosition: true,
-          lastJobLocation: true,
-        },
-      },
-    },
+    select: applicationSelect,
   })
+
+  if (application && application.status === ApplicationStatus.PENDING) {
+    application = await prisma.application.update({
+      where: { id: application.id },
+      data: { status: ApplicationStatus.VIEWED },
+      select: applicationSelect,
+    })
+  }
 
   return application
 }

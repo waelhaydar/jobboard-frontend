@@ -62,12 +62,22 @@ const getStatusIcon = (status: ApplicationStatus | null) => {
   }
 }
 
+const getStatusLabel = (status: ApplicationStatus | null) => {
+  if (!status) return 'Pending'
+  if (status === 'ACCEPTED') {
+    return 'Shortlisted'
+  }
+  return status
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
 export default function ApplicationDetailClientPage({
   application,
   jobtitle,
   candidatename,
 }: ApplicationDetailClientPageProps) {
-  const [status, setStatus] = useState<ApplicationStatus | null>(application.status)
   const [showJobPostForm, setShowJobPostForm] = useState(false)
   const [jobFitDetails, setJobFitDetails] = useState<ApplicationJobFitDetails | null>(null)
   const [jobFitLoading, setJobFitLoading] = useState(false)
@@ -153,17 +163,6 @@ export default function ApplicationDetailClientPage({
     }
   }, [application.job?.description, combinedSkills])
 
-  const handleStatusChange = async (newStatus: ApplicationStatus) => {
-    setStatus(newStatus)
-    await fetch(`/api/applications/${application.id}/status`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ status: newStatus }),
-    })
-  }
-
   const handleSaveJobPost = () => {
     setShowJobPostForm(false)
   }
@@ -216,21 +215,10 @@ export default function ApplicationDetailClientPage({
           }
           actions={
             <div className="flex items-center gap-3">
-              <div className={`flex items-center gap-2 rounded-full border px-4 py-2 ${getStatusColor(status)}`}>
-                {getStatusIcon(status)}
-                <span className="font-medium">{status?.replace(/_/g, ' ') ?? 'PENDING'}</span>
+              <div className={`flex items-center gap-2 rounded-full border px-4 py-2 ${getStatusColor(application.status)}`}>
+                {getStatusIcon(application.status)}
+                <span className="font-medium">{getStatusLabel(application.status)}</span>
               </div>
-              <select
-                className="input"
-                value={status || ''}
-                onChange={(event) => handleStatusChange(event.target.value as ApplicationStatus)}
-              >
-                {Object.values(ApplicationStatus).map((value) => (
-                  <option key={value} value={value}>
-                    {value.replace(/_/g, ' ')}
-                  </option>
-                ))}
-              </select>
             </div>
           }
         />

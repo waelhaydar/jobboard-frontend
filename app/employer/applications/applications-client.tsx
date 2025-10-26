@@ -43,6 +43,40 @@ interface Employer {
   approved: boolean
 }
 
+const normaliseStatus = (status: string) => status?.toLowerCase() ?? ''
+
+const formatStatusLabel = (status: string) => {
+  const normalised = normaliseStatus(status)
+  if (normalised === 'accepted' || normalised === 'approved') {
+    return 'Shortlisted'
+  }
+  return status.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+const getStatusIcon = (status: string) => {
+  switch (normaliseStatus(status)) {
+    case 'accepted':
+    case 'approved':
+      return <CheckCircle className="w-4 h-4 text-green-600" />
+    case 'rejected':
+      return <XCircle className="w-4 h-4 text-red-600" />
+    default:
+      return <Clock className="w-4 h-4 text-yellow-600" />
+  }
+}
+
+const getStatusColor = (status: string) => {
+  switch (normaliseStatus(status)) {
+    case 'accepted':
+    case 'approved':
+      return 'bg-green-100 text-green-800 border-green-200'
+    case 'rejected':
+      return 'bg-red-100 text-red-800 border-red-200'
+    default:
+      return 'bg-yellow-100 text-yellow-800 border-yellow-200'
+  }
+}
+
 interface EmployerApplicationsPageProps {
   employer: Employer
   jobs: Job[]
@@ -55,28 +89,6 @@ const ApplicationCard = ({ application, onView }: { application: Application, on
   const candidateEmail = application.candidate?.email || application.extractedEmail || 'No email'
   const candidatePhone = application.candidate?.mobileNumber || application.extractedPhone || 'No phone'
 
-  const getStatusIcon = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'approved':
-        return <CheckCircle className="w-4 h-4 text-green-600" />
-      case 'rejected':
-        return <XCircle className="w-4 h-4 text-red-600" />
-      default:
-        return <Clock className="w-4 h-4 text-yellow-600" />
-    }
-  }
-
-  const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case 'approved':
-        return 'bg-green-100 text-green-800 border-green-200'
-      case 'rejected':
-        return 'bg-red-100 text-red-800 border-red-200'
-      default:
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200'
-    }
-  }
-
   return (
     <div className="card p-6 transition-colors duration-200 hover:border-primary/40 hover:bg-primary/5">
       <div className="flex items-start justify-between mb-4">
@@ -86,7 +98,7 @@ const ApplicationCard = ({ application, onView }: { application: Application, on
           <div className={`badge ${getStatusColor(application.status)} border`}>
             <span className="flex items-center gap-1">
               {getStatusIcon(application.status)}
-              {application.status}
+              {formatStatusLabel(application.status)}
             </span>
           </div>
         </div>
@@ -169,7 +181,11 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
          app.job.title.toLowerCase().includes(searchTerm.toLowerCase()))
 
       const matchesJob = selectedJob === '' || app.jobId === selectedJob
-      const matchesStatus = statusFilter === 'all' || app.status.toLowerCase() === statusFilter.toLowerCase()
+      const normalisedStatus = normaliseStatus(app.status)
+      const matchesStatus =
+        statusFilter === 'all' ||
+        (statusFilter === 'shortlisted' && (normalisedStatus === 'accepted' || normalisedStatus === 'approved')) ||
+        normalisedStatus === statusFilter.toLowerCase()
 
       return matchesSearch && matchesJob && matchesStatus
     })
@@ -236,7 +252,8 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
+              <option value="viewed">Viewed</option>
+              <option value="shortlisted">Shortlisted</option>
               <option value="rejected">Rejected</option>
             </select>
           </div>

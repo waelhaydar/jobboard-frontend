@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -108,6 +108,13 @@ const statusIcon = (status: ApplicationStatus) => {
   }
 }
 
+const formatStatusLabel = (status: ApplicationStatus) => {
+  if (status === 'ACCEPTED') {
+    return 'Shortlisted'
+  }
+  return status.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
 const scoreColor = (score: number | null) => {
   if (score === null) return 'text-muted-foreground'
   if (score >= 80) return 'text-green-600'
@@ -127,9 +134,9 @@ export default function JobApplicationsClientPage({ applications, job, employer 
     setSelected((prev) =>
       prev.includes(id)
         ? prev.filter((value) => value !== id)
-        : prev.length < maxSelections
-          ? [...prev, id]
-          : prev
+        : prev.length >= maxSelections
+          ? prev
+          : [...prev, id]
     )
   }
 
@@ -141,7 +148,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
     }
   }
 
-  const handleAcceptSelected = async () => {
+  const handleShortlistSelected = async () => {
     if (selected.length === 0) return
 
     setUpdatingStatus(true)
@@ -224,12 +231,12 @@ export default function JobApplicationsClientPage({ applications, job, employer 
           </button>
           <button
             type="button"
-            onClick={handleAcceptSelected}
+            onClick={handleShortlistSelected}
             disabled={selected.length === 0 || updatingStatus}
             className="btn btn-primary btn-sm flex items-center gap-2 disabled:opacity-50"
           >
             <CheckCircle className="w-4 h-4" />
-            {updatingStatus ? 'Updating…' : 'Accept Selected'}
+            {updatingStatus ? 'Updating...' : 'Shortlist Selected'}
           </button>
         </div>
       </div>
@@ -258,91 +265,104 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                   onClick={() => toggleSelection(application.id)}
                   disabled={selectionDisabled}
                   className={`w-full flex items-center gap-3 rounded-lg p-2 transition-colors ${
-                    selectionDisabled ? 'cursor-not-allowed opacity-50' : 'hover:bg-muted'
+                    isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-primary/10'
                   }`}
                 >
-                  {isSelected ? (
-                    <CheckSquare className="w-5 h-5 text-primary" />
-                  ) : (
-                    <Square className="w-5 h-5 text-muted-foreground" />
-                  )}
-                  <span className="font-medium text-sm">
-                    {isSelected ? 'Selected' : selectionDisabled ? 'Limit reached' : 'Select'}
-                  </span>
+                  <div className={`flex h-5 w-5 items-center justify-center rounded-full border ${isSelected ? 'bg-primary text-white' : 'bg-background'}`}>
+                    {isSelected ? <CheckSquare className="h-3 w-3" /> : <Square className="h-3 w-3 text-muted-foreground" />}
+                  </div>
+                  <span className="text-sm font-medium text-left text-foreground">{candidateName}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">{new Date(application.createdAt).toLocaleDateString()}</span>
                 </button>
               </div>
 
               <div className="p-4 space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-semibold text-foreground text-lg">{candidateName}</h3>
-                    <div className={`badge ${formatStatusBadge(application.status)} border mt-2`}>
-                      <span className="flex items-center gap-1">
-                        {statusIcon(application.status)}
-                        {application.status.replace(/_/g, ' ')}
-                      </span>
-                    </div>
-                  </div>
-                  {application.score !== null && (
-                    <div className="text-right">
-                      <div className={`text-xl font-bold ${scoreColor(application.score)}`}>
-                        {application.score}%
-                      </div>
-                      <div className="text-xs text-muted-foreground">Match</div>
-                    </div>
-                  )}
-                </div>
-
-                <div className="space-y-2 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-2">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Mail className="w-4 h-4" />
                     <span className="truncate">{candidateEmail}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Phone className="w-4 h-4" />
                     <span>{candidatePhone}</span>
                   </div>
+                  <div className={`badge ${formatStatusBadge(application.status)} border mt-2`}>
+                    <span className="flex items-center gap-1">
+                      {statusIcon(application.status)}
+                      {formatStatusLabel(application.status)}
+                    </span>
+                  </div>
                 </div>
 
-                {(hardSkills.length > 0 || softSkills.length > 0) && (
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-medium text-foreground">Skills</h4>
-                    <div className="flex flex-wrap gap-2">
-                      {[...hardSkills.slice(0, 3), ...softSkills.slice(0, 2)].map((skill, index) => (
-                        <span key={index} className="badge badge-outline text-xs">
-                          {skill}
-                        </span>
-                      ))}
-                      {hardSkills.length + softSkills.length > 5 && (
-                        <span className="badge badge-outline text-xs">+{hardSkills.length + softSkills.length - 5}</span>
-                      )}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Briefcase className="w-4 h-4" />
+                    {application.careerLevel || 'Career level n/a'}
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Calendar className="w-4 h-4" />
+                    {application.yearsExperience ? `${application.yearsExperience} years` : 'Experience n/a'}
+                  </div>
+                  {application.experienceRelatedToJob && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Target className="w-4 h-4" />
+                      {application.experienceRelatedToJob}% relevant
+                    </div>
+                  )}
+                  {application.educationLevel && (
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <GraduationCap className="w-4 h-4" />
+                      {application.educationLevel}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-3">
+                  <div>
+                    <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                      <Code className="w-4 h-4" /> Technical Skills
+                    </h4>
+                    <div className="flex flex-wrap gap-1">
+                      {hardSkills.length > 0 ? hardSkills.map((skill, index) => (
+                        <span key={index} className="badge badge-outline text-xs">{skill}</span>
+                      )) : <span className="text-muted-foreground text-xs">Not specified</span>}
                     </div>
                   </div>
-                )}
-
-                <div className="space-y-2 text-sm text-muted-foreground">
-                  {application.careerLevel && (
-                    <div className="flex items-center gap-2">
-                      <Briefcase className="w-4 h-4" />
-                      <span>{application.careerLevel}</span>
+                  <div>
+                    <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                      <Heart className="w-4 h-4" /> Soft Skills
+                    </h4>
+                    <div className="flex flex-wrap gap-1">
+                      {softSkills.length > 0 ? softSkills.map((skill, index) => (
+                        <span key={index} className="badge badge-outline text-xs">{skill}</span>
+                      )) : <span className="text-muted-foreground text-xs">Not specified</span>}
                     </div>
-                  )}
-                  {application.yearsExperience && (
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4" />
-                      <span>{application.yearsExperience} years experience</span>
+                  </div>
+                  {topKeywords.length > 0 && (
+                    <div>
+                      <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                        <Star className="w-4 h-4" /> Keywords
+                      </h4>
+                      <div className="flex flex-wrap gap-1">
+                        {topKeywords.slice(0, 10).map((keyword, index) => (
+                          <span key={index} className="badge badge-outline text-xs">{keyword}</span>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex items-center justify-between border-t border-border pt-4">
                   <Link
                     href={`/employer/applications/${encodeURIComponent(job.title)}/${encodeURIComponent(candidateName)}`}
-                    className="btn btn-outline btn-sm flex-1 flex items-center justify-center gap-2"
+                    className="btn btn-outline btn-sm flex items-center gap-2"
                   >
                     <Eye className="w-4 h-4" />
-                    View Details
+                    View details
                   </Link>
+                  <div className={`text-lg font-bold ${scoreColor(application.score)}`}>
+                    {application.score ?? 0}%
+                  </div>
                 </div>
               </div>
             </div>
@@ -397,7 +417,9 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                     <div key={application.id} className="bg-muted/40 rounded-lg p-4 space-y-4">
                       <div className="text-center space-y-2">
                         <h3 className="font-semibold text-lg text-foreground">{candidateName}</h3>
-                        <div className={`badge ${formatStatusBadge(application.status)} border`}>{application.status.replace(/_/g, ' ')}</div>
+                        <div className={`badge ${formatStatusBadge(application.status)} border`}>
+                          {formatStatusLabel(application.status)}
+                        </div>
                         <div className={`text-2xl font-bold ${scoreColor(application.score)}`}>
                           {application.score ?? 0}%
                         </div>

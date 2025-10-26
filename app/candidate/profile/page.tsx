@@ -31,6 +31,17 @@ interface AuthResult {
   email: string | null
 }
 
+const formatApplicationStatus = (status: string) => {
+  if (!status) return 'Pending'
+  if (status === 'ACCEPTED') return 'Shortlisted'
+  return status.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+const applicationStatusClass = (status: string) => {
+  if (!status) return 'pending'
+  return status === 'ACCEPTED' ? 'shortlisted' : status.toLowerCase()
+}
+
 export default function CandidateProfile() {
   const [candidate, setCandidate] = useState<Candidate | null>(null)
   const [loading, setLoading] = useState(true)
@@ -582,12 +593,12 @@ export default function CandidateProfile() {
                           <span className="text-sm">Applied: {new Date(app.createdAt).toLocaleString()}</span>
                         </div>
                       </div>
-                      <div className={`status-badge ${app.status.toLowerCase()}`}>
+                      <div className={`status-badge ${applicationStatusClass(app.status)}`}>
                         {app.status === 'PENDING' && <Clock className="h-4 w-4 mr-2" />}
                         {app.status === 'VIEWED' && <Eye className="h-4 w-4 mr-2" />}
                         {app.status === 'ACCEPTED' && <UserCheck className="h-4 w-4 mr-2" />}
                         {app.status === 'REJECTED' && <UserX className="h-4 w-4 mr-2" />}
-                        {app.status}
+                        {formatApplicationStatus(app.status)}
                       </div>
                     </div>
                   </div>

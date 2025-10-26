@@ -56,6 +56,13 @@ export default function ApplicationList({ applications }: ApplicationListProps) 
     // TODO: Add logic to actually download the CV
   };
 
+  const formatStatusLabel = (status: string) => {
+    if (status.toLowerCase() === 'accepted') {
+      return 'Shortlisted'
+    }
+    return status.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+  }
+
   const getStatusIcon = (status: string) => {
     switch (status.toLowerCase()) {
       case 'accepted':
@@ -128,7 +135,7 @@ export default function ApplicationList({ applications }: ApplicationListProps) 
                         <div className={`badge border ${getStatusColor(app.status)}`}>
                           <span className="flex items-center gap-1">
                             {getStatusIcon(app.status)}
-                            {app.status}
+                            {formatStatusLabel(app.status)}
                           </span>
                         </div>
                       </div>
@@ -194,7 +201,7 @@ export default function ApplicationList({ applications }: ApplicationListProps) 
                       className="btn btn-outline btn-sm text-green-600 border-green-200 hover:bg-green-50"
                     >
                       <CheckCircle className="w-4 h-4" />
-                      Accept
+                      Shortlist
                     </button>
                     <button
                       onClick={() => updateApplicationStatus(app.id, 'REJECTED')}
