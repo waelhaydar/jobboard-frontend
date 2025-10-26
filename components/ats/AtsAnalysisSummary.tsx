@@ -1,4 +1,4 @@
-﻿﻿import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
+?import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { ReactNode } from 'react'
 
@@ -60,6 +60,16 @@ export interface AtsSummaryJobFitComponent {
   value: number | null
 }
 
+export interface AtsSummaryJobFitMetaEntry {
+  value?: number | null
+  candidate?: string | number | null
+  candidateLabel?: string
+  required?: string | number | null
+  requiredLabel?: string
+  status?: 'match' | 'gap' | 'missing' | 'unknown' | 'partial'
+  note?: string | null
+}
+
 export interface AtsSummaryJobFit {
   matchScore?: number | null
   scoreLabel?: string
@@ -67,6 +77,7 @@ export interface AtsSummaryJobFit {
   matchingSkills?: string[]
   missingSkills?: string[]
   notes?: string | null
+  meta?: Record<string, AtsSummaryJobFitMetaEntry>
 }
 
 export interface AtsSummaryData {
@@ -137,6 +148,133 @@ const parseJsonArray = (value: string | null | undefined): any[] => {
   } catch {
     return []
   }
+}
+
+const EDUCATION_LABELS: Record<string, string> = {
+  high_school: 'High school',
+  diploma: 'Diploma',
+  associate: 'Associate',
+  bachelor: 'Bachelor',
+  masters: 'Masters',
+  phd: 'PhD',
+}
+
+const EDUCATION_KEYWORDS: Record<string, string[]> = {
+  phd: ['phd', 'ph.d', 'doctorate', 'doctoral'],
+  masters: ['master', 'm.s', 'm.a', 'msc', 'm.sc'],
+  bachelor: ['bachelor', 'b.s', 'b.a', 'bs', 'ba'],
+  associate: ['associate', 'a.s', 'a.a'],
+  diploma: ['diploma'],
+  high_school: ['high school', 'ged', 'technical diploma', 'technical education', 'vocational', 'bt', 'bt3', 'brevet technique'],
+}
+
+const CAREER_LEVEL_PRIORITY = ['Junior', 'Mid-Level', 'Senior'] as const
+
+const CAREER_LEVEL_KEYWORDS: { keyword: RegExp; level: typeof CAREER_LEVEL_PRIORITY[number] }[] = [
+  { keyword: /\b(senior|lead|manager|principal|head)\b/i, level: 'Senior' },
+  { keyword: /\b(junior|entry|intern|assistant)\b/i, level: 'Junior' },
+]
+
+const CAREER_LEVEL_INDEX: Record<string, number> = {
+  junior: 0,
+  'junior-level': 0,
+  'entry level': 0,
+  'mid-level': 1,
+  midlevel: 1,
+  mid: 1,
+  'middle management': 1,
+  senior: 2,
+  manager: 2,
+  leadership: 2,
+}
+
+const EXPERIENCE_PATTERNS: RegExp[] = [
+  /(\d+)\+?\s*years?\s*(?:of)?\s*experience/i,
+  /experience\s*:\s*(\d+)\+?\s*years?/i,
+  /(\d+)\s*-\s*(\d+)\s*years?\s*experience/i,
+  /(\d+)yr/i,
+  /(\d+)\s*years?/i,
+]
+
+const formatEducationLevel = (level: string | null | undefined): string | null => {
+  if (!level) return null
+  return EDUCATION_LABELS[level] ?? level.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+const normalizeCareerLevel = (level: string | null | undefined): string | null => {
+  if (!level) return null
+  const normalized = level.toLowerCase()
+  if (normalized.includes('senior') || normalized.includes('manager') || normalized.includes('lead')) {
+    return 'Senior'
+  }
+  if (normalized.includes('junior') || normalized.includes('entry') || normalized.includes('intern')) {
+    return 'Junior'
+  }
+  if (normalized.includes('mid') || normalized.includes('intermediate')) {
+    return 'Mid-Level'
+  }
+  return level.replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+const detectRequiredEducation = (description: string | null | undefined): string | null => {
+  if (!description) return null
+  const text = description.toLowerCase()
+  for (const [level, keywords] of Object.entries(EDUCATION_KEYWORDS)) {
+    if (keywords.some((keyword) => text.includes(keyword))) {
+      return level
+    }
+  }
+  return null
+}
+
+const detectRequiredCareerLevel = (description: string | null | undefined): string | null => {
+  if (!description) return null
+  for (const { keyword, level } of CAREER_LEVEL_KEYWORDS) {
+    if (keyword.test(description)) {
+      return level
+    }
+  }
+  return null
+}
+
+const detectRequiredExperience = (description: string | null | undefined): number | null => {
+  if (!description) return null
+  const matches: number[] = []
+  for (const pattern of EXPERIENCE_PATTERNS) {
+    const iterator = description.matchAll(pattern)
+    for (const match of iterator) {
+      if (!match) continue
+      if (match[2]) {
+        matches.push(Number(match[2]))
+      } else if (match[1]) {
+        matches.push(Number(match[1]))
+      }
+    }
+  }
+  if (!matches.length) return null
+  return Math.max(...matches)
+}
+
+const EDUCATION_LEVEL_ORDER = ['high_school', 'diploma', 'associate', 'bachelor', 'masters', 'phd']
+
+const formatYears = (value: number | null | undefined): string | null => {
+  if (value === null || value === undefined) return null
+  return `${value} year${value === 1 ? '' : 's'}`
+}
+
+const compareEducationLevels = (candidate: string | null | undefined, required: string | null | undefined): number | null => {
+  if (!candidate || !required) return null
+  const candidateIndex = EDUCATION_LEVEL_ORDER.indexOf(candidate)
+  const requiredIndex = EDUCATION_LEVEL_ORDER.indexOf(required)
+  if (candidateIndex === -1 || requiredIndex === -1) return null
+  if (candidateIndex === requiredIndex) return 0
+  return candidateIndex > requiredIndex ? 1 : -1
+}
+
+const careerLevelIndex = (level: string | null | undefined): number | null => {
+  if (!level) return null
+  const normalized = level.toLowerCase().replace(/\s+/g, ' ').trim()
+  return CAREER_LEVEL_INDEX[normalized] ?? null
 }
 
 const uniqueList = (items: (string | null | undefined)[]) =>
@@ -210,19 +348,173 @@ export function createSummaryFromApplication(
   }
 
   const totalSkillsCount = application.totalSkills ?? (hardSkills.length + softSkills.length || fallbackSkills.length)
+  const jobDescription: string = application.job?.description ?? ''
+
+  const matchingSkillsList = uniqueList(jobFitDetails?.matchingSkills ?? [])
+  const missingSkillsList = uniqueList(jobFitDetails?.missingSkills ?? [])
+  const totalTargetSkills = matchingSkillsList.length + missingSkillsList.length
+
+  const candidateEducation = application.educationLevel ?? null
+  const candidateCareerLevelRaw = application.careerLevel ?? null
+  const candidateCareerLevel = normalizeCareerLevel(candidateCareerLevelRaw)
+  const candidateExperienceYears = typeof application.yearsExperience === 'number' ? application.yearsExperience : null
+
+  const requiredEducation = detectRequiredEducation(jobDescription)
+  const requiredCareerLevel = detectRequiredCareerLevel(jobDescription)
+  const requiredExperienceYears = detectRequiredExperience(jobDescription)
+
+  let skillsValue =
+    typeof jobFitDetails?.matchPercentage === 'number'
+      ? normalizePercent(jobFitDetails.matchPercentage)
+      : null
+  if (skillsValue === null && totalTargetSkills) {
+    skillsValue = Math.round((matchingSkillsList.length / totalTargetSkills) * 100)
+  }
+  const skillsMeta: AtsSummaryJobFitMetaEntry = {
+    value: skillsValue,
+    candidate: totalTargetSkills ? `${matchingSkillsList.length}` : null,
+    candidateLabel: 'Matched skills',
+    required: totalTargetSkills ? `${totalTargetSkills}` : null,
+    requiredLabel: 'Target keywords',
+    status: totalTargetSkills
+      ? matchingSkillsList.length === totalTargetSkills
+        ? 'match'
+        : matchingSkillsList.length === 0
+        ? 'gap'
+        : 'partial'
+      : 'unknown',
+    note: totalTargetSkills
+      ? `Matched ${matchingSkillsList.length} of ${totalTargetSkills} job keywords extracted from the description.`
+      : 'No recognizable skill keywords were extracted from the job description.',
+  }
+
+  let experienceValue =
+    application.experienceRelatedToJob !== null && application.experienceRelatedToJob !== undefined
+      ? normalizePercent(application.experienceRelatedToJob)
+      : null
+  let experienceStatus: AtsSummaryJobFitMetaEntry['status'] = 'unknown'
+  let experienceNote: string | null = null
+  if (candidateExperienceYears !== null && requiredExperienceYears !== null) {
+    const ratio = candidateExperienceYears / requiredExperienceYears
+    const percent = Math.round(Math.min(1, ratio) * 100)
+    if (experienceValue === null) {
+      experienceValue = percent
+    }
+    experienceStatus = ratio >= 1 ? 'match' : 'gap'
+    experienceNote =
+      ratio >= 1
+        ? `${formatYears(candidateExperienceYears)} in the CV vs requirement of ${formatYears(requiredExperienceYears)}.`
+        : `Requires ${formatYears(requiredExperienceYears)}; CV shows ${formatYears(candidateExperienceYears)}.`
+  } else if (requiredExperienceYears !== null && candidateExperienceYears === null) {
+    experienceStatus = 'missing'
+    experienceNote = `Job description requires ${formatYears(requiredExperienceYears)}, but the CV does not specify total experience.`
+  } else if (candidateExperienceYears !== null && requiredExperienceYears === null) {
+    experienceNote = 'Job description does not specify years of experience.'
+  } else {
+    experienceNote = 'No experience information detected in CV or job description.'
+  }
+  const experienceMeta: AtsSummaryJobFitMetaEntry = {
+    value: experienceValue,
+    candidate: formatYears(candidateExperienceYears),
+    candidateLabel: 'CV',
+    required: formatYears(requiredExperienceYears),
+    requiredLabel: 'Job requirement',
+    status: experienceStatus,
+    note: experienceNote,
+  }
+
+  const educationComparison = compareEducationLevels(candidateEducation, requiredEducation)
+  let educationValue: number | null = null
+  let educationStatus: AtsSummaryJobFitMetaEntry['status'] = 'unknown'
+  let educationNote: string | null = null
+  if (candidateEducation && requiredEducation) {
+    const meets = (educationComparison ?? -1) >= 0
+    educationValue = meets ? 100 : 0
+    educationStatus = meets ? 'match' : 'gap'
+    educationNote = meets
+      ? `${formatEducationLevel(candidateEducation)} in the CV meets the ${formatEducationLevel(requiredEducation)} requirement.`
+      : `${formatEducationLevel(requiredEducation)} required; CV lists ${formatEducationLevel(candidateEducation)}.`
+  } else if (requiredEducation && !candidateEducation) {
+    educationStatus = 'missing'
+    educationNote = `${formatEducationLevel(requiredEducation)} required, but the CV does not list an education credential.`
+  } else if (!requiredEducation && candidateEducation) {
+    educationNote = 'Job description does not specify required education.'
+  } else {
+    educationNote = 'No education information detected in CV or job description.'
+  }
+  const educationMeta: AtsSummaryJobFitMetaEntry = {
+    value: educationValue,
+    candidate: formatEducationLevel(candidateEducation),
+    candidateLabel: 'CV',
+    required: formatEducationLevel(requiredEducation),
+    requiredLabel: 'Job requirement',
+    status: educationStatus,
+    note: educationNote,
+  }
+
+  const candidateCareerDisplay = candidateCareerLevel ?? candidateCareerLevelRaw ?? null
+  const requiredCareerDisplay = requiredCareerLevel ?? null
+  const candidateCareerIdx = careerLevelIndex(candidateCareerLevel)
+  const requiredCareerIdx = careerLevelIndex(requiredCareerLevel)
+  let careerValue: number | null = null
+  let careerStatus: AtsSummaryJobFitMetaEntry['status'] = 'unknown'
+  let careerNote: string | null = null
+  if (candidateCareerIdx !== null && requiredCareerIdx !== null) {
+    const meets = candidateCareerIdx >= requiredCareerIdx
+    careerValue = meets ? 100 : 0
+    careerStatus = meets ? 'match' : 'gap'
+    careerNote = meets
+      ? `${candidateCareerDisplay ?? 'CV'} level in the résumé meets the ${requiredCareerDisplay ?? 'role'} expectation.`
+      : `${requiredCareerDisplay ?? 'The role'} expects ${requiredCareerDisplay ?? 'a defined'} level; the CV indicates ${candidateCareerDisplay ?? 'an unspecified level'}.`
+  } else if (requiredCareerIdx !== null && candidateCareerIdx === null) {
+    careerStatus = 'missing'
+    careerNote = `${requiredCareerLevel ?? 'The role'} expects a defined career level, but the CV did not identify one.`
+  } else if (candidateCareerIdx !== null && requiredCareerIdx === null) {
+    careerNote = 'Job description does not specify a career level.'
+  } else {
+    careerNote = 'No career level information detected in CV or job description.'
+  }
+  const careerMeta: AtsSummaryJobFitMetaEntry = {
+    value: careerValue,
+    candidate: candidateCareerLevel ?? candidateCareerLevelRaw ?? null,
+    candidateLabel: 'CV',
+    required: requiredCareerLevel,
+    requiredLabel: 'Job requirement',
+    status: careerStatus,
+    note: careerNote,
+  }
 
   const components: AtsSummaryJobFitComponent[] = []
-  if (typeof jobFitDetails?.matchPercentage === 'number') {
+  if (skillsMeta.value !== null && skillsMeta.value !== undefined) {
     components.push({
       label: 'Skills alignment',
-      value: normalizePercent(jobFitDetails.matchPercentage),
+      value: skillsMeta.value,
     })
   }
-  if (application.experienceRelatedToJob !== null && application.experienceRelatedToJob !== undefined) {
+  if (experienceMeta.value !== null && experienceMeta.value !== undefined) {
     components.push({
       label: 'Experience alignment',
-      value: normalizePercent(application.experienceRelatedToJob),
+      value: experienceMeta.value,
     })
+  }
+  if (educationMeta.value !== null && educationMeta.value !== undefined) {
+    components.push({
+      label: 'Education alignment',
+      value: educationMeta.value,
+    })
+  }
+  if (careerMeta.value !== null && careerMeta.value !== undefined) {
+    components.push({
+      label: 'Career level alignment',
+      value: careerMeta.value,
+    })
+  }
+
+  const jobFitMeta: Record<string, AtsSummaryJobFitMetaEntry> = {
+    skills: skillsMeta,
+    experience: experienceMeta,
+    education: educationMeta,
+    career_level: careerMeta,
   }
 
   return {
@@ -248,9 +540,10 @@ export function createSummaryFromApplication(
     jobFit: {
       matchScore: normalizePercent(application.score),
       components,
-      matchingSkills: uniqueList(jobFitDetails?.matchingSkills ?? []),
-      missingSkills: uniqueList(jobFitDetails?.missingSkills ?? []),
+      matchingSkills: matchingSkillsList,
+      missingSkills: missingSkillsList,
       notes: jobFitDetails?.notes ?? null,
+      meta: jobFitMeta,
     },
     textPreview: options?.includeTextPreview ? application.textPreview || application.extractedText || null : null,
   }
@@ -333,10 +626,26 @@ export default function AtsAnalysisSummary({
   const componentMap = new Map<string, number | null | undefined>(
     jobFit?.components?.map(({ label, value }) => [label, value]) ?? [],
   )
-  const breakdownItems = SCORE_BREAKDOWN_LABELS.map((label) => ({
-    label,
-    value: componentMap.has(label) ? normalizePercent(componentMap.get(label)) : null,
-  }))
+  const BREAKDOWN_META_KEYS: Record<string, keyof typeof HUMANIZED_LABELS> = {
+    'Skills alignment': 'skills',
+    'Experience alignment': 'experience',
+    'Education alignment': 'education',
+    'Career level alignment': 'career_level',
+  }
+  const breakdownItems = SCORE_BREAKDOWN_LABELS.map((label) => {
+    const metaKey = BREAKDOWN_META_KEYS[label]
+    const metaEntry = metaKey && jobFit?.meta ? jobFit.meta[metaKey] : undefined
+    const componentValue = componentMap.has(label) ? normalizePercent(componentMap.get(label)) : null
+    const value = metaEntry && metaEntry.value !== undefined ? metaEntry.value : componentValue
+    return { label, value, meta: metaEntry }
+  })
+
+  const formatMetaValue = (value: string | number | null | undefined, fallback = 'Not provided') => {
+    if (value === null || value === undefined) return fallback
+    if (typeof value === 'number') return value.toString()
+    const trimmed = value.trim()
+    return trimmed.length ? trimmed : fallback
+  }
 
   return (
     <div className={cn('space-y-10', className)}>
@@ -527,15 +836,63 @@ export default function AtsAnalysisSummary({
                       <span>Score breakdown</span>
                       <span>Weight</span>
                     </div>
-                    <dl className="grid gap-2 sm:grid-cols-2">
-                      {breakdownItems.map(({ label, value }) => (
-                        <div key={label} className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2">
-                          <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-                          <dd className="text-sm font-semibold text-foreground">
-                            {value !== null ? `${value}%` : 'Not assessed'}
-                          </dd>
-                        </div>
-                      ))}
+                    <dl className="grid gap-3">
+                      {breakdownItems.map(({ label, value, meta }) => {
+                        const status = meta?.status
+                        let statusLabel: string | null = null
+                        let statusClass = ''
+                        switch (status) {
+                          case 'match':
+                            statusLabel = 'Meets requirement'
+                            statusClass = 'bg-emerald-100 text-emerald-700'
+                            break
+                          case 'gap':
+                            statusLabel = 'Below requirement'
+                            statusClass = 'bg-rose-100 text-rose-700'
+                            break
+                          case 'missing':
+                            statusLabel = 'Missing data'
+                            statusClass = 'bg-amber-100 text-amber-700'
+                            break
+                          case 'partial':
+                            statusLabel = 'Partial match'
+                            statusClass = 'bg-blue-100 text-blue-700'
+                            break
+                          default:
+                            statusLabel = null
+                            statusClass = ''
+                        }
+                        return (
+                          <div key={label} className="rounded-lg border border-border/60 bg-muted/10 p-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <dt className="text-xs font-medium text-muted-foreground flex items-center gap-2">
+                                {label}
+                                {statusLabel && (
+                                  <span className={cn('inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold', statusClass)}>
+                                    {statusLabel}
+                                  </span>
+                                )}
+                              </dt>
+                              <dd className="text-sm font-semibold text-foreground">
+                                {value !== null && value !== undefined ? `${value}%` : 'Not assessed'}
+                              </dd>
+                            </div>
+                            {meta && (
+                              <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                                {(meta.candidate !== undefined || meta.required !== undefined) && (
+                                  <div>
+                                    {(meta.candidateLabel ?? 'CV')}: {formatMetaValue(meta.candidate)}
+                                    {(meta.required !== undefined || meta.requiredLabel) && (
+                                      <> • {(meta.requiredLabel ?? 'Requirement')}: {formatMetaValue(meta.required, 'Not specified')}</>
+                                    )}
+                                  </div>
+                                )}
+                                {meta.note && <div>{meta.note}</div>}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
                     </dl>
                   </div>
 
@@ -613,6 +970,7 @@ export default function AtsAnalysisSummary({
     </div>
   )
 }
+
 
 
 
