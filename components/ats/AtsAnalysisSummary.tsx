@@ -189,11 +189,11 @@ const CAREER_LEVEL_INDEX: Record<string, number> = {
 }
 
 const EXPERIENCE_PATTERNS: RegExp[] = [
-  /(\d+)\+?\s*years?\s*(?:of)?\s*experience/i,
-  /experience\s*:\s*(\d+)\+?\s*years?/i,
-  /(\d+)\s*-\s*(\d+)\s*years?\s*experience/i,
-  /(\d+)yr/i,
-  /(\d+)\s*years?/i,
+  /(\d+)\+?\s*years?\s*(?:of)?\s*experience/gi,
+  /experience\s*:\s*(\d+)\+?\s*years?/gi,
+  /(\d+)\s*-\s*(\d+)\s*years?\s*experience/gi,
+  /(\d+)yr/gi,
+  /(\d+)\s*years?/gi,
 ]
 
 const formatEducationLevel = (level: string | null | undefined): string | null => {
