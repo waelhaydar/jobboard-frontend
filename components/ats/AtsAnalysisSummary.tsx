@@ -1,4 +1,4 @@
-﻿﻿﻿import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
+﻿﻿import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { ReactNode } from 'react'
 
@@ -525,7 +525,7 @@ export default function AtsAnalysisSummary({
                   <div className="rounded-lg border border-border p-4">
                     <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-wide text-muted-foreground">
                       <span>Score breakdown</span>
-                      <span>Contribution</span>
+                      <span>Weight</span>
                     </div>
                     <dl className="grid gap-2 sm:grid-cols-2">
                       {breakdownItems.map(({ label, value }) => (
