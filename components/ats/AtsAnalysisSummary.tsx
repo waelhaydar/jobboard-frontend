@@ -324,6 +324,19 @@ export default function AtsAnalysisSummary({
   const { basicInfo, experience, skills, jobFit, textPreview } = data
   const hasMatchScore = typeof jobFit?.matchScore === 'number'
   const isJobFitLoading = jobFitLoading && !hasMatchScore
+  const SCORE_BREAKDOWN_LABELS = [
+    'Skills alignment',
+    'Experience alignment',
+    'Education alignment',
+    'Career level alignment',
+  ]
+  const componentMap = new Map<string, number | null | undefined>(
+    jobFit?.components?.map(({ label, value }) => [label, value]) ?? [],
+  )
+  const breakdownItems = SCORE_BREAKDOWN_LABELS.map((label) => ({
+    label,
+    value: componentMap.has(label) ? normalizePercent(componentMap.get(label)) : null,
+  }))
 
   return (
     <div className={cn('space-y-10', className)}>
@@ -508,18 +521,39 @@ export default function AtsAnalysisSummary({
                   </p>
                 )}
 
-                {jobFit?.components && jobFit.components.length > 0 && (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {jobFit.components.map(({ label, value }) => (
-                      <div key={label} className="rounded-lg border border-border p-3">
-                        <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
-                        <p className="mt-1 text-lg font-semibold text-foreground">
-                          {value !== null && value !== undefined ? `${value}%` : 'N/A'}
-                        </p>
-                      </div>
-                    ))}
+                <div className="space-y-3">
+                  <div className="rounded-lg border border-border p-4">
+                    <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-wide text-muted-foreground">
+                      <span>Score breakdown</span>
+                      <span>Contribution</span>
+                    </div>
+                    <dl className="grid gap-2 sm:grid-cols-2">
+                      {breakdownItems.map(({ label, value }) => (
+                        <div key={label} className="flex items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2">
+                          <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
+                          <dd className="text-sm font-semibold text-foreground">
+                            {value !== null ? `${value}%` : 'Not assessed'}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
-                )}
+
+                  {jobFit?.components && jobFit.components.length > SCORE_BREAKDOWN_LABELS.length && (
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {jobFit.components
+                        .filter(({ label }) => !SCORE_BREAKDOWN_LABELS.includes(label))
+                        .map(({ label, value }) => (
+                          <div key={label} className="rounded-lg border border-dashed border-border/60 p-3">
+                            <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+                            <p className="mt-1 text-lg font-semibold text-foreground">
+                              {value !== null && value !== undefined ? `${normalizePercent(value)}%` : 'N/A'}
+                            </p>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </div>
 
                 {jobFit?.matchingSkills && jobFit.matchingSkills.length > 0 && (
                   <div className="space-y-2">
