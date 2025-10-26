@@ -277,6 +277,13 @@ const careerLevelIndex = (level: string | null | undefined): number | null => {
   return CAREER_LEVEL_INDEX[normalized] ?? null
 }
 
+const SCORE_WEIGHTS: Record<keyof typeof HUMANIZED_LABELS, number> = {
+  skills: 0.4,
+  experience: 0.3,
+  education: 0.15,
+  career_level: 0.15,
+}
+
 const uniqueList = (items: (string | null | undefined)[]) =>
   Array.from(
     new Set(
@@ -517,6 +524,26 @@ export function createSummaryFromApplication(
     career_level: careerMeta,
   }
 
+  const deriveNormalized = (key: keyof typeof SCORE_WEIGHTS): number | null => {
+    const entry = jobFitMeta[key]
+    if (!entry) return null
+    if (entry.value === null || entry.value === undefined) return null
+    return entry.value / 100
+  }
+
+  let weightedScore = 0
+  let appliedWeight = 0
+  ;(Object.keys(SCORE_WEIGHTS) as Array<keyof typeof SCORE_WEIGHTS>).forEach((key) => {
+    const normalizedValue = deriveNormalized(key)
+    if (normalizedValue !== null) {
+      const weight = SCORE_WEIGHTS[key]
+      weightedScore += normalizedValue * weight
+      appliedWeight += weight
+    }
+  })
+
+  const derivedOverallScore = appliedWeight > 0 ? Math.round((weightedScore / appliedWeight) * 100) : null
+
   return {
     basicInfo: {
       name: application.extractedName || application.candidate?.name || null,
@@ -538,7 +565,7 @@ export function createSummaryFromApplication(
       total: typeof totalSkillsCount === 'number' ? totalSkillsCount : null,
     },
     jobFit: {
-      matchScore: normalizePercent(application.score),
+      matchScore: derivedOverallScore ?? normalizePercent(application.score),
       components,
       matchingSkills: matchingSkillsList,
       missingSkills: missingSkillsList,
