@@ -575,6 +575,14 @@ export function createSummaryFromApplication(
   })
 
   const derivedOverallScore = appliedWeight > 0 ? Math.round((weightedScore / appliedWeight) * 100) : null
+  const backendMatchScore = normalizePercent(application.score)
+  const finalMatchScore = backendMatchScore ?? derivedOverallScore
+
+  let jobFitNotes = jobFitDetails?.notes ?? null
+  if (!jobFitNotes && backendMatchScore !== null && derivedOverallScore !== null && backendMatchScore !== derivedOverallScore) {
+    jobFitNotes =
+      'Overall match score comes from the ATS engine; component breakdown reflects stored job requirements.'
+  }
 
   return {
     basicInfo: {
@@ -597,11 +605,11 @@ export function createSummaryFromApplication(
       total: typeof totalSkillsCount === 'number' ? totalSkillsCount : null,
     },
     jobFit: {
-      matchScore: derivedOverallScore ?? normalizePercent(application.score),
+      matchScore: finalMatchScore,
       components,
       matchingSkills: matchingSkillsList,
       missingSkills: missingSkillsList,
-      notes: jobFitDetails?.notes ?? null,
+      notes: jobFitNotes,
       meta: jobFitMeta,
     },
     textPreview: options?.includeTextPreview ? application.textPreview || application.extractedText || null : null,
