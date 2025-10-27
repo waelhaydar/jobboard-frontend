@@ -65,7 +65,17 @@ export async function GET(req: Request, { params }: { params: { jobId: string; c
         softSkills: true,
         topKeywords: true,
         textPreview: true,
-        job: { select: { id: true, title: true, description: true, location: true } },
+        job: {
+          select: {
+            id: true,
+            title: true,
+            description: true,
+            location: true,
+            requiredYearsExperience: true,
+            requiredEducationLevel: true,
+            requiredCareerLevel: true,
+          }
+        },
         candidate: { select: { name: true, email: true, mobileNumber: true, address: true, lastJobPosition: true, lastJobLocation: true } }
       }
     })

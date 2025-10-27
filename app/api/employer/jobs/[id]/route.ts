@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '../../../../../lib/prismaClient'
+import { EducationLevel, CareerLevel } from '@prisma/client'
 import { getEntityFromToken } from '../../../../../lib/auth'
 
 export const dynamic = 'force-dynamic'
@@ -46,6 +47,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const bonuses = formData.get('bonuses') as string === 'true'
     const companyCar = formData.get('companyCar') as string === 'true'
     const experience = formData.get('experience') as string
+    const requiredYearsExperience = formData.get('requiredYearsExperience') as string | null
+    const requiredEducationLevel = formData.get('requiredEducationLevel') as string | null
+    const requiredCareerLevel = formData.get('requiredCareerLevel') as string | null
     const reopen = formData.get('reopen') as string === 'true'
 
     if (!title || !description) {
@@ -53,6 +57,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 
     const status = formData.get('status') as string | null
+
+    const validEducationLevels = Object.values(EducationLevel)
+    const validCareerLevels = Object.values(CareerLevel)
 
     const updateData: any = {
       title,
@@ -82,6 +89,25 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     if (status) {
       updateData.status = status as any
     }
+
+    if (!requiredYearsExperience || !requiredYearsExperience.toString().trim().length) {
+      return NextResponse.json({ error: 'Required years of experience is mandatory' }, { status: 400 })
+    }
+    const parsedRequiredYears = Number(requiredYearsExperience)
+    if (!Number.isFinite(parsedRequiredYears) || parsedRequiredYears < 0) {
+      return NextResponse.json({ error: 'Required years of experience must be a non-negative number' }, { status: 400 })
+    }
+    updateData.requiredYearsExperience = Math.floor(parsedRequiredYears)
+
+    if (!requiredEducationLevel || !validEducationLevels.includes(requiredEducationLevel as EducationLevel)) {
+      return NextResponse.json({ error: 'Required education level is invalid' }, { status: 400 })
+    }
+    updateData.requiredEducationLevel = requiredEducationLevel as EducationLevel
+
+    if (!requiredCareerLevel || !validCareerLevels.includes(requiredCareerLevel as CareerLevel)) {
+      return NextResponse.json({ error: 'Required career level is invalid' }, { status: 400 })
+    }
+    updateData.requiredCareerLevel = requiredCareerLevel as CareerLevel
 
     if (reopen) {
       updateData.applicationsCount = 0;

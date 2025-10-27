@@ -255,6 +255,25 @@ const detectRequiredExperience = (description: string | null | undefined): numbe
   return Math.max(...matches)
 }
 
+const normalizeEducationRequirement = (value: string | null | undefined): string | null => {
+  if (!value) return null
+  return value.toLowerCase()
+}
+
+const normalizeCareerRequirement = (value: string | null | undefined): string | null => {
+  if (!value) return null
+  switch (value) {
+    case 'JUNIOR':
+      return 'Junior'
+    case 'MID':
+      return 'Mid-Level'
+    case 'SENIOR':
+      return 'Senior'
+    default:
+      return value
+  }
+}
+
 const EDUCATION_LEVEL_ORDER = ['high_school', 'diploma', 'associate', 'bachelor', 'masters', 'phd']
 
 const formatYears = (value: number | null | undefined): string | null => {
@@ -366,9 +385,17 @@ export function createSummaryFromApplication(
   const candidateCareerLevel = normalizeCareerLevel(candidateCareerLevelRaw)
   const candidateExperienceYears = typeof application.yearsExperience === 'number' ? application.yearsExperience : null
 
-  const requiredEducation = detectRequiredEducation(jobDescription)
-  const requiredCareerLevel = detectRequiredCareerLevel(jobDescription)
-  const requiredExperienceYears = detectRequiredExperience(jobDescription)
+  const storedRequiredEducation = normalizeEducationRequirement(application.job?.requiredEducationLevel ?? null)
+  const storedRequiredCareerLevel = normalizeCareerRequirement(application.job?.requiredCareerLevel ?? null)
+  const storedRequiredExperienceYears =
+    typeof application.job?.requiredYearsExperience === 'number' ? application.job.requiredYearsExperience : null
+
+  const requiredEducation = storedRequiredEducation ?? detectRequiredEducation(jobDescription)
+  const requiredCareerLevel = storedRequiredCareerLevel ?? detectRequiredCareerLevel(jobDescription)
+  const requiredExperienceYears = storedRequiredExperienceYears ?? detectRequiredExperience(jobDescription)
+
+  const requiredEducationDisplay = requiredEducation ? formatEducationLevel(requiredEducation) : null
+  const requiredCareerDisplay = requiredCareerLevel ?? null
 
   let skillsValue =
     typeof jobFitDetails?.matchPercentage === 'number'
@@ -402,16 +429,22 @@ export function createSummaryFromApplication(
   let experienceStatus: AtsSummaryJobFitMetaEntry['status'] = 'unknown'
   let experienceNote: string | null = null
   if (candidateExperienceYears !== null && requiredExperienceYears !== null) {
-    const ratio = candidateExperienceYears / requiredExperienceYears
-    const percent = Math.round(Math.min(1, ratio) * 100)
-    if (experienceValue === null) {
-      experienceValue = percent
+    if (requiredExperienceYears === 0) {
+      experienceValue = 100
+      experienceStatus = 'match'
+      experienceNote = 'No minimum experience required for this role.'
+    } else {
+      const ratio = candidateExperienceYears / requiredExperienceYears
+      const percent = Math.round(Math.min(1, ratio) * 100)
+      if (experienceValue === null) {
+        experienceValue = percent
+      }
+      experienceStatus = ratio >= 1 ? 'match' : 'gap'
+      experienceNote =
+        ratio >= 1
+          ? `${formatYears(candidateExperienceYears)} in the CV vs requirement of ${formatYears(requiredExperienceYears)}.`
+          : `Requires ${formatYears(requiredExperienceYears)}; CV shows ${formatYears(candidateExperienceYears)}.`
     }
-    experienceStatus = ratio >= 1 ? 'match' : 'gap'
-    experienceNote =
-      ratio >= 1
-        ? `${formatYears(candidateExperienceYears)} in the CV vs requirement of ${formatYears(requiredExperienceYears)}.`
-        : `Requires ${formatYears(requiredExperienceYears)}; CV shows ${formatYears(candidateExperienceYears)}.`
   } else if (requiredExperienceYears !== null && candidateExperienceYears === null) {
     experienceStatus = 'missing'
     experienceNote = `Job description requires ${formatYears(requiredExperienceYears)}, but the CV does not specify total experience.`
@@ -439,11 +472,11 @@ export function createSummaryFromApplication(
     educationValue = meets ? 100 : 0
     educationStatus = meets ? 'match' : 'gap'
     educationNote = meets
-      ? `${formatEducationLevel(candidateEducation)} in the CV meets the ${formatEducationLevel(requiredEducation)} requirement.`
-      : `${formatEducationLevel(requiredEducation)} required; CV lists ${formatEducationLevel(candidateEducation)}.`
+      ? `${formatEducationLevel(candidateEducation)} in the CV meets the ${requiredEducationDisplay ?? formatEducationLevel(requiredEducation)} requirement.`
+      : `${requiredEducationDisplay ?? formatEducationLevel(requiredEducation)} required; CV lists ${formatEducationLevel(candidateEducation)}.`
   } else if (requiredEducation && !candidateEducation) {
     educationStatus = 'missing'
-    educationNote = `${formatEducationLevel(requiredEducation)} required, but the CV does not list an education credential.`
+    educationNote = `${requiredEducationDisplay ?? formatEducationLevel(requiredEducation)} required, but the CV does not list an education credential.`
   } else if (!requiredEducation && candidateEducation) {
     educationNote = 'Job description does not specify required education.'
   } else {
@@ -451,16 +484,15 @@ export function createSummaryFromApplication(
   }
   const educationMeta: AtsSummaryJobFitMetaEntry = {
     value: educationValue,
-    candidate: formatEducationLevel(candidateEducation),
+    candidate: candidateEducation ? formatEducationLevel(candidateEducation) : null,
     candidateLabel: 'CV',
-    required: formatEducationLevel(requiredEducation),
+    required: requiredEducationDisplay,
     requiredLabel: 'Job requirement',
     status: educationStatus,
     note: educationNote,
   }
 
   const candidateCareerDisplay = candidateCareerLevel ?? candidateCareerLevelRaw ?? null
-  const requiredCareerDisplay = requiredCareerLevel ?? null
   const candidateCareerIdx = careerLevelIndex(candidateCareerLevel)
   const requiredCareerIdx = careerLevelIndex(requiredCareerLevel)
   let careerValue: number | null = null
@@ -471,7 +503,7 @@ export function createSummaryFromApplication(
     careerValue = meets ? 100 : 0
     careerStatus = meets ? 'match' : 'gap'
     careerNote = meets
-      ? `${candidateCareerDisplay ?? 'CV'} level in the résumé meets the ${requiredCareerDisplay ?? 'role'} expectation.`
+      ? `${candidateCareerDisplay ?? 'CV'} level in the resume meets the ${requiredCareerDisplay ?? 'role'} expectation.`
       : `${requiredCareerDisplay ?? 'The role'} expects ${requiredCareerDisplay ?? 'a defined'} level; the CV indicates ${candidateCareerDisplay ?? 'an unspecified level'}.`
   } else if (requiredCareerIdx !== null && candidateCareerIdx === null) {
     careerStatus = 'missing'
@@ -483,9 +515,9 @@ export function createSummaryFromApplication(
   }
   const careerMeta: AtsSummaryJobFitMetaEntry = {
     value: careerValue,
-    candidate: candidateCareerLevel ?? candidateCareerLevelRaw ?? null,
+    candidate: candidateCareerDisplay,
     candidateLabel: 'CV',
-    required: requiredCareerLevel,
+    required: requiredCareerDisplay,
     requiredLabel: 'Job requirement',
     status: careerStatus,
     note: careerNote,
@@ -664,7 +696,8 @@ export default function AtsAnalysisSummary({
     const metaEntry = metaKey && jobFit?.meta ? jobFit.meta[metaKey] : undefined
     const componentValue = componentMap.has(label) ? normalizePercent(componentMap.get(label)) : null
     const value = metaEntry && metaEntry.value !== undefined ? metaEntry.value : componentValue
-    return { label, value, meta: metaEntry }
+    const weight = metaKey ? SCORE_WEIGHTS[metaKey] ?? null : null
+    return { label, value, meta: metaEntry, weight }
   })
 
   const formatMetaValue = (value: string | number | null | undefined, fallback = 'Not provided') => {
@@ -861,10 +894,10 @@ export default function AtsAnalysisSummary({
                   <div className="rounded-lg border border-border p-4">
                     <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-wide text-muted-foreground">
                       <span>Score breakdown</span>
-                      <span>Weight</span>
+                      <span>Score</span>
                     </div>
                     <dl className="grid gap-3">
-                      {breakdownItems.map(({ label, value, meta }) => {
+                      {breakdownItems.map(({ label, value, meta, weight }) => {
                         const status = meta?.status
                         let statusLabel: string | null = null
                         let statusClass = ''
@@ -900,8 +933,13 @@ export default function AtsAnalysisSummary({
                                   </span>
                                 )}
                               </dt>
-                              <dd className="text-sm font-semibold text-foreground">
+                              <dd className="text-right text-sm font-semibold text-foreground">
                                 {value !== null && value !== undefined ? `${value}%` : 'Not assessed'}
+                                {typeof weight === 'number' && !Number.isNaN(weight) && (
+                                  <div className="text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
+                                    Weight {Math.round(weight * 100)}%
+                                  </div>
+                                )}
                               </dd>
                             </div>
                             {meta && (
@@ -910,7 +948,10 @@ export default function AtsAnalysisSummary({
                                   <div>
                                     {(meta.candidateLabel ?? 'CV')}: {formatMetaValue(meta.candidate)}
                                     {(meta.required !== undefined || meta.requiredLabel) && (
-                                      <> • {(meta.requiredLabel ?? 'Requirement')}: {formatMetaValue(meta.required, 'Not specified')}</>
+                                      <>
+                                        {' - '}
+                                        {(meta.requiredLabel ?? 'Requirement')}: {formatMetaValue(meta.required, 'Not specified')}
+                                      </>
                                     )}
                                   </div>
                                 )}
@@ -997,8 +1038,3 @@ export default function AtsAnalysisSummary({
     </div>
   )
 }
-
-
-
-
-

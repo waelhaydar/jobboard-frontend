@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { createSlug } from '../../../../lib/utils'
-import { JobType, JobCategory } from '@prisma/client'
+import { JobType, JobCategory, EducationLevel, CareerLevel } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,7 +24,21 @@ export async function GET(req: Request) {
         keyResponsibilities: true,
         requirements: true,
         location: true,
-        slug: true
+        slug: true,
+        requiredYearsExperience: true,
+        requiredEducationLevel: true,
+        requiredCareerLevel: true,
+        experience: true,
+        jobType: true,
+        category: true,
+        hiringFrom: true,
+        basicMonthlySalaryUSD: true,
+        transportation: true,
+        accommodation: true,
+        freeMeals: true,
+        bonuses: true,
+        companyCar: true,
+        status: true,
       }
     })
 
@@ -59,12 +73,36 @@ export async function POST(req: Request){
     const freeMeals = form.get('freeMeals')?.toString() === 'true'
     const bonuses = form.get('bonuses')?.toString() === 'true'
     const companyCar = form.get('companyCar')?.toString() === 'true'
+    const requiredYearsExperienceRaw = form.get('requiredYearsExperience')?.toString().trim()
+    const requiredEducationLevelRaw = form.get('requiredEducationLevel')?.toString()
+    const requiredCareerLevelRaw = form.get('requiredCareerLevel')?.toString()
 
-    const validJobCategories = Object.values(JobCategory);
-    const validatedCategory = category && validJobCategories.includes(category as JobCategory) ? category as JobCategory : JobCategory.FOOD_RETAIL;
+    const validJobTypes = Object.values(JobType)
+    const jobTypeValue = jobType && validJobTypes.includes(jobType as JobType) ? (jobType as JobType) : JobType.FULL_TIME
+    const validJobCategories = Object.values(JobCategory)
+    const validatedCategory = category && validJobCategories.includes(category as JobCategory) ? (category as JobCategory) : JobCategory.FOOD_RETAIL
+    const validEducationLevels = Object.values(EducationLevel)
+    const validCareerLevels = Object.values(CareerLevel)
 
     if (!title || !description) {
       return NextResponse.json({ error: 'Title and description are required' }, { status: 400 })
+    }
+
+    if (!requiredYearsExperienceRaw?.length) {
+      return NextResponse.json({ error: 'Required years of experience is mandatory' }, { status: 400 })
+    }
+    const parsedRequiredYears = Number(requiredYearsExperienceRaw)
+    if (!Number.isFinite(parsedRequiredYears) || parsedRequiredYears < 0) {
+      return NextResponse.json({ error: 'Required years of experience must be a non-negative number' }, { status: 400 })
+    }
+    const normalizedRequiredYears = Math.floor(parsedRequiredYears)
+
+    if (!requiredEducationLevelRaw || !validEducationLevels.includes(requiredEducationLevelRaw as EducationLevel)) {
+      return NextResponse.json({ error: 'Required education level is invalid' }, { status: 400 })
+    }
+
+    if (!requiredCareerLevelRaw || !validCareerLevels.includes(requiredCareerLevelRaw as CareerLevel)) {
+      return NextResponse.json({ error: 'Required career level is invalid' }, { status: 400 })
     }
 
     const slug = createSlug(title)
@@ -79,7 +117,7 @@ export async function POST(req: Request){
       keyResponsibilities,
       requirements,
       location,
-      jobType: jobType as JobType,
+      jobType: jobTypeValue,
       salary: basicMonthlySalaryUSD ? parseInt(basicMonthlySalaryUSD) : 0,
       salaryType: 'MONTHLY',
       salaryRange: null,
@@ -96,7 +134,10 @@ export async function POST(req: Request){
       freeMeals,
       bonuses,
       companyCar,
-      category: validatedCategory || JobCategory.FOOD_RETAIL
+      category: validatedCategory,
+      requiredYearsExperience: normalizedRequiredYears,
+      requiredEducationLevel: requiredEducationLevelRaw as EducationLevel,
+      requiredCareerLevel: requiredCareerLevelRaw as CareerLevel,
     }
 
     // Removed conditional category assignment as it's now handled by validation

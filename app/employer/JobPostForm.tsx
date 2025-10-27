@@ -24,6 +24,9 @@ interface Job {
   location: string;
   jobType?: string;
   experience?: string;
+  requiredYearsExperience?: number | null;
+  requiredEducationLevel?: string | null;
+  requiredCareerLevel?: string | null;
   category?: string;
   hiringFrom?: string;
   basicMonthlySalaryUSD?: number;
@@ -42,6 +45,30 @@ interface JobPostFormProps {
   onCancel?: () => void;
 }
 
+const EDUCATION_LABELS: Record<string, string> = {
+  HIGH_SCHOOL: 'High school or equivalent',
+  DIPLOMA: 'Diploma / Certificate',
+  ASSOCIATE: 'Associate degree',
+  BACHELOR: "Bachelor's degree",
+  MASTERS: "Master's degree",
+  PHD: 'Doctorate / PhD',
+}
+
+const CAREER_LEVEL_LABELS: Record<string, string> = {
+  JUNIOR: 'Junior / Entry',
+  MID: 'Mid-level',
+  SENIOR: 'Senior / Leadership',
+}
+
+const formatEducationRequirement = (value: string) => EDUCATION_LABELS[value] ?? value
+const formatCareerRequirement = (value: string) => CAREER_LEVEL_LABELS[value] ?? value
+const formatRequiredYears = (value: string) => {
+  if (!value) return 'Not specified'
+  const years = Number(value)
+  if (!Number.isFinite(years)) return value
+  return `${years} year${years === 1 ? '' : 's'}`
+}
+
 export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormProps) {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
@@ -53,6 +80,9 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
     location: job?.location || '',
     jobType: job?.jobType || 'FULL_TIME',
     experience: job?.experience || 'ENTRY_LEVEL',
+    requiredYearsExperience: job?.requiredYearsExperience?.toString() || '',
+    requiredEducationLevel: job?.requiredEducationLevel || '',
+    requiredCareerLevel: job?.requiredCareerLevel || '',
     category: job?.category || 'FOOD_RETAIL',
     hiringFrom: job?.hiringFrom || '',
     basicMonthlySalaryUSD: job?.basicMonthlySalaryUSD || '',
@@ -127,6 +157,9 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         location: job.location || '',
         jobType: job.jobType || 'FULL_TIME',
         experience: job.experience || 'ENTRY_LEVEL',
+        requiredYearsExperience: job.requiredYearsExperience?.toString() || '',
+        requiredEducationLevel: job.requiredEducationLevel || '',
+        requiredCareerLevel: job.requiredCareerLevel || '',
         category: job.category || 'FOOD_RETAIL',
         hiringFrom: job.hiringFrom || '',
         basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || '',
@@ -159,7 +192,13 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   const validateStep = (step: number) => {
     switch (step) {
       case 1:
-        return formData.title.trim() && (formData.jobIntro.trim() || formData.keyResponsibilities.trim() || formData.requirements.trim())
+        return (
+          formData.title.trim() &&
+          (formData.jobIntro.trim() || formData.keyResponsibilities.trim() || formData.requirements.trim()) &&
+          formData.requiredEducationLevel.trim() &&
+          formData.requiredCareerLevel.trim() &&
+          formData.requiredYearsExperience.trim()
+        )
       case 2:
         return formData.location.trim() && formData.jobType
       case 3:
@@ -204,6 +243,9 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
       submitData.append('freeMeals', formData.freeMeals.toString())
       submitData.append('bonuses', formData.bonuses.toString())
       submitData.append('companyCar', formData.companyCar.toString())
+      submitData.append('requiredYearsExperience', formData.requiredYearsExperience)
+      submitData.append('requiredEducationLevel', formData.requiredEducationLevel)
+      submitData.append('requiredCareerLevel', formData.requiredCareerLevel)
 
       const url = job ? `/api/employer/jobs/${job.id}` : '/api/employer/jobs'
       const method = job ? 'PUT' : 'POST'
@@ -227,6 +269,9 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             location: '',
             jobType: 'FULL_TIME',
             experience: 'ENTRY_LEVEL',
+            requiredYearsExperience: '',
+            requiredEducationLevel: '',
+            requiredCareerLevel: '',
             category: 'FOOD_RETAIL',
             hiringFrom: '',
             basicMonthlySalaryUSD: '',
@@ -320,26 +365,79 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                 <label className="block text-sm font-medium text-foreground mb-2">
                   Requirements
                 </label>
-                <textarea
-                  value={formData.requirements}
-                  onChange={(e) => {
-                    updateFormData('requirements', e.target.value)
-                    e.target.style.height = 'auto'
-                    e.target.style.height = e.target.scrollHeight + 'px'
-                  }}
-                  rows={6}
-                  className="input resize-none overflow-hidden"
-                  placeholder="Skills, experience, and qualifications needed..."
-                  onInput={(e) => {
-                    const target = e.target as HTMLTextAreaElement
-                    target.style.height = 'auto'
-                    target.style.height = target.scrollHeight + 'px'
-                  }}
-                />
-              </div>
+              <textarea
+                value={formData.requirements}
+                onChange={(e) => {
+                  updateFormData('requirements', e.target.value)
+                  e.target.style.height = 'auto'
+                  e.target.style.height = e.target.scrollHeight + 'px'
+                }}
+                rows={6}
+                className="input resize-none overflow-hidden"
+                placeholder="Skills, experience, and qualifications needed..."
+                onInput={(e) => {
+                  const target = e.target as HTMLTextAreaElement
+                  target.style.height = 'auto'
+                  target.style.height = target.scrollHeight + 'px'
+                }}
+              />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Required experience (years) *
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={formData.requiredYearsExperience}
+                  onChange={(e) => updateFormData('requiredYearsExperience', e.target.value)}
+                  className="input"
+                  placeholder="e.g. 3"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Required education *
+                </label>
+                <select
+                  value={formData.requiredEducationLevel}
+                  onChange={(e) => updateFormData('requiredEducationLevel', e.target.value)}
+                  className="input"
+                  required
+                >
+                  <option value="">Select education level</option>
+                  <option value="HIGH_SCHOOL">High school or equivalent</option>
+                  <option value="DIPLOMA">Diploma / Certificate</option>
+                  <option value="ASSOCIATE">Associate degree</option>
+                  <option value="BACHELOR">Bachelor's degree</option>
+                  <option value="MASTERS">Master's degree</option>
+                  <option value="PHD">Doctorate / PhD</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Required career level *
+                </label>
+                <select
+                  value={formData.requiredCareerLevel}
+                  onChange={(e) => updateFormData('requiredCareerLevel', e.target.value)}
+                  className="input"
+                  required
+                >
+                  <option value="">Select career level</option>
+                  <option value="JUNIOR">Junior / Entry</option>
+                  <option value="MID">Mid-level</option>
+                  <option value="SENIOR">Senior / Leadership</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
                   Job Category
@@ -537,6 +635,22 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                     <span className="font-medium text-foreground">{formData.experience.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
                   </div>
                   <div className="flex justify-between">
+                    <span className="text-muted-foreground">Required experience:</span>
+                    <span className="font-medium text-foreground">{formatRequiredYears(formData.requiredYearsExperience)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Required education:</span>
+                    <span className="font-medium text-foreground">
+                      {formData.requiredEducationLevel ? formatEducationRequirement(formData.requiredEducationLevel) : 'Not specified'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Required career level:</span>
+                    <span className="font-medium text-foreground">
+                      {formData.requiredCareerLevel ? formatCareerRequirement(formData.requiredCareerLevel) : 'Not specified'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
                     <span className="text-muted-foreground">Location:</span>
                     <span className="font-medium text-foreground">{formData.location || 'Not specified'}</span>
                   </div>
@@ -699,3 +813,4 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
     </div>
   )
 }
+
