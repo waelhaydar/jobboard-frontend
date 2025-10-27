@@ -6,12 +6,31 @@ import fs from 'fs/promises';
 import path from 'path';
 export const dynamic = 'force-dynamic'
 // Function to parse CV using the cv_parser service
-async function parseCV(fileBuffer, filename, jobDescription = null) {
+async function parseCV(
+  fileBuffer: ArrayBuffer,
+  filename: string,
+  options: {
+    jobDescription?: string | null
+    requiredYearsExperience?: number | null
+    requiredEducationLevel?: string | null
+    requiredCareerLevel?: string | null
+  } = {},
+) {
   try {
     const formData = new FormData();
     formData.append('file', new Blob([fileBuffer]), filename);
+    const { jobDescription, requiredYearsExperience, requiredEducationLevel, requiredCareerLevel } = options;
     if (jobDescription) {
       formData.append('job_description', jobDescription);
+      if (requiredYearsExperience !== undefined && requiredYearsExperience !== null) {
+        formData.append('required_years_experience', String(requiredYearsExperience));
+      }
+      if (requiredEducationLevel) {
+        formData.append('required_education_level', requiredEducationLevel);
+      }
+      if (requiredCareerLevel) {
+        formData.append('required_career_level', requiredCareerLevel);
+      }
     }
 
     const endpoint = jobDescription ? 'parse-cv-advanced' : 'parse-cv';
@@ -71,7 +90,14 @@ export async function POST(req) {
     // Check if job exists
     const job = await prisma.job.findUnique({ 
       where: { id: jobId },
-      select: { id: true, description: true, employerId: true }
+      select: {
+        id: true,
+        description: true,
+        employerId: true,
+        requiredYearsExperience: true,
+        requiredEducationLevel: true,
+        requiredCareerLevel: true,
+      }
     });
     
     if (!job) {
@@ -184,7 +210,12 @@ export async function POST(req) {
     // Parse the CV
     let parsed = null;
     try {
-      parsed = await parseCV(fileBuffer, filename, job.description);
+      parsed = await parseCV(fileBuffer, filename, {
+        jobDescription: job.description,
+        requiredYearsExperience: job.requiredYearsExperience,
+        requiredEducationLevel: job.requiredEducationLevel,
+        requiredCareerLevel: job.requiredCareerLevel,
+      });
     } catch (parseError) {
       console.error('CV parsing error:', parseError);
       return NextResponse.json(

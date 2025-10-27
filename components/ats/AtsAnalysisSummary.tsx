@@ -449,6 +449,8 @@ export function createSummaryFromApplication(
     experienceStatus = 'missing'
     experienceNote = `Job description requires ${formatYears(requiredExperienceYears)}, but the CV does not specify total experience.`
   } else if (candidateExperienceYears !== null && requiredExperienceYears === null) {
+    experienceValue = null
+    experienceStatus = 'unknown'
     experienceNote = 'Job description does not specify years of experience.'
   } else {
     experienceNote = 'No experience information detected in CV or job description.'
