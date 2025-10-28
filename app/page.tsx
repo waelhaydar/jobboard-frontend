@@ -21,7 +21,7 @@ export default async function Home() {
   // Parallel data fetching
   const [jobs, totalJobs, totalEmployers, totalCandidates] = await Promise.all([
     prisma.job.findMany({
-      take: 6,
+      take: 5,
       orderBy: { createdAt: 'desc' },
       include: { employer: true }
     }),

@@ -6,10 +6,14 @@ import Link from 'next/link'
 import JoinEmployerModal from '../components/JoinEmployerModal'
 import { Briefcase, Building2, Users, ArrowRight } from 'lucide-react'
 import dynamic from 'next/dynamic'
-// Lazy-load NewsBanner to reduce above-the-fold work
-const NewsBanner = dynamic(() => import('../components/NewsBanner'), { ssr: false, loading: () => null })
 import HeroSection from '../components/HeroSection'
 import { motion, useReducedMotion, Variants } from 'framer-motion'
+import PaidAdCard from '../components/PaidAdCard'
+import paidAdsData from '../temp_paid_ads.json'
+
+
+// Lazy-load NewsBanner to reduce above-the-fold work
+const NewsBanner = dynamic(() => import('../components/NewsBanner'), { ssr: false, loading: () => null })
 
 const JobCard = dynamic(() => import('../components/JobCard'), {
   loading: () => (
@@ -138,18 +142,34 @@ export default function HomeClient({
               variants={prefersReducedMotion ? undefined : gridVariants}
             >
               {jobs.map((job, index) => (
-                <motion.div
-                  key={job.id}
-                  custom={index}
-                  variants={prefersReducedMotion ? undefined : jobCardVariants}
-                  {...(!prefersReducedMotion && {
-                    whileHover: { y: -8, scale: 1.02 },
-                    whileTap: { scale: 0.98 }
-                  })}
-                  transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-                >
-                  <JobCard job={job} />
-                </motion.div>
+                <>
+                  <motion.div
+                    key={job.id}
+                    custom={index}
+                    variants={prefersReducedMotion ? undefined : jobCardVariants}
+                    {...(!prefersReducedMotion && {
+                      whileHover: { y: -8, scale: 1.02 },
+                      whileTap: { scale: 0.98 }
+                    })}
+                    transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                  >
+                    <JobCard job={job} />
+                  </motion.div>
+                  {index === 0 && (
+                    <motion.div
+                      key="paid-ad-card"
+                      custom={-1} // Use a distinct custom value for the paid ad card
+                      variants={prefersReducedMotion ? undefined : jobCardVariants}
+                      {...(!prefersReducedMotion && {
+                        whileHover: { y: -8, scale: 1.02 },
+                        whileTap: { scale: 0.98 }
+                      })}
+                      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                    >
+                      <PaidAdCard ad={paidAdsData[0]} />
+                    </motion.div>
+                  )}
+                </>
               ))}
             </motion.div>
           ) : (

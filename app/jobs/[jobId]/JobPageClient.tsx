@@ -20,7 +20,10 @@ import {
   X,
   CheckCircle,
   AlertCircle,
-  Share
+  Share,
+  TrendingUp,
+  GraduationCap,
+  UserCheck,
 } from 'lucide-react'
 
 export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, applications }: any) {
@@ -35,6 +38,31 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
     return <ThankYouPage />
   }
 
+  const educationLabelMap: Record<string, string> = {
+    HIGH_SCHOOL: 'High school or equivalent',
+    DIPLOMA: 'Diploma / Certificate',
+    ASSOCIATE: 'Associate degree',
+    BACHELOR: "Bachelor's degree",
+    MASTERS: "Master's degree",
+    PHD: 'Doctorate / PhD',
+  }
+
+  const careerLevelLabelMap: Record<string, string> = {
+    JUNIOR: 'Junior / Entry',
+    MID: 'Mid-level',
+    SENIOR: 'Senior / Leadership',
+  }
+
+  const formatRequiredYearsExperience = (value?: number | null) => {
+    if (value === null || value === undefined) {
+      return 'Not specified'
+    }
+    if (value === 0) {
+      return 'No experience required'
+    }
+    return `${value} year${value === 1 ? '' : 's'}`
+  }
+
   const jobDetails = [
     { icon: MapPin, label: 'Location', value: job.location || 'Remote' },
     { icon: Briefcase, label: 'Job Type', value: job.jobType?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified' },
@@ -42,6 +70,28 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
     { icon: DollarSign, label: 'Salary', value: job.basicMonthlySalaryUSD ? `${job.basicMonthlySalaryUSD.toLocaleString()}/month` : 'Not specified' },
     { icon: Users, label: 'Vacancies', value: job.vacancies || 'Not specified' },
     { icon: Calendar, label: 'Posted', value: job.createdAt ? formatDistanceToNow(new Date(job.createdAt), { addSuffix: true }) : 'Recently' }
+  ]
+
+  const requirementDetails = [
+    {
+      icon: TrendingUp,
+      label: 'Required Experience',
+      value: formatRequiredYearsExperience(job.requiredYearsExperience),
+    },
+    {
+      icon: GraduationCap,
+      label: 'Required Education',
+      value: job.requiredEducationLevel
+        ? educationLabelMap[job.requiredEducationLevel] ?? job.requiredEducationLevel.replace(/_/g, ' ')
+        : 'Not specified',
+    },
+    {
+      icon: UserCheck,
+      label: 'Required Career Level',
+      value: job.requiredCareerLevel
+        ? careerLevelLabelMap[job.requiredCareerLevel] ?? job.requiredCareerLevel.replace(/_/g, ' ')
+        : 'Not specified',
+    },
   ]
 
   return (
@@ -169,6 +219,24 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                     setIsEditing(false)
                   }}
                 />
+              </div>
+            )}
+
+            {/* Candidate Requirements - Hide when editing */}
+            {!isEditing && (
+              <div className="bg-card border border-border rounded-xl p-6">
+                <h2 className="text-xl font-semibold text-foreground mb-4">Candidate Requirements</h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {requirementDetails.map((detail, index) => (
+                    <div key={index} className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                      <detail.icon className="w-4 h-4 text-secondary flex-shrink-0" />
+                      <div>
+                        <div className="text-xs text-muted-foreground">{detail.label}</div>
+                        <div className="text-sm font-medium text-foreground">{detail.value}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

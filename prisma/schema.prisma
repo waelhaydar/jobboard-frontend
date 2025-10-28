@@ -256,6 +256,7 @@ enum NewsPosition {
   BANNER
   SIDEBAR
   MODAL
+  PAID_AD
 }
 
 model JobView {

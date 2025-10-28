@@ -2,43 +2,85 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, ChangeEvent } from 'react';
 import AdminSidebar from '../../../components/AdminSidebar';
 
 interface NewsItem {
-  id: number;
-  title: string;
-  content: string;
-  priority: string;
-  category: string | null;
-  targetAudience: string;
-  displayPosition: string;
-  imageUrl: string | null;
-  active: boolean;
-  createdAt: string;
-  expiresAt: string | null;
+  id: number
+  title: string
+  content: string
+  priority: string
+  category: string | null
+  targetAudience: string
+  displayPosition: string
+  imageUrl: string | null
+  active: boolean
+  createdAt: string
+  expiresAt: string | null
+}
+
+interface NewsFormState {
+  title: string
+  category: string
+  content: string
+  priority: string
+  targetAudience: string
+  displayPosition: string
+  imageUrl: string
+  active: boolean
+  expiresAt: string
+}
+
+const defaultFormState: NewsFormState = {
+  title: '',
+  category: '',
+  content: '',
+  priority: 'MEDIUM',
+  targetAudience: 'ALL',
+  displayPosition: 'BANNER',
+  imageUrl: '',
+  active: false,
+  expiresAt: '',
+}
+
+const formatDateTimeLocal = (value: string | null) => {
+  if (!value) return ''
+  const date = new Date(value)
+  const tzOffset = date.getTimezoneOffset() * 60000
+  return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16)
 }
 
 export default function AdminNewsPage() {
-  const [successMessage, setSuccessMessage] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [editingItem, setEditingItem] = useState<NewsItem | null>(null);
-  const [isEditing, setIsEditing] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [editingItem, setEditingItem] = useState<NewsItem | null>(null)
+  const [isEditing, setIsEditing] = useState(false)
+  const [formValues, setFormValues] = useState<NewsFormState>(defaultFormState)
+  const [isImageUploading, setIsImageUploading] = useState(false)
+  const [imageUploadError, setImageUploadError] = useState('')
 
-  // Form state variables
-  const [currentNewsItem, setCurrentNewsItem] = useState<NewsItem | null>(null);
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState('');
-  const [content, setContent] = useState('');
-  const [priority, setPriority] = useState('MEDIUM');
-  const [targetAudience, setTargetAudience] = useState('');
-  const [displayPosition, setDisplayPosition] = useState('');
-  const [expiresAt, setExpiresAt] = useState('');
-  const [active, setActive] = useState(false);
-  const [imageUrl, setImageUrl] = useState('');
+  const resetForm = () => {
+    setFormValues(defaultFormState)
+    setImageUploadError('')
+    setIsImageUploading(false)
+    setEditingItem(null)
+    setIsEditing(false)
+  }
+
+  const buildPayload = () => ({
+    title: formValues.title.trim(),
+    content: formValues.content.trim(),
+    priority: formValues.priority || 'MEDIUM',
+    category: formValues.category.trim() || null,
+    targetAudience: formValues.targetAudience || 'ALL',
+    displayPosition: formValues.displayPosition || 'BANNER',
+    imageUrl: formValues.imageUrl.trim() || null,
+    active: formValues.active,
+    expiresAt: formValues.expiresAt || null,
+  })
 
   const getTokenFromCookie = () => {
     return document.cookie
@@ -58,6 +100,7 @@ export default function AdminNewsPage() {
             'Content-Type': 'application/json',
             ...(token && { 'Authorization': `Bearer ${token}` }),
           },
+          credentials: 'include',
         });
 
         if (response.ok) {
@@ -81,10 +124,15 @@ export default function AdminNewsPage() {
     setErrorMessage('');
 
     try {
-      const formData = new FormData(event.currentTarget);
-
-      // Get token from cookies for authentication
       const token = getTokenFromCookie();
+      const payload = buildPayload();
+      payload.expiresAt = payload.expiresAt ? new Date(payload.expiresAt).toISOString() : null;
+
+      if (payload.displayPosition === 'PAID_AD' && !payload.imageUrl) {
+        setErrorMessage('Sponsored ads require an image. Please upload a file or provide an image URL.');
+        setIsSubmitting(false);
+        return;
+      }
 
       const response = await fetch('/api/admin/news', {
         method: 'POST',
@@ -92,24 +140,13 @@ export default function AdminNewsPage() {
           'Content-Type': 'application/json',
           ...(token && { 'Authorization': `Bearer ${token}` }),
         },
-        body: JSON.stringify({
-          title: formData.get('title'),
-          content: formData.get('content'),
-          priority: formData.get('priority') || 'MEDIUM',
-          category: formData.get('category'),
-          targetAudience: formData.get('targetAudience'),
-          displayPosition: formData.get('displayPosition'),
-          imageUrl: formData.get('imageUrl'),
-          active: formData.get('active') === 'on',
-          expiresAt: formData.get('expiresAt') || null,
-        }),
+        credentials: 'include',
+        body: JSON.stringify(payload),
       });
 
       if (response.ok) {
         setSuccessMessage('News published successfully');
-        // Reset form
-        event.currentTarget.reset();
-        // Refresh the page to show the new news item
+        resetForm();
         setTimeout(() => {
           window.location.reload();
         }, 1500);
@@ -125,14 +162,27 @@ export default function AdminNewsPage() {
   };
 
   const handleEdit = (item: NewsItem) => {
-    setEditingItem(item);
-    setIsEditing(true);
-  };
+    setEditingItem(item)
+    setFormValues({
+      title: item.title,
+      category: item.category ?? '',
+      content: item.content,
+      priority: item.priority || 'MEDIUM',
+      targetAudience: item.targetAudience || 'ALL',
+      displayPosition: item.displayPosition || 'BANNER',
+      imageUrl: item.imageUrl ?? '',
+      active: item.active,
+      expiresAt: formatDateTimeLocal(item.expiresAt),
+    })
+    setImageUploadError('')
+    setErrorMessage('')
+    setSuccessMessage('')
+    setIsEditing(true)
+  }
 
   const handleCancelEdit = () => {
-    setEditingItem(null);
-    setIsEditing(false);
-  };
+    resetForm()
+  }
 
   const handleUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -143,10 +193,18 @@ export default function AdminNewsPage() {
     setErrorMessage('');
 
     try {
-      const formData = new FormData(event.currentTarget);
-
-      // Get token from cookies for authentication
       const token = getTokenFromCookie();
+      const payload = {
+        id: editingItem.id,
+        ...buildPayload(),
+      };
+      payload.expiresAt = payload.expiresAt ? new Date(payload.expiresAt).toISOString() : null;
+   
+      if (payload.displayPosition === 'PAID_AD' && !payload.imageUrl) {
+        setErrorMessage('Sponsored ads require an image. Please upload a file or provide an image URL.');
+        setIsSubmitting(false);
+        return;
+      }
 
       const response = await fetch('/api/admin/news', {
         method: 'PUT',
@@ -154,25 +212,13 @@ export default function AdminNewsPage() {
           'Content-Type': 'application/json',
           ...(token && { 'Authorization': `Bearer ${token}` }),
         },
-        body: JSON.stringify({
-          id: editingItem.id,
-          title: formData.get('title'),
-          content: formData.get('content'),
-          priority: formData.get('priority') || 'MEDIUM',
-          category: formData.get('category'),
-          targetAudience: formData.get('targetAudience'),
-          displayPosition: formData.get('displayPosition'),
-          imageUrl: formData.get('imageUrl'),
-          active: formData.get('active') === 'on',
-          expiresAt: formData.get('expiresAt') || null,
-        }),
+        credentials: 'include',
+        body: JSON.stringify(payload),
       });
 
       if (response.ok) {
         setSuccessMessage('News item updated successfully');
-        setEditingItem(null);
-        setIsEditing(false);
-        // Refresh the page to show the updated news item
+        resetForm();
         setTimeout(() => {
           window.location.reload();
         }, 1500);
@@ -186,6 +232,50 @@ export default function AdminNewsPage() {
       setIsSubmitting(false);
     }
   };
+
+  const handleImageFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (file.size > 5 * 1024 * 1024) {
+      setImageUploadError('Please upload an image smaller than 5MB.')
+      event.target.value = ''
+      return
+    }
+
+    setIsImageUploading(true)
+    setImageUploadError('')
+
+    try {
+      const token = getTokenFromCookie()
+      const uploadData = new FormData()
+      uploadData.append('image', file)
+
+      const response = await fetch('/api/admin/news/upload', {
+        method: 'POST',
+        headers: {
+          ...(token && { Authorization: `Bearer ${token}` }),
+        },
+        credentials: 'include',
+        body: uploadData,
+      })
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Failed to upload image')
+      }
+
+      const data = await response.json()
+      setFormValues(prev => ({ ...prev, imageUrl: data.url }))
+      setSuccessMessage('Image uploaded successfully')
+      setErrorMessage('')
+    } catch (error: any) {
+      setImageUploadError(error?.message || 'Failed to upload image')
+    } finally {
+      setIsImageUploading(false)
+      event.target.value = ''
+    }
+  }
 
   const handleDelete = async (id: number) => {
     if (!confirm('Are you sure you want to delete this news item?')) {
@@ -257,8 +347,8 @@ export default function AdminNewsPage() {
                 type="text"
                 id="title"
                 name="title"
-                value={editingItem?.title || title}
-                onChange={(e) => setTitle(e.target.value)}
+                value={formValues.title}
+                onChange={(e) => setFormValues(prev => ({ ...prev, title: e.target.value }))}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
                 required
               />
@@ -269,8 +359,8 @@ export default function AdminNewsPage() {
                 type="text"
                 id="category"
                 name="category"
-                value={editingItem?.category || category}
-                onChange={(e) => setCategory(e.target.value)}
+                value={formValues.category}
+                onChange={(e) => setFormValues(prev => ({ ...prev, category: e.target.value }))}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
               />
             </div>
@@ -279,8 +369,8 @@ export default function AdminNewsPage() {
               <textarea
                 id="content"
                 name="content"
-                value={editingItem?.content || content}
-                onChange={(e) => setContent(e.target.value)}
+                value={formValues.content}
+                onChange={(e) => setFormValues(prev => ({ ...prev, content: e.target.value }))}
                 rows={5}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
                 required
@@ -291,8 +381,8 @@ export default function AdminNewsPage() {
               <select
                 id="priority"
                 name="priority"
-                value={editingItem?.priority || priority}
-                onChange={(e) => setPriority(e.target.value)}
+                value={formValues.priority}
+                onChange={(e) => setFormValues(prev => ({ ...prev, priority: e.target.value }))}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
                 required
               >
@@ -306,8 +396,8 @@ export default function AdminNewsPage() {
               <select
                 id="targetAudience"
                 name="targetAudience"
-                value={editingItem?.targetAudience || targetAudience}
-                onChange={(e) => setTargetAudience(e.target.value)}
+                value={formValues.targetAudience}
+                onChange={(e) => setFormValues(prev => ({ ...prev, targetAudience: e.target.value }))}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
                 required
               >
@@ -321,15 +411,30 @@ export default function AdminNewsPage() {
               <select
                 id="displayPosition"
                 name="displayPosition"
-                value={editingItem?.displayPosition || displayPosition}
-                onChange={(e) => setDisplayPosition(e.target.value)}
+                value={formValues.displayPosition}
+                onChange={(e) => setFormValues(prev => ({ ...prev, displayPosition: e.target.value }))}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
                 required
               >
                 <option value="BANNER">BANNER</option>
                 <option value="SIDEBAR">SIDEBAR</option>
                 <option value="MODAL">MODAL</option>
+                <option value="PAID_AD">PAID AD (Home Jobs Grid)</option>
               </select>
+            </div>
+            <div>
+              <label htmlFor="imageFile" className="block text-white text-sm font-bold mb-2">Upload Image:</label>
+              <input
+                type="file"
+                id="imageFile"
+                name="imageFile"
+                accept="image/*"
+                onChange={handleImageFileChange}
+                disabled={isImageUploading}
+                className="w-full text-sm text-white"
+              />
+              {isImageUploading && <p className="mt-1 text-xs text-gray-300">Uploading image...</p>}
+              {imageUploadError && <p className="mt-1 text-xs text-red-300">{imageUploadError}</p>}
             </div>
             <div>
               <label htmlFor="imageUrl" className="block text-white text-sm font-bold mb-2">Image URL:</label>
@@ -337,18 +442,34 @@ export default function AdminNewsPage() {
                 type="text"
                 id="imageUrl"
                 name="imageUrl"
-                value={editingItem?.imageUrl || imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
+                value={formValues.imageUrl}
+                onChange={(e) => setFormValues(prev => ({ ...prev, imageUrl: e.target.value }))}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
               />
+              {formValues.imageUrl && (
+                <div className="mt-2 space-y-1 text-xs text-gray-300">
+                  <span className="font-semibold text-white">Current image URL:</span>
+                  <p className="break-all">{formValues.imageUrl}</p>
+                  <div className="mt-2">
+                    <img
+                      src={formValues.imageUrl}
+                      alt="News visual preview"
+                      className="max-h-40 rounded border border-gray-700 object-cover"
+                    />
+                  </div>
+                </div>
+              )}
+              {formValues.displayPosition === 'PAID_AD' && (
+                <p className="mt-1 text-xs text-gray-300">Provide a high-quality image (ideally 3:2 ratio) for the sponsored card.</p>
+              )}
             </div>
             <div className="flex items-center">
               <input
                 type="checkbox"
                 id="active"
                 name="active"
-                checked={editingItem?.active || active}
-                onChange={(e) => setActive(e.target.checked)}
+                checked={formValues.active}
+                onChange={(e) => setFormValues(prev => ({ ...prev, active: e.target.checked }))}
                 className="mr-2 leading-tight"
               />
               <label htmlFor="active" className="text-sm text-white">Active</label>
@@ -359,8 +480,8 @@ export default function AdminNewsPage() {
                 type="datetime-local"
                 id="expiresAt"
                 name="expiresAt"
-                value={editingItem?.expiresAt?.substring(0, 16) || expiresAt}
-                onChange={(e) => setExpiresAt(e.target.value)}
+                value={formValues.expiresAt}
+                onChange={(e) => setFormValues(prev => ({ ...prev, expiresAt: e.target.value }))}
                 className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
               />
             </div>

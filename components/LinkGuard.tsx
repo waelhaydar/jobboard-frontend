@@ -4,7 +4,6 @@ import React, { useCallback, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useApplicationForm } from './ApplicationFormContext'
-import { useGlobalPreloader } from '../lib/usePreloader'
 
 interface LinkGuardProps {
   href: string
@@ -22,7 +21,6 @@ export default function LinkGuard({
   disabledClassName = 'opacity-50 cursor-not-allowed pointer-events-none'
 }: LinkGuardProps) {
   const { isInApplicationForm } = useApplicationForm()
-  const { show, hide } = useGlobalPreloader()
   const pathname = usePathname()
 
   const handleClick = useCallback((e: React.MouseEvent) => {
@@ -37,17 +35,13 @@ export default function LinkGuard({
       }
       return false
     }
-    show('Loading page...')
-    // Hide preloader after a short delay, as there isn't a direct way to know when the new page content is fully rendered in a client component.
-    // The useEffect below will also hide it when the pathname changes.
-    setTimeout(() => hide(), 1000)
+    // Removed old preloader show/hide logic
     return true
-  }, [isInApplicationForm, onAccessDenied, show, hide])
+  }, [isInApplicationForm, onAccessDenied])
 
   useEffect(() => {
-    // Hide preloader when the pathname changes, indicating a new page has loaded.
-    hide()
-  }, [pathname, hide])
+    // Removed old preloader hide logic
+  }, [pathname])
 
   // Check if this is a relative link (internal navigation)
   const isRelativeLink = href.startsWith('/') || href.startsWith('#')

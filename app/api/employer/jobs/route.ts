@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { createSlug } from '../../../../lib/utils'
-import { JobType, JobCategory, EducationLevel, CareerLevel } from '@prisma/client'
+import { JobType, JobCategory, EducationLevel, CareerLevel, Experience } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,6 +66,7 @@ export async function POST(req: Request){
     const location = form.get('location')?.toString()
     const jobType = form.get('jobType')?.toString()
     const category = form.get('category')?.toString()
+    const experienceRaw = form.get('experience')?.toString()
     const hiringFrom = form.get('hiringFrom')?.toString()
     const basicMonthlySalaryUSD = form.get('basicMonthlySalaryUSD')?.toString()
     const transportation = form.get('transportation')?.toString() === 'true'
@@ -83,6 +84,7 @@ export async function POST(req: Request){
     const validatedCategory = category && validJobCategories.includes(category as JobCategory) ? (category as JobCategory) : JobCategory.FOOD_RETAIL
     const validEducationLevels = Object.values(EducationLevel)
     const validCareerLevels = Object.values(CareerLevel)
+    const validExperiences = Object.values(Experience)
 
     if (!title || !description) {
       return NextResponse.json({ error: 'Title and description are required' }, { status: 400 })
@@ -109,6 +111,10 @@ export async function POST(req: Request){
     const twoWeeksFromNow = new Date()
     twoWeeksFromNow.setDate(twoWeeksFromNow.getDate() + 14)
 
+    const experienceValue = experienceRaw && validExperiences.includes(experienceRaw as Experience)
+      ? (experienceRaw as Experience)
+      : Experience.ENTRY_LEVEL
+
     const createData: any = {
       title,
       slug: slug,
@@ -122,7 +128,7 @@ export async function POST(req: Request){
       salaryType: 'MONTHLY',
       salaryRange: null,
       vacancies: 1,
-      experience: 'ENTRY_LEVEL',
+      experience: experienceValue,
       applicantLimit: 100,
       applicationsCount: 0,
       endDate: twoWeeksFromNow,

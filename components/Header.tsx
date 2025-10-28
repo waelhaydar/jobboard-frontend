@@ -3,7 +3,7 @@
 import TopMenu from './TopMenu'
 import { useAuthModal } from '../components/AuthModalContext'
 import { UserType } from '../app/constants/menuConfig'
-import { usePreloader } from './PreloaderContext'
+
 
 interface HeaderProps {
   isSignedIn: boolean
@@ -19,7 +19,6 @@ export default function Header({
   isPending = false,
 }: HeaderProps) {
   const { openModal } = useAuthModal()
-  const { isLoading } = usePreloader()
 
   let isInApplicationForm = false
   try {
@@ -32,11 +31,7 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card shadow-sm">
-      {isLoading && (
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20">
-          <div className="h-full bg-primary animate-pulse"></div>
-        </div>
-      )}
+      {/* Removed isLoading check as it's no longer relevant */}
 
       <TopMenu
         isSignedIn={isSignedIn}

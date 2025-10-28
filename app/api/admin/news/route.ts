@@ -1,19 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prismaClient';
-import { getEntityFromToken } from '../../../../lib/auth';
-import { cookies } from 'next/headers';
+import { NewsPosition } from '@prisma/client';
+import { authMiddleware } from '../../../../lib/authMiddleware';
 export const dynamic = 'force-dynamic'
+type ExtendedNewsPosition = (typeof NewsPosition)[keyof typeof NewsPosition] | 'PAID_AD'
+
+const supportsPaidAdPosition = (Object.values(NewsPosition) as string[]).includes('PAID_AD')
+
+class PaidAdUnsupportedError extends Error {
+  constructor() {
+    super('PAID_AD_UNSUPPORTED')
+    this.name = 'PaidAdUnsupportedError'
+  }
+}
+
+const parseDisplayPosition = (value: unknown): ExtendedNewsPosition => {
+  if (value === 'PAID_AD') {
+    if (supportsPaidAdPosition) {
+      return 'PAID_AD'
+    }
+    throw new PaidAdUnsupportedError()
+  }
+  if (typeof value === 'string' && Object.values(NewsPosition).includes(value as NewsPosition)) {
+    return value as NewsPosition
+  }
+  return NewsPosition.BANNER
+}
+
+const handleUnsupportedPaidAd = () =>
+  NextResponse.json(
+    {
+      message:
+        'Paid ads are not enabled yet. Run the latest Prisma migration to add the PAID_AD news position, then try again.',
+    },
+    { status: 400 },
+  )
+
 export async function POST(req: NextRequest) {
   try {
-    // Try to get token from Authorization header first, then from cookies
-    let token = req.headers.get('authorization')?.replace('Bearer ', '');
-    if (!token) {
-      token = cookies().get('token')?.value;
+    const authResult = await authMiddleware(req as any);
+    if (authResult instanceof NextResponse) {
+      return authResult;
     }
 
-    const entity = await getEntityFromToken(token);
-
-    if (!entity || entity.type !== 'admin') {
+    if (authResult.type !== 'admin' || !authResult.admin) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -24,6 +54,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Title and content are required' }, { status: 400 });
     }
 
+    let parsedPosition: ExtendedNewsPosition
+    try {
+      parsedPosition = parseDisplayPosition(displayPosition)
+    } catch (error) {
+      if (error instanceof PaidAdUnsupportedError) {
+        return handleUnsupportedPaidAd()
+      }
+      throw error
+    }
+
     const newsItem = await prisma.newsItem.create({
       data: {
         title,
@@ -32,7 +72,7 @@ export async function POST(req: NextRequest) {
         category: category || null,
         expiresAt: expiresAt ? new Date(expiresAt) : null,
         targetAudience: (targetAudience as 'ALL' | 'CANDIDATES' | 'EMPLOYERS') || 'ALL',
-        displayPosition: (displayPosition as 'BANNER' | 'SIDEBAR' | 'MODAL') || 'BANNER',
+        displayPosition: parsedPosition as any,
         imageUrl: imageUrl || null,
         active,
       },
@@ -45,12 +85,14 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const token = cookies().get('token')?.value;
-    const entity = await getEntityFromToken(token);
+    const authResult = await authMiddleware(req as any);
+    if (authResult instanceof NextResponse) {
+      return authResult;
+    }
 
-    if (!entity || entity.type !== 'admin') {
+    if (authResult.type !== 'admin' || !authResult.admin) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -66,10 +108,12 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
-    const token = cookies().get('token')?.value;
-    const entity = await getEntityFromToken(token);
+    const authResult = await authMiddleware(req as any);
+    if (authResult instanceof NextResponse) {
+      return authResult;
+    }
 
-    if (!entity || entity.type !== 'admin') {
+    if (authResult.type !== 'admin' || !authResult.admin) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
@@ -90,6 +134,16 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ message: 'ID, title, and content are required' }, { status: 400 });
     }
 
+    let parsedPosition: ExtendedNewsPosition
+    try {
+      parsedPosition = parseDisplayPosition(displayPosition)
+    } catch (error) {
+      if (error instanceof PaidAdUnsupportedError) {
+        return handleUnsupportedPaidAd()
+      }
+      throw error
+    }
+
     const updatedNewsItem = await prisma.newsItem.update({
       where: { id: parseInt(id) },
       data: {
@@ -99,7 +153,7 @@ export async function PUT(req: NextRequest) {
         category: category || null,
         expiresAt: expiresAt ? new Date(expiresAt) : null,
         targetAudience: (targetAudience as 'ALL' | 'CANDIDATES' | 'EMPLOYERS') || 'ALL',
-        displayPosition: (displayPosition as 'BANNER' | 'SIDEBAR' | 'MODAL') || 'BANNER',
+        displayPosition: parsedPosition as any,
         imageUrl: imageUrl || null,
         active,
       },
@@ -113,10 +167,12 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const token = cookies().get('token')?.value;
-    const entity = await getEntityFromToken(token);
+    const authResult = await authMiddleware(req as any);
+    if (authResult instanceof NextResponse) {
+      return authResult;
+    }
 
-    if (!entity || entity.type !== 'admin') {
+    if (authResult.type !== 'admin' || !authResult.admin) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 

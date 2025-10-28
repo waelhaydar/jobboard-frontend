@@ -38,7 +38,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) =>
 
   return (
     <Link href={`/jobs/${job.slug}`} className="block">
-      <article className="relative p-6 rounded-xl bg-card border border-border shadow-sm hover:shadow-md transition-all duration-300 group">
+      <article data-job-card className="relative p-6 rounded-xl bg-card border border-border shadow-sm hover:shadow-md transition-all duration-300 group">
         {job.category && (
           <span className="absolute top-0 right-4 px-3 py-1 rounded-lg text-xs font-bold bg-secondary text-secondary-foreground uppercase tracking-wide transform -translate-y-1/2 z-20">
             {job.category.replace('_', ' ')}

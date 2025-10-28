@@ -54,13 +54,13 @@ export default function HeroSection({
         <div className="absolute inset-0 bg-gradient-to-tr from-primary/25 via-transparent to-secondary/20 mix-blend-screen" aria-hidden="true" />
       </div>
 
-      <div className="relative max-w-7xl w-full px-6 md:px-8 z-20">
+      <div
+        className="relative max-w-7xl w-full px-6 md:px-8 z-20"
+      >
         <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)] items-center">
           <div className="text-left lg:max-w-3xl space-y-8">
             {/* Main Heading */}
-            <motion.h1
-              variants={textVariants}
-              custom={0}
+            <h1
               className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight text-shadow-sm"
             >
               <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent block mb-4">
@@ -69,23 +69,19 @@ export default function HeroSection({
               <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
                 Dream Job
               </span>
-            </motion.h1>
+            </h1>
 
             {/* Subtitle */}
-            <motion.p
-              variants={textVariants}
-              custom={1}
+            <p
               className="text-xl md:text-2xl text-white/90 max-w-3xl text-shadow-sm"
             >
               Discover opportunities from <span className="font-semibold text-accent">verified employers</span>
               <br />
               Local, private hiring with modern technology.
-            </motion.p>
+            </p>
 
             {/* CTA Buttons */}
-            <motion.div
-              variants={textVariants}
-              custom={2}
+            <div
               className="flex flex-col sm:flex-row gap-8 justify-start items-start"
             >
               <Link
@@ -105,28 +101,22 @@ export default function HeroSection({
                   Hire Talent
                 </button>
               )}
-            </motion.div>
+            </div>
 
             {/* Stats */}
-            <motion.div
+            <div
               className="flex flex-wrap justify-start items-start gap-6 text-sm text-white/80 text-shadow-sm"
-              variants={textVariants}
-              custom={3}
             >
               {stats.map((stat) => (
-                <motion.div
+                <div
                   key={stat.label}
                   className="flex items-center gap-2"
-                  {...(!prefersReducedMotion && {
-                    whileHover: { scale: 1.05, y: -4 },
-                    transition: { type: 'spring', stiffness: 260, damping: 20 },
-                  })}
                 >
                   <div className={`w-2 h-2 ${stat.color} rounded-full`} aria-hidden="true" />
                   <span>{stat.label}</span>
-                </motion.div>
+                </div>
               ))}
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>
