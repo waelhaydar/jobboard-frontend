@@ -1,15 +1,23 @@
-import { useState, useCallback } from 'react';
+'use client'
 
-export const usePreloader = () => {
-  const [isLoading, setIsLoading] = useState(false);
+import { usePreloader } from '../components/PreloaderContext'
 
-  const showPreloader = useCallback(() => {
-    setIsLoading(true);
-  }, []);
+/**
+ * Custom hook for easy preloader management
+ * Provides convenient methods to show/hide the global preloader
+ */
+export function useGlobalPreloader() {
+  const { showPreloader, hidePreloader, isLoading } = usePreloader()
 
-  const hidePreloader = useCallback(() => {
-    setIsLoading(false);
-  }, []);
-
-  return { isLoading, showPreloader, hidePreloader };
-};
+  return {
+    isLoading,
+    show: showPreloader,
+    hide: hidePreloader,
+    // Convenience methods for common loading scenarios
+    showWithMessage: (message: string) => showPreloader(message),
+    showLoadingData: () => showPreloader('Loading data...'),
+    showSaving: () => showPreloader('Saving...'),
+    showProcessing: () => showPreloader('Processing...'),
+    showSubmitting: () => showPreloader('Submitting...'),
+  }
+}
