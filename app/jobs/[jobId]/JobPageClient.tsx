@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns'
 import ApplicationForm from './ApplicationForm'
 import JobPostForm from '../../employer/JobPostForm'
 import EmployerProfileCard from '../../../components/EmployerProfileCard'
+import JobCard from '../../../components/JobCard'
 import ThankYouPage from './ThankYouPage'
 import { useAuthModal } from '../../../components/AuthModalContext'
 import { ApplicationFormProvider } from '../../../components/ApplicationFormContext'
@@ -26,7 +27,7 @@ import {
   UserCheck,
 } from 'lucide-react'
 
-export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, applications }: any) {
+export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, applications, relatedJobs }: any) {
   const { openModal } = useAuthModal()
   const router = useRouter()
   const pathname = usePathname()
@@ -391,6 +392,18 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
             </div>
           </div>
         </div>
+
+        {/* Related Jobs */}
+        {relatedJobs && relatedJobs.length > 0 && (
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <h2 className="text-2xl font-bold text-foreground mb-6">Related Jobs</h2>
+            <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 gap-6">
+              {relatedJobs.map((relatedJob: any) => (
+                <JobCard key={relatedJob.id} job={relatedJob} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )

@@ -217,6 +217,31 @@ export default async function JobPage({ params }: JobPageProps) {
     // Clean the job data for client component
     const cleanJob: Job = updatedJob as Job
 
+    // Fetch related jobs from the same category, excluding the current job
+    const relatedJobs = await prisma.job.findMany({
+      where: {
+        category: updatedJob.category,
+        id: { not: updatedJob.id }, // Exclude the current job
+        status: 'ACTIVE', // Only show active jobs
+      },
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        location: true,
+        jobType: true,
+        basicMonthlySalaryUSD: true,
+        createdAt: true,
+        employer: {
+          select: {
+            companyName: true,
+            imageUrl: true,
+          },
+        },
+      },
+      take: 4, // Get up to 4 related jobs
+    }) as Job[]
+
     return (
       <JobPageClient
         job={{ ...cleanJob, applicationsCount: applicationCount }}
@@ -224,6 +249,7 @@ export default async function JobPage({ params }: JobPageProps) {
         entity={entity}
         isEmployer={isEmployer}
         applications={applications}
+        relatedJobs={relatedJobs}
       />
     )
   } catch (error) {
