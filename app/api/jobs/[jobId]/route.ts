@@ -28,7 +28,8 @@ export async function GET(
             website: true,
             hrName: true,
             hrEmail: true,
-            hrTitle: true
+            hrTitle: true,
+            hrWhatsPhone: true
           }
         },
         applications: {
@@ -53,7 +54,8 @@ export async function GET(
               website: true,
               hrName: true,
               hrEmail: true,
-              hrTitle: true
+              hrTitle: true,
+              hrWhatsPhone: true
             }
           },
           applications: {

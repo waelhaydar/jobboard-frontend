@@ -131,7 +131,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
             </p>
             
             {/* Show score if available */}
-            {score && (
+            {score !== null && (
               <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg p-4 inline-block animate-fade-in">
                 <p className="text-lg font-semibold text-primary">
                   Application Score: {score}%
@@ -211,7 +211,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
                 <p><span className="font-medium text-foreground">Job:</span> {job.title}</p>
                 <p><span className="font-medium text-foreground">Company:</span> {job.employer?.companyName}</p>
                 <p><span className="font-medium text-foreground">Submitted:</span> {new Date().toLocaleDateString()}</p>
-                {score && (
+                {score !== null && (
                   <p><span className="font-medium text-foreground">Score:</span> {score}% match</p>
                 )}
               </div>

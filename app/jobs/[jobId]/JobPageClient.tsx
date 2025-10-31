@@ -395,9 +395,9 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
         {/* Related Jobs */}
         {relatedJobs && relatedJobs.length > 0 && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="max-w-3xl lg:max-w-7xl mx-auto py-8">
             <h2 className="text-2xl font-bold text-foreground mb-6">Related Jobs</h2>
-            <div className="grid grid-cols-1 md:grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {relatedJobs.map((relatedJob: any) => (
                 <JobCard key={relatedJob.id} job={relatedJob} />
               ))}

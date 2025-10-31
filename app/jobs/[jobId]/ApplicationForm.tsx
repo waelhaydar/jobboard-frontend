@@ -637,8 +637,9 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
 
       const data = await res.json()
       
-      // Safe navigation with multiple fallbacks
-      const redirectUrl = `/jobs/${encodeURIComponent(finalJobSlug)}/thank-you?score=${data.score || 0}`
+      const scoreQuery =
+        typeof data.score === 'number' && !Number.isNaN(data.score) ? `?score=${data.score}` : ''
+      const redirectUrl = `/jobs/${encodeURIComponent(finalJobSlug)}/thank-you${scoreQuery}`
       console.log('Redirecting to:', redirectUrl)
       router.push(redirectUrl)
       

@@ -128,7 +128,6 @@ export async function POST(req) {
     }
 
     let resumePath = null;
-    let score = 0;
     let extractedText = '';
     let extractedName = null;
     let extractedEmail = null;
@@ -145,6 +144,7 @@ export async function POST(req) {
     let softSkills = null;
     let topKeywords = null;
     let textPreview = null;
+    let finalMatchScore: number | null = null;
 
     let fileBuffer, filename;
 
@@ -254,30 +254,35 @@ export async function POST(req) {
     topKeywords = JSON.stringify(parsed.analysis.top_keywords) || null;
     textPreview = parsed.text_preview || null;
 
-    // Calculate score if extractedText available
-    if (extractedText && job.description) {
+    const atsMatchScore = parsed.analysis.job_fit?.overall_score ?? null;
+    let keywordMatchScore: number | null = null;
+
+    // Calculate keyword score only as a fallback when ATS scoring is unavailable
+    if (!atsMatchScore && extractedText && job.description) {
       const resumeText = extractedText.toLowerCase();
       const jobDescription = job.description.toLowerCase();
 
-      const keywords = jobDescription.split(/\W+/)
-        .filter(word => word.length > 2)
-        .map(word => word.toLowerCase());
+      const keywords = jobDescription
+        .split(/\W+/)
+        .filter((word) => word.length > 2)
+        .map((word) => word.toLowerCase());
 
       if (keywords.length > 0) {
         const uniqueKeywords = [...new Set(keywords)];
-        let matchedKeywords = 0;
+        const matchedKeywords = uniqueKeywords.reduce(
+          (count, keyword) => (resumeText.includes(keyword) ? count + 1 : count),
+          0,
+        );
 
-        uniqueKeywords.forEach(keyword => {
-          if (resumeText.includes(keyword)) {
-            matchedKeywords++;
-          }
-        });
-
-        score = (matchedKeywords / uniqueKeywords.length) * 100;
+        keywordMatchScore = (matchedKeywords / uniqueKeywords.length) * 100;
       }
     }
 
+    finalMatchScore = atsMatchScore ?? keywordMatchScore;
+
     // Create application record
+    const roundedMatchScore = finalMatchScore !== null ? Math.round(finalMatchScore) : null;
+
     const application = await prisma.application.create({
       data: {
         jobId,
@@ -285,7 +290,7 @@ export async function POST(req) {
         candidateId: userId,
         resumePath,
         status: 'PENDING',
-        score: Math.round(score),
+        score: roundedMatchScore,
         extractedText: extractedText ? extractedText.substring(0, 1000) : null,
         extractedName: extractedName,
         extractedEmail: extractedEmail,
@@ -309,12 +314,12 @@ export async function POST(req) {
     return NextResponse.json({
       success: true,
       applicationId: application.id,
-      score: Math.round(score),
+      score: roundedMatchScore,
       message: 'Application submitted successfully!',
       redirectUrl: '/thank-you',
       data: {
         id: application.id,
-        score: Math.round(score),
+        score: roundedMatchScore,
         resumePath: resumePath,
         analysis: parsed ? parsed.analysis : null,
         basic_info: parsed ? parsed.basic_info : null,

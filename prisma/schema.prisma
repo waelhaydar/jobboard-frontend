@@ -58,6 +58,7 @@ model Employer {
   hrName           String?
   hrEmail          String?
   hrTitle          String?
+  hrWhatsPhone     String?
   applications     Application[]
   jobs             Job[]
   notifications    Notification[]

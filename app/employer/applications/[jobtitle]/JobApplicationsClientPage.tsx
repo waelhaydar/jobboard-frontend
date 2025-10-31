@@ -115,6 +115,20 @@ const formatStatusLabel = (status: ApplicationStatus) => {
   return status.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
 }
 
+const EDUCATION_LABELS: Record<string, string> = {
+  high_school: 'High School',
+  diploma: 'Diploma',
+  associate: 'Associate',
+  bachelor: 'Bachelor',
+  masters: 'Masters',
+  phd: 'PhD',
+}
+
+const formatEducationLevel = (value: string | null | undefined) => {
+  if (!value) return null
+  return EDUCATION_LABELS[value] ?? value.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
 const scoreColor = (score: number | null) => {
   if (score === null) return 'text-muted-foreground'
   if (score >= 80) return 'text-green-600'
@@ -313,10 +327,10 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                       {application.experienceRelatedToJob}% relevant
                     </div>
                   )}
-                  {application.educationLevel && (
+                  {formatEducationLevel(application.educationLevel) && (
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <GraduationCap className="w-4 h-4" />
-                      {application.educationLevel}
+                      {formatEducationLevel(application.educationLevel)}
                     </div>
                   )}
                 </div>
@@ -445,10 +459,10 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                             {application.experienceRelatedToJob}% relevant
                           </div>
                         )}
-                        {application.educationLevel && (
+                        {formatEducationLevel(application.educationLevel) && (
                           <div className="flex items-center gap-2">
                             <GraduationCap className="w-4 h-4" />
-                            {application.educationLevel}
+                            {formatEducationLevel(application.educationLevel)}
                           </div>
                         )}
                       </div>
