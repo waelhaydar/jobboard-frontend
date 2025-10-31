@@ -145,6 +145,14 @@ export async function POST(req) {
     let topKeywords = null;
     let textPreview = null;
     let finalMatchScore: number | null = null;
+    let semanticMatch: any = null;
+    let semanticScore: number | null = null;
+    let semanticNotes: string | null = null;
+    let accomplishmentScore: number | null = null;
+    let accomplishmentsData: any = null;
+    let taxonomyHits: any = null;
+    let taxonomyAlignment: any = null;
+    let recommendationsData: any = null;
 
     let fileBuffer, filename;
 
@@ -241,7 +249,10 @@ export async function POST(req) {
     extractedEmail = parsed.basic_info.email || null;
     extractedPhone = parsed.basic_info.phone || null;
     extractedLinkedIn = parsed.basic_info.linkedin || null;
-    extractedSkills = JSON.stringify(parsed.analysis.hard_skills.concat(parsed.analysis.soft_skills)) || null;
+    const hardSkillsArray = Array.isArray(parsed.analysis.hard_skills) ? parsed.analysis.hard_skills : []
+    const softSkillsArray = Array.isArray(parsed.analysis.soft_skills) ? parsed.analysis.soft_skills : []
+
+    extractedSkills = JSON.stringify([...hardSkillsArray, ...softSkillsArray]) || null;
     extractedText = parsed.text_preview || '';
     yearsExperience = parsed.analysis.years_experience || null;
     careerLevel = parsed.analysis.career_level || null;
@@ -249,10 +260,18 @@ export async function POST(req) {
     last3Positions = JSON.stringify(parsed.analysis.last_3_positions) || null;
     educationLevel = parsed.analysis.education_level || null;
     totalSkills = parsed.analysis.total_skills || null;
-    hardSkills = JSON.stringify(parsed.analysis.hard_skills) || null;
-    softSkills = JSON.stringify(parsed.analysis.soft_skills) || null;
+    hardSkills = JSON.stringify(hardSkillsArray) || null;
+    softSkills = JSON.stringify(softSkillsArray) || null;
     topKeywords = JSON.stringify(parsed.analysis.top_keywords) || null;
     textPreview = parsed.text_preview || null;
+    semanticMatch = parsed.analysis.semantic_match ?? null;
+    semanticScore = parsed.analysis.job_fit?.semantic_score ?? null;
+    semanticNotes = parsed.analysis.job_fit?.semantic_notes ?? null;
+    accomplishmentScore = parsed.analysis.job_fit?.accomplishment_score ?? null;
+    accomplishmentsData = parsed.analysis.accomplishments ?? null;
+    taxonomyHits = parsed.analysis.taxonomy_hits ?? null;
+    taxonomyAlignment = parsed.analysis.job_fit?.taxonomy_alignment ?? null;
+    recommendationsData = parsed.analysis.recommendations ?? null;
 
     const atsMatchScore = parsed.analysis.job_fit?.overall_score ?? null;
     let keywordMatchScore: number | null = null;
@@ -283,31 +302,41 @@ export async function POST(req) {
     // Create application record
     const roundedMatchScore = finalMatchScore !== null ? Math.round(finalMatchScore) : null;
 
+    const applicationData: any = {
+      jobId,
+      employerId,
+      candidateId: userId,
+      resumePath,
+      status: 'PENDING',
+      score: roundedMatchScore,
+      extractedText: extractedText ? extractedText.substring(0, 1000) : null,
+      extractedName: extractedName,
+      extractedEmail: extractedEmail,
+      extractedPhone: extractedPhone,
+      extractedLinkedIn: extractedLinkedIn,
+      extractedSkills: extractedSkills,
+      yearsExperience: yearsExperience,
+      careerLevel: careerLevel,
+      experienceRelatedToJob: experienceRelatedToJob,
+      last3Positions: last3Positions,
+      educationLevel: educationLevel,
+      totalSkills: totalSkills,
+      hardSkills: hardSkills,
+      softSkills: softSkills,
+      topKeywords: topKeywords,
+      textPreview: textPreview,
+      semanticMatch,
+      semanticScore,
+      semanticNotes,
+      accomplishmentScore,
+      accomplishmentsData,
+      taxonomyHits,
+      taxonomyAlignment,
+      recommendationsData,
+    };
+
     const application = await prisma.application.create({
-      data: {
-        jobId,
-        employerId,
-        candidateId: userId,
-        resumePath,
-        status: 'PENDING',
-        score: roundedMatchScore,
-        extractedText: extractedText ? extractedText.substring(0, 1000) : null,
-        extractedName: extractedName,
-        extractedEmail: extractedEmail,
-        extractedPhone: extractedPhone,
-        extractedLinkedIn: extractedLinkedIn,
-        extractedSkills: extractedSkills,
-        yearsExperience: yearsExperience,
-        careerLevel: careerLevel,
-        experienceRelatedToJob: experienceRelatedToJob,
-        last3Positions: last3Positions,
-        educationLevel: educationLevel,
-        totalSkills: totalSkills,
-        hardSkills: hardSkills,
-        softSkills: softSkills,
-        topKeywords: topKeywords,
-        textPreview: textPreview,
-      },
+      data: applicationData,
     });
 
     // Return success response

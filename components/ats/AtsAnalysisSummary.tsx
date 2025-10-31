@@ -182,14 +182,18 @@ const parseSkillsString = (value: string | null | undefined): string[] => {
   return value.split(',').map((skill) => skill.trim()).filter(Boolean)
 }
 
-const parseJsonArray = (value: string | null | undefined): any[] => {
+const parseJsonArray = (value: string | any[] | null | undefined): any[] => {
   if (!value) return []
-  try {
-    const parsed = JSON.parse(value)
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
+  if (Array.isArray(value)) return value
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value)
+      return Array.isArray(parsed) ? parsed : []
+    } catch {
+      return []
+    }
   }
+  return []
 }
 
 const EDUCATION_LABELS: Record<string, string> = {

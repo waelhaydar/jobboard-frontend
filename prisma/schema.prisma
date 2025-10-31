@@ -126,6 +126,14 @@ model Application {
   softSkills             String?
   topKeywords            String?
   textPreview            String?
+  semanticMatch          Json?
+  semanticScore          Float?
+  semanticNotes          String?
+  accomplishmentScore    Float?
+  accomplishmentsData    Json?
+  taxonomyHits           Json?
+  taxonomyAlignment      Json?
+  recommendationsData    Json?
   createdAt              DateTime          @default(now())
   score                  Float?
   candidate              Candidate?        @relation(fields: [candidateId], references: [id], onDelete: Cascade)

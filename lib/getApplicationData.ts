@@ -20,7 +20,7 @@ export async function getApplicationData(jobtitle: string, candidatename: string
   const decodedJobTitle = decodeURIComponent(jobtitle)
   const decodedCandidateName = decodeURIComponent(candidatename)
 
-  const applicationSelect = {
+  const applicationSelect: any = {
     id: true,
     status: true,
     createdAt: true,
@@ -42,6 +42,14 @@ export async function getApplicationData(jobtitle: string, candidatename: string
     hardSkills: true,
     softSkills: true,
     topKeywords: true,
+    semanticMatch: true,
+    semanticScore: true,
+    semanticNotes: true,
+    accomplishmentScore: true,
+    accomplishmentsData: true,
+    taxonomyHits: true,
+    taxonomyAlignment: true,
+    recommendationsData: true,
     job: {
       select: {
         id: true,
@@ -84,7 +92,7 @@ export async function getApplicationData(jobtitle: string, candidatename: string
         lastJobLocation: true,
       },
     },
-  } as const
+  }
 
   let application = await prisma.application.findFirst({
     where: {
