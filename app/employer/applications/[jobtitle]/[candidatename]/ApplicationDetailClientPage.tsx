@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react'
-import JobPostForm from '../../../JobPostForm'
 import { ApplicationStatus } from '@prisma/client'
-import { Calendar, Download, Edit, MapPin, Building, CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react'
+import { Calendar, Download, MapPin, Building, CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react'
 import EmployerPageHero from '../../../../../components/EmployerPageHero'
 import AtsAnalysisSummary, {
   ATS_API_DEFAULT_BASE,
@@ -78,7 +77,6 @@ export default function ApplicationDetailClientPage({
   jobtitle,
   candidatename,
 }: ApplicationDetailClientPageProps) {
-  const [showJobPostForm, setShowJobPostForm] = useState(false)
   const [jobFitDetails, setJobFitDetails] = useState<ApplicationJobFitDetails | null>(null)
   const [jobFitLoading, setJobFitLoading] = useState(false)
   const [jobFitError, setJobFitError] = useState<string | null>(null)
@@ -163,10 +161,6 @@ export default function ApplicationDetailClientPage({
     }
   }, [application.job?.description, combinedSkills])
 
-  const handleSaveJobPost = () => {
-    setShowJobPostForm(false)
-  }
-
   const decodedJobTitle = decodeURIComponent(jobtitle)
   const candidateDisplayName =
     application.candidate?.name || application.extractedName || decodeURIComponent(candidatename)
@@ -219,46 +213,21 @@ export default function ApplicationDetailClientPage({
                 {getStatusIcon(application.status)}
                 <span className="font-medium">{getStatusLabel(application.status)}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setShowJobPostForm(true)}
-                  className="btn btn-outline btn-sm flex items-center gap-2"
-                >
-                  <Edit className="h-4 w-4" />
-                  Edit Job Post
-                </button>
-                <a
-                  href={application.resumePath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-secondary btn-sm flex items-center gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Download Resume
-                </a>
-              </div>
+              <a
+                href={application.resumePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm flex items-center gap-2"
+              >
+                <Download className="h-4 w-4" />
+                Download Resume
+              </a>
             </div>
           }
         />
 
         <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
       </div>
-
-      {showJobPostForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="card w-full max-w-2xl">
-            <div className="p-6">
-              <h2 className="mb-4 text-2xl font-bold text-foreground">Edit Job Post</h2>
-              <JobPostForm
-                employerId={application.job.employerId}
-                job={application.job}
-                onSuccess={handleSaveJobPost}
-                onCancel={() => setShowJobPostForm(false)}
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

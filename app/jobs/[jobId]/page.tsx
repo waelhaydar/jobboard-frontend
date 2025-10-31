@@ -239,7 +239,8 @@ export default async function JobPage({ params }: JobPageProps) {
           },
         },
       },
-      take: 4, // Get up to 4 related jobs
+      orderBy: { createdAt: 'desc' },
+      take: 3, // limit to three related jobs
     }) as Job[]
 
     return (

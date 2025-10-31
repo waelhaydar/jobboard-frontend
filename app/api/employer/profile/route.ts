@@ -17,7 +17,6 @@ export async function PUT(req: Request){
     const rawFields = {
       companyName: formData.get('companyName'),
       email: formData.get('email'),
-      about: formData.get('about'),
       companyDescription: formData.get('companyDescription'),
       website: formData.get('website'),
       phone: formData.get('phone'),
@@ -27,6 +26,7 @@ export async function PUT(req: Request){
       hrName: formData.get('hrName'),
       hrEmail: formData.get('hrEmail'),
       hrTitle: formData.get('hrTitle'),
+      hrWhatsPhone: formData.get('hrWhatsPhone'),
     } as Record<string, FormDataEntryValue | null>
     const image = formData.get('image') as File | null
 
@@ -44,7 +44,7 @@ export async function PUT(req: Request){
     const fields = Object.fromEntries(
       Object.entries(rawFields).map(([key, value]) => [key, (value as string).trim()]),
     ) as Record<
-      'companyName' | 'email' | 'about' | 'companyDescription' | 'website' | 'phone' | 'address' | 'industry' | 'companySize' | 'hrName' | 'hrEmail' | 'hrTitle',
+      'companyName' | 'email' | 'companyDescription' | 'website' | 'phone' | 'address' | 'industry' | 'companySize' | 'hrName' | 'hrEmail' | 'hrTitle' | 'hrWhatsPhone',
       string
     >
 

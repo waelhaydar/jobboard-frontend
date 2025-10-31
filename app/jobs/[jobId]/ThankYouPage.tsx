@@ -5,7 +5,8 @@ import { CheckCircle } from 'lucide-react';
 export default function ThankYouPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const score = searchParams.get('score');
+  const scoreParam = searchParams.get('score');
+  const score = scoreParam !== null ? Number(scoreParam) : null;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white p-4">
@@ -14,7 +15,7 @@ export default function ThankYouPage() {
       <p className="text-lg text-center mb-8">
         Thank you for your application. We have received it successfully.
       </p>
-      {score && (
+      {score !== null && !Number.isNaN(score) && (
         <div className="bg-blue-100 dark:bg-blue-900 p-4 rounded-lg mb-8">
           <p className="text-xl font-semibold text-blue-800 dark:text-blue-200">
             Your resume match score: {score}%

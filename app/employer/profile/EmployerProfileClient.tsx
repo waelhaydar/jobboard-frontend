@@ -21,6 +21,7 @@ interface Employer {
   hrName?: string | null
   hrEmail?: string | null
   hrTitle?: string | null
+  hrWhatsPhone?: string | null
 }
 
 interface Job {
@@ -49,7 +50,6 @@ export default function EmployerProfileClient({
   const [isEditing, setIsEditing] = useState(false)
   const [companyName, setCompanyName] = useState(employer?.companyName || '')
   const [email, setEmail] = useState(employer?.email || '')
-  const [about, setAbout] = useState(employer?.about || '')
   const [companyDescription, setCompanyDescription] = useState(employer?.companyDescription || '')
   const [website, setWebsite] = useState(employer?.website || '')
   const [phone, setPhone] = useState(employer?.phone || '')
@@ -60,6 +60,7 @@ export default function EmployerProfileClient({
   const [hrName, setHrName] = useState(employer?.hrName || '')
   const [hrEmail, setHrEmail] = useState(employer?.hrEmail || '')
   const [hrTitle, setHrTitle] = useState(employer?.hrTitle || '')
+  const [hrWhatsPhone, setHrWhatsPhone] = useState(employer?.hrWhatsPhone || '')
   const [image, setImage] = useState<File | null>(null)
   const [message, setMessage] = useState('')
   const [currentImageUrl, setCurrentImageUrl] = useState(employer?.imageUrl || null)
@@ -74,7 +75,6 @@ export default function EmployerProfileClient({
       const values = {
         companyName,
         email,
-        about,
         companyDescription,
         website,
         phone,
@@ -84,6 +84,7 @@ export default function EmployerProfileClient({
         hrName,
         hrEmail,
         hrTitle,
+        hrWhatsPhone,
       }
 
       const missingEntry = Object.entries(values).find(([, value]) => !value.trim())
@@ -96,7 +97,6 @@ export default function EmployerProfileClient({
       const formData = new FormData()
       formData.append('companyName', values.companyName.trim())
       formData.append('email', values.email.trim())
-      formData.append('about', values.about.trim())
       formData.append('companyDescription', values.companyDescription.trim())
       formData.append('website', values.website.trim())
       formData.append('phone', values.phone.trim())
@@ -107,6 +107,7 @@ export default function EmployerProfileClient({
       formData.append('hrName', values.hrName.trim())
       formData.append('hrEmail', values.hrEmail.trim())
       formData.append('hrTitle', values.hrTitle.trim())
+      formData.append('hrWhatsPhone', values.hrWhatsPhone.trim())
       if (image) {
         formData.append('image', image)
       }
@@ -134,7 +135,6 @@ export default function EmployerProfileClient({
   const handleCancel = () => {
     setCompanyName(employer?.companyName || '')
     setEmail(employer?.email || '')
-    setAbout(employer?.about || '')
     setCompanyDescription(employer?.companyDescription || '')
     setWebsite(employer?.website || '')
     setPhone(employer?.phone || '')
@@ -145,6 +145,7 @@ export default function EmployerProfileClient({
     setHrName(employer?.hrName || '')
     setHrEmail(employer?.hrEmail || '')
     setHrTitle(employer?.hrTitle || '')
+    setHrWhatsPhone(employer?.hrWhatsPhone || '')
     setImage(null)
     setMessage('')
     setIsEditing(false)
@@ -239,7 +240,7 @@ export default function EmployerProfileClient({
                   About Company
                 </h4>
                 <p className="text-muted-foreground leading-relaxed">
-                  {companyDescription || about || 'No description provided. Add information about your company to attract more candidates.'}
+                  {companyDescription || 'No description provided. Add information about your company to attract more candidates.'}
                 </p>
               </div>
 
@@ -273,8 +274,8 @@ export default function EmployerProfileClient({
                 </div>
               </div>
 
-              {(hrName || hrEmail || hrTitle) && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-border">
+              {(hrName || hrEmail || hrTitle || hrWhatsPhone) && (
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-4 border-t border-border">
                   <div>
                     <span className="text-sm font-medium text-foreground">HR Contact</span>
                     <p className="text-muted-foreground">{hrName || 'Not provided'}</p>
@@ -292,6 +293,10 @@ export default function EmployerProfileClient({
                   <div>
                     <span className="text-sm font-medium text-foreground">HR Title</span>
                     <p className="text-muted-foreground">{hrTitle || 'Not provided'}</p>
+                  </div>
+                  <div>
+                    <span className="text-sm font-medium text-foreground">HR WhatsApp Phone</span>
+                    <p className="text-muted-foreground">{hrWhatsPhone || 'Not provided'}</p>
                   </div>
                 </div>
               )}
@@ -410,21 +415,6 @@ export default function EmployerProfileClient({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="about">
-                  About Summary
-                </label>
-                <textarea
-                  id="about"
-                  value={about}
-                  onChange={e => setAbout(e.target.value)}
-                  className="input resize-none"
-                  required
-                  rows={3}
-                  placeholder="Short summary about your organisation"
-                />
-              </div>
-
-              <div>
                 <label className="block text-sm font-medium text-foreground mb-2" htmlFor="companyDescription">
                   Company Description
                 </label>
@@ -500,14 +490,14 @@ export default function EmployerProfileClient({
                   required
                   placeholder="+1 (555) 123-4567"
                 />
+                </div>
               </div>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrName">
-                  HR Contact Name
-                </label>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrName">
+                    HR Contact Name
+                  </label>
                 <input
                   id="hrName"
                   type="text"
@@ -531,11 +521,11 @@ export default function EmployerProfileClient({
                   required
                   placeholder="hr@company.com"
                 />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrTitle">
-                  HR Title
-                </label>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrTitle">
+                    HR Title
+                  </label>
                 <input
                   id="hrTitle"
                   type="text"
@@ -544,9 +534,23 @@ export default function EmployerProfileClient({
                   className="input"
                   required
                   placeholder="HR Manager"
-                />
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-foreground mb-2" htmlFor="hrWhatsPhone">
+                    HR WhatsApp Phone
+                  </label>
+                  <input
+                    id="hrWhatsPhone"
+                    type="tel"
+                    value={hrWhatsPhone}
+                    onChange={(e) => setHrWhatsPhone(e.target.value)}
+                    className="input"
+                    required
+                    placeholder="+961 70 000 000"
+                  />
+                </div>
               </div>
-            </div>
 
             <div>
               <label className="block text-sm font-medium text-foreground mb-2" htmlFor="address">
