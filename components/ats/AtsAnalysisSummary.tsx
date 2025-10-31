@@ -1,6 +1,7 @@
 import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, BookOpen, Loader2, User } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { ReactNode } from 'react'
+import { BackendJobFitDebugPanel, type BackendJobFitMeta, type BackendJobFitMetaEntry } from './BackendJobFitDebugPanel'
 
 export const ATS_API_DEFAULT_BASE = 'https://jobboard-backend-ht5v.onrender.com'
 
@@ -21,6 +22,42 @@ export interface CvJobFit {
     education_match?: boolean | null
     career_level_match?: boolean | null
   } | null
+  meta?: BackendJobFitMeta | null
+  semantic_score?: number | null
+  semantic_notes?: string | null
+  accomplishment_score?: number | null
+  taxonomy_alignment?: Record<string, any>
+}
+
+export interface CvSemanticMatch {
+  overall?: number | null
+  components?: Record<string, number | null>
+  method?: string | null
+  highlights?: string[]
+}
+
+export interface CvAccomplishment {
+  type: string
+  score: number
+  snippet: string
+  categories?: string[]
+}
+
+export interface CvTaxonomyHit {
+  canonical_skill: string
+  category: string
+  cluster?: string
+  confidence?: number
+  source_phrase?: string
+}
+
+export interface CvRecommendation {
+  target_id: string
+  target_type: string
+  title: string
+  location?: string | null
+  score: number
+  rationale?: string[]
 }
 
 export interface CvAnalysis {
@@ -33,6 +70,10 @@ export interface CvAnalysis {
   soft_skills?: string[]
   top_keywords?: string[]
   job_fit?: CvJobFit | null
+  semantic_match?: CvSemanticMatch | null
+  accomplishments?: CvAccomplishment[]
+  taxonomy_hits?: CvTaxonomyHit[]
+  recommendations?: CvRecommendation[]
 }
 
 export interface CvParseResponse {
@@ -60,15 +101,7 @@ export interface AtsSummaryJobFitComponent {
   value: number | null
 }
 
-export interface AtsSummaryJobFitMetaEntry {
-  value?: number | null
-  candidate?: string | number | null
-  candidateLabel?: string
-  required?: string | number | null
-  requiredLabel?: string
-  status?: 'match' | 'gap' | 'missing' | 'unknown' | 'partial'
-  note?: string | null
-}
+export interface AtsSummaryJobFitMetaEntry extends BackendJobFitMetaEntry {}
 
 export interface AtsSummaryJobFit {
   matchScore?: number | null
@@ -78,6 +111,11 @@ export interface AtsSummaryJobFit {
   missingSkills?: string[]
   notes?: string | null
   meta?: Record<string, AtsSummaryJobFitMetaEntry>
+  rawBackendMeta?: BackendJobFitMeta | null
+  semanticScore?: number | null
+  semanticNotes?: string | null
+  accomplishmentScore?: number | null
+  taxonomyAlignment?: Record<string, any> | null
 }
 
 export interface AtsSummaryData {
@@ -85,6 +123,10 @@ export interface AtsSummaryData {
   experience?: AtsSummaryExperience | null
   skills?: AtsSummarySkills | null
   jobFit?: AtsSummaryJobFit | null
+  semanticMatch?: CvSemanticMatch | null
+  accomplishments?: CvAccomplishment[]
+  taxonomyHits?: CvTaxonomyHit[]
+  recommendations?: CvRecommendation[]
   textPreview?: string | null
 }
 
@@ -151,7 +193,7 @@ const parseJsonArray = (value: string | null | undefined): any[] => {
 }
 
 const EDUCATION_LABELS: Record<string, string> = {
-  high_school: 'High school',
+  high_school: 'High School',
   diploma: 'Diploma',
   associate: 'Associate',
   bachelor: 'Bachelor',
@@ -346,6 +388,12 @@ export function createSummaryFromCvResponse(response: CvParseResponse, options?:
           matchingSkills: uniqueList(jobFit?.matching_details?.matching_skills ?? []),
           missingSkills: uniqueList(jobFit?.matching_details?.missing_skills ?? []),
           notes: jobFit ? null : 'Unable to calculate match score for this description.',
+          meta: (jobFit?.meta ?? undefined) as Record<string, AtsSummaryJobFitMetaEntry> | undefined,
+          rawBackendMeta: jobFit?.meta ?? null,
+          semanticScore: normalizePercent(jobFit?.semantic_score),
+          semanticNotes: jobFit?.semantic_notes ?? null,
+          accomplishmentScore: jobFit?.accomplishment_score ?? null,
+          taxonomyAlignment: jobFit?.taxonomy_alignment ?? null,
         }
       : {
           matchScore: null,
@@ -353,7 +401,17 @@ export function createSummaryFromCvResponse(response: CvParseResponse, options?:
           matchingSkills: [],
           missingSkills: [],
           notes: 'Add a target job description to see ATS match scoring and skill suggestions.',
+          meta: undefined,
+          rawBackendMeta: null,
+          semanticScore: null,
+          semanticNotes: null,
+          accomplishmentScore: null,
+          taxonomyAlignment: null,
         },
+    semanticMatch: response.analysis.semantic_match ?? null,
+    accomplishments: response.analysis.accomplishments ?? [],
+    taxonomyHits: response.analysis.taxonomy_hits ?? [],
+    recommendations: response.analysis.recommendations ?? [],
     textPreview: response.text_preview ?? null,
   }
 }
@@ -373,12 +431,41 @@ export function createSummaryFromApplication(
     hardSkills = fallbackSkills
   }
 
+  const parseJsonValue = (value: any) => {
+    if (!value) return null
+    if (typeof value === 'string') {
+      try {
+        return JSON.parse(value)
+      } catch {
+        return null
+      }
+    }
+    return value
+  }
+
   const totalSkillsCount = application.totalSkills ?? (hardSkills.length + softSkills.length || fallbackSkills.length)
   const jobDescription: string = application.job?.description ?? ''
 
   const matchingSkillsList = uniqueList(jobFitDetails?.matchingSkills ?? [])
   const missingSkillsList = uniqueList(jobFitDetails?.missingSkills ?? [])
   const totalTargetSkills = matchingSkillsList.length + missingSkillsList.length
+
+  const semanticMatchData = parseJsonValue(application.semanticMatch ?? application.semantic_match)
+  const accomplishmentsList = parseJsonArray(application.accomplishmentsData ?? application.accomplishments)
+  const taxonomyHitsList = parseJsonArray(application.taxonomyHits ?? application.taxonomy_hits)
+  const recommendationsList = parseJsonArray(application.recommendations ?? application.recommendationsData)
+  const taxonomyAlignmentValue = parseJsonValue(application.taxonomyAlignment ?? application.taxonomy_alignment)
+  const accomplishmentScoreValue =
+    typeof application.accomplishmentScore === 'number' ? application.accomplishmentScore : null
+  const semanticScoreValue =
+    typeof application.semanticScore === 'number'
+      ? application.semanticScore
+      : typeof semanticMatchData?.overall === 'number'
+      ? semanticMatchData.overall
+      : null
+  const semanticNotesValue =
+    application.semanticNotes ??
+    (Array.isArray(semanticMatchData?.highlights) ? semanticMatchData.highlights.join(', ') : null)
 
   const candidateEducation = application.educationLevel ?? null
   const candidateCareerLevelRaw = application.careerLevel ?? null
@@ -613,7 +700,16 @@ export function createSummaryFromApplication(
       missingSkills: missingSkillsList,
       notes: jobFitNotes,
       meta: jobFitMeta,
+      rawBackendMeta: jobFitMeta,
+      semanticScore: normalizePercent(semanticScoreValue),
+      semanticNotes: semanticNotesValue,
+      accomplishmentScore: accomplishmentScoreValue,
+      taxonomyAlignment: taxonomyAlignmentValue,
     },
+    semanticMatch: semanticMatchData ?? (semanticScoreValue !== null ? { overall: semanticScoreValue } : null),
+    accomplishments: accomplishmentsList,
+    taxonomyHits: taxonomyHitsList,
+    recommendations: recommendationsList,
     textPreview: options?.includeTextPreview ? application.textPreview || application.extractedText || null : null,
   }
 }
@@ -674,6 +770,100 @@ const renderSkillChips = (skills: string[], color: 'primary' | 'secondary' | 'ac
   )
 }
 
+function AdvancedInsightsCard({
+  semanticMatch,
+  accomplishments,
+  taxonomyHits,
+  recommendations,
+}: {
+  semanticMatch: CvSemanticMatch | null
+  accomplishments: CvAccomplishment[]
+  taxonomyHits: CvTaxonomyHit[]
+  recommendations: CvRecommendation[]
+}) {
+  const hasSemantic = !!(semanticMatch && typeof semanticMatch.overall === 'number')
+  const hasAccomplishments = accomplishments.length > 0
+  const hasTaxonomy = taxonomyHits.length > 0
+  const hasRecommendations = recommendations.length > 0
+
+  if (!hasSemantic && !hasAccomplishments && !hasTaxonomy && !hasRecommendations) return null
+
+  const topAccomplishments = accomplishments.slice(0, 3)
+  const clusterSummary = Array.from(new Set(taxonomyHits.map((hit) => hit.cluster || hit.category))).filter(Boolean)
+  const recommendationList = recommendations.slice(0, 3)
+
+  return (
+    <div className="card space-y-4 p-6">
+      <div className="flex items-center justify-between">
+        <h2 className="flex items-center text-xl font-bold text-foreground">
+          <Info className="mr-2 h-5 w-5 text-primary" aria-hidden="true" />
+          Advanced Insights
+        </h2>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">New</span>
+      </div>
+
+      {hasSemantic && (
+        <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+          <p className="text-sm font-semibold text-foreground">Semantic similarity</p>
+          <p className="text-2xl font-bold text-primary">
+            {semanticMatch?.overall !== undefined && semanticMatch?.overall !== null
+              ? normalizePercent(semanticMatch.overall)
+              : 'N/A'}
+          </p>
+          {semanticMatch?.highlights?.length ? (
+            <p className="text-xs text-muted-foreground">
+              Shared concepts: {semanticMatch.highlights.slice(0, 5).join(', ')}
+            </p>
+          ) : null}
+        </div>
+      )}
+
+      {hasAccomplishments && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-foreground">Notable accomplishments</p>
+          <div className="space-y-2">
+            {topAccomplishments.map((item, index) => (
+              <div key={`${item.snippet}-${index}`} className="rounded-md bg-muted/30 p-3 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-foreground">{item.type.replace(/_/g, ' ')}</span>
+                  <span className="text-primary font-semibold">{Math.round(item.score * 100)}%</span>
+                </div>
+                <p className="mt-1 leading-relaxed">{item.snippet}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {hasTaxonomy && (
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-foreground">Taxonomy alignment</p>
+          <p className="text-xs text-muted-foreground">
+            Matched clusters: {clusterSummary.length ? clusterSummary.join(', ') : 'N/A'}
+          </p>
+        </div>
+      )}
+
+      {hasRecommendations && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-foreground">Suggested opportunities</p>
+          <div className="space-y-2">
+            {recommendationList.map((rec) => (
+              <div key={rec.target_id} className="rounded-md border border-dashed border-border/60 p-3">
+                <p className="text-sm font-medium text-foreground">{rec.title}</p>
+                <p className="text-xs text-muted-foreground">{rec.location ?? 'Location flexible'}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Score: {Math.round(rec.score * 100)}%
+                  {rec.rationale?.length ? ` · ${rec.rationale.slice(0, 3).join(', ')}` : ''}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 export default function AtsAnalysisSummary({
   data,
   className,
@@ -684,6 +874,21 @@ export default function AtsAnalysisSummary({
   headerSlot,
 }: AtsAnalysisSummaryProps) {
   const { basicInfo, experience, skills, jobFit, textPreview } = data
+  const derivedSemanticMatch =
+    data.semanticMatch ??
+    (jobFit?.semanticScore !== null && jobFit?.semanticScore !== undefined
+      ? {
+          overall: jobFit.semanticScore,
+          components: { hybrid: jobFit.semanticScore ?? null },
+          method: 'hybrid',
+          highlights: jobFit.semanticNotes
+            ? jobFit.semanticNotes.split(',').map((item) => item.trim()).filter(Boolean)
+            : [],
+        }
+      : null)
+  const accomplishments = data.accomplishments ?? []
+  const taxonomyHits = data.taxonomyHits ?? []
+  const recommendations = data.recommendations ?? []
   const hasMatchScore = typeof jobFit?.matchScore === 'number'
   const isJobFitLoading = jobFitLoading && !hasMatchScore
   const SCORE_BREAKDOWN_LABELS = [
@@ -788,7 +993,7 @@ export default function AtsAnalysisSummary({
                 {experience.educationLevel && (
                   <div className="rounded-xl bg-accent/5 p-4">
                     <p className="mb-1 text-xs uppercase tracking-wide text-accent/80">Education</p>
-                    <p className="text-lg font-semibold text-accent capitalize">{experience.educationLevel}</p>
+                    <p className="text-lg font-semibold text-accent">{formatEducationLevel(experience.educationLevel) ?? experience.educationLevel}</p>
                   </div>
                 )}
                 {experience.keywords && experience.keywords.length > 0 && (
@@ -1027,6 +1232,15 @@ export default function AtsAnalysisSummary({
               </>
             )}
           </div>
+
+          <AdvancedInsightsCard
+            semanticMatch={derivedSemanticMatch}
+            accomplishments={accomplishments}
+            taxonomyHits={taxonomyHits}
+            recommendations={recommendations}
+          />
+
+          <BackendJobFitDebugPanel meta={data.jobFit?.rawBackendMeta} />
 
           {experience?.keywords && experience.keywords.length > 0 && (
             <div className="card p-6 space-y-4">
