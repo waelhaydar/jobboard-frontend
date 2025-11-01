@@ -48,11 +48,11 @@ export default function HeroSection({
       style={{ backgroundImage: "url('/Hero-emp.png')", backgroundSize: 'cover', backgroundPosition: 'center' }}
       aria-label="Hero section"
     >
-      <div className="absolute inset-0 bg-black/40 z-0" aria-hidden="true" />
+     
 
       <div className="absolute inset-0 z-10 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary/25 via-transparent to-secondary/20 mix-blend-screen" aria-hidden="true" />
-      </div>
+       <div className="absolute inset-0 bg-gradient-to-tr from-secondary/25 via-transparent to-secondary/20 mix-blend-screen" aria-hidden="true" />
+      </div> 
 
       <div
         className="relative max-w-7xl w-full px-6 md:px-8 z-20"

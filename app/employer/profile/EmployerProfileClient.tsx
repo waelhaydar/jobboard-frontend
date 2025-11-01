@@ -8,7 +8,6 @@ interface Employer {
   companyName: string
   email: string
   imageUrl?: string | null
-  about?: string | null
   companyDescription?: string | null
   website?: string | null
   phone?: string | null

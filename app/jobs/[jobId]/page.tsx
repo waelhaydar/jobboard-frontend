@@ -50,8 +50,7 @@ export default async function JobPage({ params }: JobPageProps) {
             companyName: true,
             email: true,
             imageUrl: true,
-            about: true,
-            companyDescription: true,
+                        companyDescription: true,
             approved: true
           }
         }
@@ -108,8 +107,7 @@ export default async function JobPage({ params }: JobPageProps) {
               companyName: true,
               email: true,
               imageUrl: true,
-              about: true,
-              companyDescription: true,
+                            companyDescription: true,
               approved: true
             }
           }
@@ -174,8 +172,7 @@ export default async function JobPage({ params }: JobPageProps) {
                   companyName: true,
                   email: true,
                   imageUrl: true,
-                  about: true,
-                  companyDescription: true,
+                                    companyDescription: true,
                   approved: true
                 }
               }

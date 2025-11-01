@@ -24,7 +24,6 @@ export default async function EmployerProfile() {
       email: true,
       approved: true,
       imageUrl: true,
-      about: true,
       companyDescription: true,
       website: true,
       phone: true,

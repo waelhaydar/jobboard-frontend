@@ -13,43 +13,72 @@ export default async function AdminCandidatesPage() {
     redirect('/auth/login')
   }
 
-  const candidates = await prisma.candidate.findMany()
+  const candidates = await prisma.candidate.findMany({
+    orderBy: { createdAt: 'desc' },
+  })
 
   return (
-    <div className="flex min-h-screen w-full bg-gray-900">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40 lg:flex-row">
       <AdminSidebar currentPath="/admin/candidates" />
 
-      {/* Main Content */}
-      <main className="flex-1 p-6">
-        <h1 className="text-3xl font-bold text-white mb-6">Candidates Management</h1>
+      <main className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-foreground">Candidates</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Manage candidate accounts, review resumes, and keep contact details up to date.
+          </p>
+        </div>
 
-        <section className="mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">All Candidates</h2>
-          <div className="bg-gray-800 shadow-md rounded-lg overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-600">
-              <thead className="bg-gray-700">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Name</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Resume</th>
-                </tr>
-              </thead>
-              <tbody className="bg-gray-800 divide-y divide-gray-600">
-                {candidates.map((candidate) => (
-                  <tr key={candidate.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{candidate.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{candidate.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{candidate.email}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-blue-400 hover:underline"><a href={candidate.resumeUrl || '#'} target="_blank" rel="noopener noreferrer">View Resume</a></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {candidates.length === 0 && (
-              <p className="text-gray-400 p-4">No candidates found.</p>
-            )}
+        <section className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+          <div className="border-b border-border px-6 py-4">
+            <h2 className="text-lg font-semibold text-foreground">All candidates</h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Total candidates: {candidates.length}
+            </p>
           </div>
+          {candidates.length === 0 ? (
+            <p className="px-6 py-8 text-sm text-muted-foreground">No candidates found.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-border text-sm">
+                <thead className="bg-muted/80 text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="px-6 py-3 text-left font-semibold">ID</th>
+                    <th className="px-6 py-3 text-left font-semibold">Name</th>
+                    <th className="px-6 py-3 text-left font-semibold">Email</th>
+                    <th className="px-6 py-3 text-left font-semibold">Resume</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border bg-card">
+                  {candidates.map((candidate) => (
+                    <tr key={candidate.id} className="hover:bg-muted/60 transition-colors">
+                      <td className="px-6 py-4 text-sm font-medium text-foreground">{candidate.id}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                        {candidate.name ?? '—'}
+                      </td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                        {candidate.email ?? '—'}
+                      </td>
+                      <td className="px-6 py-4 text-sm">
+                        {candidate.resumeUrl ? (
+                          <a
+                            href={candidate.resumeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline"
+                          >
+                            View resume
+                          </a>
+                        ) : (
+                          <span className="text-muted-foreground">Not uploaded</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </main>
     </div>

@@ -45,7 +45,6 @@ model Employer {
   approved         Boolean        @default(false)
   createdAt        DateTime       @default(now())
   imageUrl         String?
-  about            String?
   companyDescription String?
   website          String?
   phone            String?

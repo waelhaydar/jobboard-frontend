@@ -13,29 +13,71 @@ export default async function AdminEmployersPage() {
     redirect('/auth/login')
   }
 
-  const employers = await prisma.employer.findMany()
+  const employers = await prisma.employer.findMany({
+    orderBy: { createdAt: 'desc' },
+  })
 
   return (
-    <div className="flex min-h-screen w-full bg-gray-900">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40 lg:flex-row">
       <AdminSidebar currentPath="/admin/employers" />
 
-      {/* Main Content */}
-      <main className="flex-1 p-6">
-        <h1 className="text-3xl font-bold text-white mb-6">All Employers</h1>
+      <main className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-foreground">Employers</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Overview of every employer account currently registered on the platform.
+          </p>
+        </div>
 
         {employers.length === 0 ? (
-          <p className="text-gray-400 p-4 bg-gray-800 rounded-lg shadow-md mt-4">No employers found.</p>
+          <p className="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground shadow-sm">
+            No employers found.
+          </p>
         ) : (
-          <ul className="bg-gray-800 shadow-md rounded-lg divide-y divide-gray-600">
-            {employers.map(employer => (
-              <li key={employer.id} className="p-4 flex items-center justify-between">
-                <div>
-                  <strong className="text-white">{employer.companyName}</strong>
-                  <div className="text-sm text-gray-300">{employer.email}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="rounded-xl border border-border bg-card shadow-sm">
+            <table className="min-w-full divide-y divide-border text-sm">
+              <thead className="bg-muted/80 text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold">Company</th>
+                  <th className="px-4 py-3 text-left font-semibold">Industry</th>
+                  <th className="px-4 py-3 text-left font-semibold">Email</th>
+                  <th className="px-4 py-3 text-left font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border bg-card">
+                {employers.map((employer) => (
+                  <tr key={employer.id} className="hover:bg-muted/60 transition-colors">
+                    <td className="px-4 py-4">
+                      <a
+                        href={`/admin/employers/${employer.id}`}
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        {employer.companyName}
+                      </a>
+                      <p className="text-xs text-muted-foreground">
+                        Joined {new Date(employer.createdAt).toLocaleDateString()}
+                      </p>
+                    </td>
+                    <td className="px-4 py-4 text-sm text-muted-foreground">
+                      {employer.industry ?? '—'}
+                    </td>
+                    <td className="px-4 py-4 text-sm text-muted-foreground">{employer.email}</td>
+                    <td className="px-4 py-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          employer.approved
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-amber-100 text-amber-700'
+                        }`}
+                      >
+                        {employer.approved ? 'Approved' : 'Pending'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </main>
     </div>

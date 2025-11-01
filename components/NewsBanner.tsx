@@ -6,9 +6,22 @@ interface NewsItem {
   content: string
   displayPosition: string
   imageUrl?: string
+  targetAudience?: 'ALL' | 'CANDIDATES' | 'EMPLOYERS'
 }
 
-export default function NewsBanner() {
+type Audience = 'ALL' | 'CANDIDATES' | 'EMPLOYERS'
+
+interface NewsBannerProps {
+  audience?: Audience
+}
+
+const buildNewsUrl = (audience: Audience) => {
+  const params = new URLSearchParams()
+  params.set('audience', audience)
+  return `/api/news?${params.toString()}`
+}
+
+export default function NewsBanner({ audience = 'ALL' }: NewsBannerProps) {
   const [newsItems, setNewsItems] = useState<NewsItem[]>([])
   const [currentNewsIndex, setCurrentNewsIndex] = useState(0)
 
@@ -26,7 +39,7 @@ export default function NewsBanner() {
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const res = await fetch('/api/news')
+        const res = await fetch(buildNewsUrl(audience), { cache: 'no-store' })
         const data = await res.json()
         if (!Array.isArray(data)) {
           setNewsItems([])
@@ -58,7 +71,7 @@ export default function NewsBanner() {
     }, 10000) // Change news every 10 seconds
 
     return () => clearInterval(interval)
-  }, [])
+  }, [audience])
 
   useEffect(() => {
     if (newsItems.length === 0) {

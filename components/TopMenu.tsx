@@ -128,14 +128,16 @@ const TopMenu: React.FC<TopMenuProps> = ({
         </div>
 
         {/* Mobile Menu Button */}
+        <div className="md:hidden flex items-center gap-4">
           <button
             type="button"
             onClick={toggleMobileMenu}
-            className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors duration-200"
+            className="p-2 rounded-lg hover:bg-muted transition-colors duration-200"
             aria-label="Toggle mobile menu"
           >
-          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
 
         {/* User Actions */}
         <div className="flex items-center gap-4">
@@ -164,37 +166,76 @@ const TopMenu: React.FC<TopMenuProps> = ({
       </div>
 
       {/* Mobile Menu Overlay */}
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-            onClick={closeMobileMenu}
-          />
+      <div className={`fixed inset-0 z-60 md:hidden transition-opacity duration-300 ${isMobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}>
+        {/* Backdrop */}
+        <div
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          onClick={closeMobileMenu}
+        />
 
-          {/* Menu Panel */}
-          <div className="absolute top-0 left-0 right-0 bg-card border-b border-border shadow-lg transform transition-transform duration-300 ease-in-out">
-            <div className="max-w-7xl mx-auto px-4 py-6">
-              {/* Mobile Navigation Items */}
-              <nav className="flex flex-col space-y-4">
-                {navigationItems.map((item) => (
-                  <NavigationItem
-                    key={`${item.href}-${item.label}-mobile`}
-                    href={item.href}
-                    label={item.label}
-                    isLogo={item.isLogo}
-                    onAccessDenied={() => {
-                      showAccessDenied()
-                      closeMobileMenu()
-                    }}
-                    className="w-full justify-start py-3 px-4 rounded-lg hover:bg-muted transition-colors duration-200"
-                  />
-                ))}
-              </nav>
+        {/* Menu Panel */}
+        <div className={`absolute top-0 left-0 bottom-0 w-80 bg-card border-r border-border shadow-lg transform transition-transform duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+          <div className="flex flex-col h-full">
+            {/* Close Button */}
+            <div className="flex justify-end p-4">
+              <button
+                type="button"
+                onClick={closeMobileMenu}
+                className="p-2 rounded-lg hover:bg-muted transition-colors duration-200"
+                aria-label="Close mobile menu"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            {/* Mobile Navigation Items */}
+            <nav className="flex flex-col space-y-4 px-4 pb-6">
+              {navigationItems.map((item) => (
+                <NavigationItem
+                  key={`${item.href}-${item.label}-mobile`}
+                  href={item.href}
+                  label={item.label}
+                  isLogo={item.isLogo}
+                  onAccessDenied={() => {
+                    showAccessDenied()
+                    closeMobileMenu()
+                  }}
+                  onClick={closeMobileMenu}
+                  className="w-full justify-start py-3 px-4 rounded-lg hover:bg-muted transition-colors duration-200"
+                />
+              ))}
+            </nav>
+
+            {/* Mobile User Actions */}
+            <div className="mt-auto px-4 pb-6 pt-4 border-t border-border">
+              {isSignedIn ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleLogout()
+                    closeMobileMenu()
+                  }}
+                  disabled={isLoggingOut}
+                  className="w-full btn btn-md btn-destructive"
+                >
+                  {isLoggingOut ? 'Logging out...' : 'Logout'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenModal()
+                    closeMobileMenu()
+                  }}
+                  className="w-full btn btn-md btn-primary"
+                >
+                  Sign In
+                </button>
+              )}
             </div>
           </div>
         </div>
-      )}
+      </div>
     </>
   )
 }

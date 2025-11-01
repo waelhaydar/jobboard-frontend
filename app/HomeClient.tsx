@@ -1,7 +1,7 @@
 // app/HomeClient.tsx
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import Link from 'next/link'
 import JoinEmployerModal from '../components/JoinEmployerModal'
 import { Briefcase, Building2, Users, ArrowRight } from 'lucide-react'
@@ -9,11 +9,13 @@ import dynamic from 'next/dynamic'
 import HeroSection from '../components/HeroSection'
 import { motion, useReducedMotion, Variants } from 'framer-motion'
 import PaidAdCard from '../components/PaidAdCard'
-import paidAdsData from '../temp_paid_ads.json'
 
 
 // Lazy-load NewsBanner to reduce above-the-fold work
-const NewsBanner = dynamic(() => import('../components/NewsBanner'), { ssr: false, loading: () => null })
+const NewsBanner = dynamic(() => import('../components/NewsBanner'), {
+  ssr: false,
+  loading: () => null,
+})
 
 const JobCard = dynamic(() => import('../components/JobCard'), {
   loading: () => (
@@ -32,6 +34,12 @@ interface HomeClientProps {
   totalCandidates: number
   isEmployer: boolean
   isSignedIn: boolean
+  paidAds?: Array<{
+    id: number
+    title: string
+    content?: string | null
+    imageUrl?: string | null
+  }>
 }
 
 export default function HomeClient({
@@ -40,10 +48,13 @@ export default function HomeClient({
   totalEmployers = 0,
   totalCandidates = 0,
   isEmployer = false,
-  isSignedIn = false
+  isSignedIn = false,
+  paidAds = [],
 }: HomeClientProps) {
   const [isJoinEmployerModalOpen, setIsJoinEmployerModalOpen] = useState(false)
   const prefersReducedMotion = useReducedMotion()
+  const newsAudience: 'ALL' | 'CANDIDATES' | 'EMPLOYERS' =
+    isEmployer ? 'EMPLOYERS' : isSignedIn ? 'CANDIDATES' : 'ALL'
 
   const statsMotionProps = prefersReducedMotion
     ? { initial: false }
@@ -114,7 +125,7 @@ export default function HomeClient({
       {/* News Section */}
       <section className="py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <NewsBanner />
+          <NewsBanner audience={newsAudience} />
         </div>
       </section>
 
@@ -142,9 +153,8 @@ export default function HomeClient({
               variants={prefersReducedMotion ? undefined : gridVariants}
             >
               {jobs.map((job, index) => (
-                <>
+                <Fragment key={job.id}>
                   <motion.div
-                    key={job.id}
                     custom={index}
                     variants={prefersReducedMotion ? undefined : jobCardVariants}
                     {...(!prefersReducedMotion && {
@@ -155,10 +165,10 @@ export default function HomeClient({
                   >
                     <JobCard job={job} />
                   </motion.div>
-                  {index === 0 && (
+                  {index === 0 && paidAds.length > 0 && (
                     <motion.div
-                      key="paid-ad-card"
-                      custom={-1} // Use a distinct custom value for the paid ad card
+                      key={`paid-ad-${paidAds[0].id}`}
+                      custom={-1}
                       variants={prefersReducedMotion ? undefined : jobCardVariants}
                       {...(!prefersReducedMotion && {
                         whileHover: { y: -8, scale: 1.02 },
@@ -166,10 +176,10 @@ export default function HomeClient({
                       })}
                       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                     >
-                      <PaidAdCard ad={paidAdsData[0]} />
+                      <PaidAdCard ad={paidAds[0]} />
                     </motion.div>
                   )}
-                </>
+                </Fragment>
               ))}
             </motion.div>
           ) : (

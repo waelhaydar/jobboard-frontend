@@ -11,6 +11,7 @@ interface LinkGuardProps {
   className?: string
   onAccessDenied?: () => void
   disabledClassName?: string
+  onClick?: () => void
 }
 
 export default function LinkGuard({
@@ -18,7 +19,8 @@ export default function LinkGuard({
   children,
   className = '',
   onAccessDenied,
-  disabledClassName = 'opacity-50 cursor-not-allowed pointer-events-none'
+  disabledClassName = 'opacity-50 cursor-not-allowed pointer-events-none',
+  onClick
 }: LinkGuardProps) {
   const { isInApplicationForm } = useApplicationForm()
   const pathname = usePathname()
@@ -35,9 +37,12 @@ export default function LinkGuard({
       }
       return false
     }
+    if (onClick) {
+      onClick()
+    }
     // Removed old preloader show/hide logic
     return true
-  }, [isInApplicationForm, onAccessDenied])
+  }, [isInApplicationForm, onAccessDenied, onClick])
 
   useEffect(() => {
     // Removed old preloader hide logic

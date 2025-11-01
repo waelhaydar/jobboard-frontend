@@ -13,33 +13,55 @@ export default async function AdminJobsPage() {
     redirect('/auth/login')
   }
 
-  const jobs = await prisma.job.findMany({ include: { employer: true } })
+  const jobs = await prisma.job.findMany({
+    include: { employer: true },
+    orderBy: { createdAt: 'desc' },
+  })
 
   return (
-    <div className="flex min-h-screen w-full bg-gray-900">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40 lg:flex-row">
       <AdminSidebar currentPath="/admin/jobs" />
 
-      {/* Main Content */}
-      <main className="flex-1 p-6">
-        <h1 className="text-3xl font-bold text-white mb-6">All Job Posts</h1>
+      <main className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-foreground">Job posts</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Track every job listing across employers and monitor fresh postings.
+          </p>
+        </div>
 
         {jobs.length === 0 ? (
-          <p className="text-gray-400 p-4 bg-gray-800 rounded-lg shadow-md mt-4">No job posts found.</p>
+          <p className="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground shadow-sm">
+            No job posts found.
+          </p>
         ) : (
-          <ul className="bg-gray-800 shadow-md rounded-lg divide-y divide-gray-600">
-            {jobs.map(job => (
-              <li key={job.id} className="p-4 flex items-center justify-between">
-                <div>
-                  <strong className="text-white">{job.title}</strong> by <span className="text-blue-400">{job.employer?.companyName}</span>
-                  <div className="text-sm text-gray-300 mt-1">{job.description.split('\n\n')[0]}</div>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="rounded-xl border border-border bg-card shadow-sm">
+            <ul className="divide-y divide-border">
+              {jobs.map((job) => (
+                <li key={job.id} className="p-6 hover:bg-muted/60 transition-colors">
+                  <div className="flex flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-lg font-semibold text-foreground">{job.title}</span>
+                      <span className="text-sm text-muted-foreground">
+                        • {job.location} • posted {new Date(job.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Employer:{' '}
+                      <span className="text-foreground font-medium">
+                        {job.employer?.companyName ?? 'Unknown employer'}
+                      </span>
+                    </p>
+                    <p className="text-sm text-muted-foreground line-clamp-2">
+                      {job.description.split('\n\n')[0]}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </main>
     </div>
   )
 }
-
-// ...existing code ...

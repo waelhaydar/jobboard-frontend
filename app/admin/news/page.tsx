@@ -41,34 +41,37 @@ const defaultFormState: NewsFormState = {
   imageUrl: '',
   active: false,
   expiresAt: '',
-}
+};
 
 const formatDateTimeLocal = (value: string | null) => {
-  if (!value) return ''
-  const date = new Date(value)
-  const tzOffset = date.getTimezoneOffset() * 60000
-  return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16)
-}
+  if (!value) return '';
+  const date = new Date(value);
+  const tzOffset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - tzOffset).toISOString().slice(0, 16);
+};
+
+const inputClasses = 'w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground focus:border-primary focus:outline-none';
+const selectClasses = inputClasses;
 
 export default function AdminNewsPage() {
-  const [successMessage, setSuccessMessage] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [newsItems, setNewsItems] = useState<NewsItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [editingItem, setEditingItem] = useState<NewsItem | null>(null)
-  const [isEditing, setIsEditing] = useState(false)
-  const [formValues, setFormValues] = useState<NewsFormState>(defaultFormState)
-  const [isImageUploading, setIsImageUploading] = useState(false)
-  const [imageUploadError, setImageUploadError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [newsItems, setNewsItems] = useState<NewsItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [editingItem, setEditingItem] = useState<NewsItem | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [formValues, setFormValues] = useState<NewsFormState>(defaultFormState);
+  const [isImageUploading, setIsImageUploading] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState('');
 
   const resetForm = () => {
-    setFormValues(defaultFormState)
-    setImageUploadError('')
-    setIsImageUploading(false)
-    setEditingItem(null)
-    setIsEditing(false)
-  }
+    setFormValues(defaultFormState);
+    setImageUploadError('');
+    setIsImageUploading(false);
+    setEditingItem(null);
+    setIsEditing(false);
+  };
 
   const buildPayload = () => ({
     title: formValues.title.trim(),
@@ -80,16 +83,15 @@ export default function AdminNewsPage() {
     imageUrl: formValues.imageUrl.trim() || null,
     active: formValues.active,
     expiresAt: formValues.expiresAt || null,
-  })
+  });
 
   const getTokenFromCookie = () => {
     return document.cookie
       .split('; ')
-      .find(row => row.startsWith('token='))
+      .find((row) => row.startsWith('token='))
       ?.split('=')[1];
   };
 
-  // Fetch existing news items on component mount
   useEffect(() => {
     const fetchNewsItems = async () => {
       try {
@@ -98,7 +100,7 @@ export default function AdminNewsPage() {
         const response = await fetch('/api/admin/news', {
           headers: {
             'Content-Type': 'application/json',
-            ...(token && { 'Authorization': `Bearer ${token}` }),
+            ...(token && { Authorization: `Bearer ${token}` }),
           },
           credentials: 'include',
         });
@@ -138,7 +140,7 @@ export default function AdminNewsPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
+          ...(token && { Authorization: `Bearer ${token}` }),
         },
         credentials: 'include',
         body: JSON.stringify(payload),
@@ -162,7 +164,7 @@ export default function AdminNewsPage() {
   };
 
   const handleEdit = (item: NewsItem) => {
-    setEditingItem(item)
+    setEditingItem(item);
     setFormValues({
       title: item.title,
       category: item.category ?? '',
@@ -173,16 +175,16 @@ export default function AdminNewsPage() {
       imageUrl: item.imageUrl ?? '',
       active: item.active,
       expiresAt: formatDateTimeLocal(item.expiresAt),
-    })
-    setImageUploadError('')
-    setErrorMessage('')
-    setSuccessMessage('')
-    setIsEditing(true)
-  }
+    });
+    setImageUploadError('');
+    setErrorMessage('');
+    setSuccessMessage('');
+    setIsEditing(true);
+  };
 
   const handleCancelEdit = () => {
-    resetForm()
-  }
+    resetForm();
+  };
 
   const handleUpdate = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -199,7 +201,7 @@ export default function AdminNewsPage() {
         ...buildPayload(),
       };
       payload.expiresAt = payload.expiresAt ? new Date(payload.expiresAt).toISOString() : null;
-   
+
       if (payload.displayPosition === 'PAID_AD' && !payload.imageUrl) {
         setErrorMessage('Sponsored ads require an image. Please upload a file or provide an image URL.');
         setIsSubmitting(false);
@@ -210,7 +212,7 @@ export default function AdminNewsPage() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          ...(token && { 'Authorization': `Bearer ${token}` }),
+          ...(token && { Authorization: `Bearer ${token}` }),
         },
         credentials: 'include',
         body: JSON.stringify(payload),
@@ -234,22 +236,22 @@ export default function AdminNewsPage() {
   };
 
   const handleImageFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
+    const file = event.target.files?.[0];
+    if (!file) return;
 
     if (file.size > 5 * 1024 * 1024) {
-      setImageUploadError('Please upload an image smaller than 5MB.')
-      event.target.value = ''
-      return
+      setImageUploadError('Please upload an image smaller than 5MB.');
+      event.target.value = '';
+      return;
     }
 
-    setIsImageUploading(true)
-    setImageUploadError('')
+    setIsImageUploading(true);
+    setImageUploadError('');
 
     try {
-      const token = getTokenFromCookie()
-      const uploadData = new FormData()
-      uploadData.append('image', file)
+      const token = getTokenFromCookie();
+      const uploadData = new FormData();
+      uploadData.append('image', file);
 
       const response = await fetch('/api/admin/news/upload', {
         method: 'POST',
@@ -258,24 +260,24 @@ export default function AdminNewsPage() {
         },
         credentials: 'include',
         body: uploadData,
-      })
+      });
 
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}))
-        throw new Error(data.message || 'Failed to upload image')
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.message || 'Failed to upload image');
       }
 
-      const data = await response.json()
-      setFormValues(prev => ({ ...prev, imageUrl: data.url }))
-      setSuccessMessage('Image uploaded successfully')
-      setErrorMessage('')
+      const data = await response.json();
+      setFormValues((prev) => ({ ...prev, imageUrl: data.url }));
+      setSuccessMessage('Image uploaded successfully');
+      setErrorMessage('');
     } catch (error: any) {
-      setImageUploadError(error?.message || 'Failed to upload image')
+      setImageUploadError(error?.message || 'Failed to upload image');
     } finally {
-      setIsImageUploading(false)
-      event.target.value = ''
+      setIsImageUploading(false);
+      event.target.value = '';
     }
-  }
+  };
 
   const handleDelete = async (id: number) => {
     if (!confirm('Are you sure you want to delete this news item?')) {
@@ -293,14 +295,13 @@ export default function AdminNewsPage() {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ id }),
       });
 
       if (response.ok) {
         setSuccessMessage('News item deleted successfully');
-        // Refresh the page to show the updated list
         setTimeout(() => {
           window.location.reload();
         }, 1500);
@@ -316,114 +317,148 @@ export default function AdminNewsPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-gray-900">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40 lg:flex-row">
       <AdminSidebar currentPath="/admin/news" />
 
-      {/* Main Content */}
-      <main className="flex-1 p-6">
-        <h1 className="text-3xl font-bold text-white mb-6">Manage News Items</h1>
+      <main className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-foreground">Manage news items</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Publish announcements, manage sponsored placements, and keep the job board fresh.
+          </p>
+        </div>
 
         {successMessage && (
-          <div className="bg-green-900 border border-green-400 text-green-300 px-4 py-3 rounded relative mb-4" role="alert">
-            <strong className="font-bold">Success!</strong>
-            <span className="block sm:inline"> {successMessage}</span>
+          <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="alert">
+            <strong className="font-semibold">Success:</strong>
+            <span className="ml-1 align-middle">{successMessage}</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="bg-red-900 border border-red-400 text-red-300 px-4 py-3 rounded relative mb-4" role="alert">
-            <strong className="font-bold">Error!</strong>
-            <span className="block sm:inline"> {errorMessage}</span>
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            <strong className="font-semibold">Error:</strong>
+            <span className="ml-1 align-middle">{errorMessage}</span>
           </div>
         )}
 
-        {/* News Item Form */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">{isEditing ? 'Edit News Item' : 'Publish New News Item'}</h2>
+        <section className="mb-8 rounded-xl border border-border bg-card p-6 shadow-sm">
+          <h2 className="text-xl font-semibold text-foreground mb-4">
+            {isEditing ? 'Edit news item' : 'Publish new news item'}
+          </h2>
           <form onSubmit={isEditing ? handleUpdate : handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="title" className="block text-white text-sm font-bold mb-2">Title:</label>
+              <label htmlFor="title" className="block text-sm font-medium text-foreground mb-1">
+                Title
+              </label>
               <input
                 type="text"
                 id="title"
                 name="title"
                 value={formValues.title}
-                onChange={(e) => setFormValues(prev => ({ ...prev, title: e.target.value }))}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
+                onChange={(event) => setFormValues((prev) => ({ ...prev, title: event.target.value }))}
+                className={inputClasses}
                 required
               />
             </div>
             <div>
-              <label htmlFor="category" className="block text-white text-sm font-bold mb-2">Category:</label>
+              <label htmlFor="category" className="block text-sm font-medium text-foreground mb-1">
+                Category
+              </label>
               <input
                 type="text"
                 id="category"
                 name="category"
                 value={formValues.category}
-                onChange={(e) => setFormValues(prev => ({ ...prev, category: e.target.value }))}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
+                onChange={(event) => setFormValues((prev) => ({ ...prev, category: event.target.value }))}
+                className={inputClasses}
               />
             </div>
             <div>
-              <label htmlFor="content" className="block text-white text-sm font-bold mb-2">Content:</label>
+              <label htmlFor="content" className="block text-sm font-medium text-foreground mb-1">
+                Content
+              </label>
               <textarea
                 id="content"
                 name="content"
                 value={formValues.content}
-                onChange={(e) => setFormValues(prev => ({ ...prev, content: e.target.value }))}
+                onChange={(event) => setFormValues((prev) => ({ ...prev, content: event.target.value }))}
                 rows={5}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
+                className={`${inputClasses} resize-y`}
                 required
-              ></textarea>
+              />
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label htmlFor="priority" className="block text-sm font-medium text-foreground mb-1">
+                  Priority
+                </label>
+                <select
+                  id="priority"
+                  name="priority"
+                  value={formValues.priority}
+                  onChange={(event) => setFormValues((prev) => ({ ...prev, priority: event.target.value }))}
+                  className={selectClasses}
+                  required
+                >
+                  <option value="HIGH">High</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="LOW">Low</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="targetAudience" className="block text-sm font-medium text-foreground mb-1">
+                  Target audience
+                </label>
+                <select
+                  id="targetAudience"
+                  name="targetAudience"
+                  value={formValues.targetAudience}
+                  onChange={(event) => setFormValues((prev) => ({ ...prev, targetAudience: event.target.value }))}
+                  className={selectClasses}
+                  required
+                >
+                  <option value="ALL">All users</option>
+                  <option value="CANDIDATES">Candidates</option>
+                  <option value="EMPLOYERS">Employers</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="displayPosition" className="block text-sm font-medium text-foreground mb-1">
+                  Display position
+                </label>
+                <select
+                  id="displayPosition"
+                  name="displayPosition"
+                  value={formValues.displayPosition}
+                  onChange={(event) => setFormValues((prev) => ({ ...prev, displayPosition: event.target.value }))}
+                  className={selectClasses}
+                  required
+                >
+                  <option value="BANNER">Banner</option>
+                  <option value="SIDEBAR">Sidebar</option>
+                  <option value="MODAL">Modal</option>
+                  <option value="PAID_AD">Paid ad (home jobs grid)</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="expiresAt" className="block text-sm font-medium text-foreground mb-1">
+                  Expires at (optional)
+                </label>
+                <input
+                  type="datetime-local"
+                  id="expiresAt"
+                  name="expiresAt"
+                  value={formValues.expiresAt}
+                  onChange={(event) => setFormValues((prev) => ({ ...prev, expiresAt: event.target.value }))}
+                  className={inputClasses}
+                />
+              </div>
             </div>
             <div>
-              <label htmlFor="priority" className="block text-white text-sm font-bold mb-2">Priority:</label>
-              <select
-                id="priority"
-                name="priority"
-                value={formValues.priority}
-                onChange={(e) => setFormValues(prev => ({ ...prev, priority: e.target.value }))}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
-                required
-              >
-                <option value="HIGH">High</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="LOW">Low</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="targetAudience" className="block text-white text-sm font-bold mb-2">Target Audience:</label>
-              <select
-                id="targetAudience"
-                name="targetAudience"
-                value={formValues.targetAudience}
-                onChange={(e) => setFormValues(prev => ({ ...prev, targetAudience: e.target.value }))}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
-                required
-              >
-                <option value="ALL">ALL</option>
-                <option value="CANDIDATES">CANDIDATES</option>
-                <option value="EMPLOYERS">EMPLOYERS</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="displayPosition" className="block text-white text-sm font-bold mb-2">Display Position:</label>
-              <select
-                id="displayPosition"
-                name="displayPosition"
-                value={formValues.displayPosition}
-                onChange={(e) => setFormValues(prev => ({ ...prev, displayPosition: e.target.value }))}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
-                required
-              >
-                <option value="BANNER">BANNER</option>
-                <option value="SIDEBAR">SIDEBAR</option>
-                <option value="MODAL">MODAL</option>
-                <option value="PAID_AD">PAID AD (Home Jobs Grid)</option>
-              </select>
-            </div>
-            <div>
-              <label htmlFor="imageFile" className="block text-white text-sm font-bold mb-2">Upload Image:</label>
+              <label htmlFor="imageFile" className="block text-sm font-medium text-foreground mb-1">
+                Upload image
+              </label>
               <input
                 type="file"
                 id="imageFile"
@@ -431,124 +466,116 @@ export default function AdminNewsPage() {
                 accept="image/*"
                 onChange={handleImageFileChange}
                 disabled={isImageUploading}
-                className="w-full text-sm text-white"
+                className="w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-2 file:text-foreground hover:file:bg-muted/80"
               />
-              {isImageUploading && <p className="mt-1 text-xs text-gray-300">Uploading image...</p>}
-              {imageUploadError && <p className="mt-1 text-xs text-red-300">{imageUploadError}</p>}
+              {isImageUploading && <p className="mt-1 text-xs text-muted-foreground">Uploading image...</p>}
+              {imageUploadError && <p className="mt-1 text-xs text-red-600">{imageUploadError}</p>}
             </div>
             <div>
-              <label htmlFor="imageUrl" className="block text-white text-sm font-bold mb-2">Image URL:</label>
+              <label htmlFor="imageUrl" className="block text-sm font-medium text-foreground mb-1">
+                Image URL
+              </label>
               <input
                 type="text"
                 id="imageUrl"
                 name="imageUrl"
                 value={formValues.imageUrl}
-                onChange={(e) => setFormValues(prev => ({ ...prev, imageUrl: e.target.value }))}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
+                onChange={(event) => setFormValues((prev) => ({ ...prev, imageUrl: event.target.value }))}
+                className={inputClasses}
               />
               {formValues.imageUrl && (
-                <div className="mt-2 space-y-1 text-xs text-gray-300">
-                  <span className="font-semibold text-white">Current image URL:</span>
-                  <p className="break-all">{formValues.imageUrl}</p>
-                  <div className="mt-2">
-                    <img
-                      src={formValues.imageUrl}
-                      alt="News visual preview"
-                      className="max-h-40 rounded border border-gray-700 object-cover"
-                    />
+                <div className="mt-3 space-y-2 text-xs text-muted-foreground">
+                  <p className="font-medium text-foreground">Current image preview:</p>
+                  <div className="overflow-hidden rounded-lg border border-border">
+                    <img src={formValues.imageUrl} alt="News visual preview" className="max-h-48 w-full object-cover" />
                   </div>
                 </div>
               )}
               {formValues.displayPosition === 'PAID_AD' && (
-                <p className="mt-1 text-xs text-gray-300">Provide a high-quality image (ideally 3:2 ratio) for the sponsored card.</p>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Provide a high-quality image (ideally 3:2 ratio) for the sponsored card.
+                </p>
               )}
             </div>
-            <div className="flex items-center">
+            <div className="flex items-center gap-2">
               <input
                 type="checkbox"
                 id="active"
                 name="active"
                 checked={formValues.active}
-                onChange={(e) => setFormValues(prev => ({ ...prev, active: e.target.checked }))}
-                className="mr-2 leading-tight"
+                onChange={(event) => setFormValues((prev) => ({ ...prev, active: event.target.checked }))}
+                className="h-4 w-4 accent-primary"
               />
-              <label htmlFor="active" className="text-sm text-white">Active</label>
+              <label htmlFor="active" className="text-sm text-foreground">
+                Active
+              </label>
             </div>
-            <div>
-              <label htmlFor="expiresAt" className="block text-white text-sm font-bold mb-2">Expires At (Optional):</label>
-              <input
-                type="datetime-local"
-                id="expiresAt"
-                name="expiresAt"
-                value={formValues.expiresAt}
-                onChange={(e) => setFormValues(prev => ({ ...prev, expiresAt: e.target.value }))}
-                className="shadow appearance-none border border-gray-600 rounded w-full py-2 px-3 text-white leading-tight focus:outline-none focus:shadow-outline bg-gray-700"
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <button
-                type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? 'Processing...' : (isEditing ? 'Update News Item' : 'Publish News Item')}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button type="submit" className="btn btn-primary btn-md" disabled={isSubmitting}>
+                {isSubmitting ? 'Processing...' : isEditing ? 'Update news item' : 'Publish news item'}
               </button>
               {isEditing && (
                 <button
                   type="button"
                   onClick={handleCancelEdit}
-                  className="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                  className="btn btn-secondary btn-md"
                   disabled={isSubmitting}
                 >
-                  Cancel Edit
+                  Cancel edit
                 </button>
               )}
             </div>
           </form>
         </section>
 
-        {/* Existing News Items List */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md">
-          <h2 className="text-2xl font-semibold text-white mb-4">Existing News Items</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold text-foreground">Existing news items</h2>
+            <span className="text-xs text-muted-foreground">
+              Total articles: {newsItems.length}
+            </span>
+          </div>
           {isLoading ? (
-            <p className="text-white">Loading news items...</p>
+            <p className="text-sm text-muted-foreground">Loading news items...</p>
           ) : newsItems.length === 0 ? (
-            <p className="text-white">No news items found.</p>
+            <p className="text-sm text-muted-foreground">No news items found.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-700">
-                <thead className="bg-gray-700">
+              <table className="min-w-full divide-y divide-border text-sm">
+                <thead className="bg-muted/80 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Title</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Category</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Priority</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Target Audience</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Display Position</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Active</th>
-                    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Expires At</th>
-                    <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
+                    <th className="px-6 py-3 text-left font-semibold">Title</th>
+                    <th className="px-6 py-3 text-left font-semibold">Category</th>
+                    <th className="px-6 py-3 text-left font-semibold">Priority</th>
+                    <th className="px-6 py-3 text-left font-semibold">Audience</th>
+                    <th className="px-6 py-3 text-left font-semibold">Placement</th>
+                    <th className="px-6 py-3 text-left font-semibold">Active</th>
+                    <th className="px-6 py-3 text-left font-semibold">Expires</th>
+                    <th className="px-6 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="bg-gray-800 divide-y divide-gray-700">
+                <tbody className="divide-y divide-border bg-card">
                   {newsItems.map((item) => (
-                    <tr key={item.id}>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{item.title}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{item.category}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{item.priority}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{item.targetAudience}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{item.displayPosition}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{item.active ? 'Yes' : 'No'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{item.expiresAt ? new Date(item.expiresAt).toLocaleString() : 'N/A'}</td>
-                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                    <tr key={item.id} className="hover:bg-muted/60 transition-colors">
+                      <td className="px-6 py-4 text-sm font-medium text-foreground">{item.title}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">{item.category ?? '—'}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">{item.priority}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">{item.targetAudience}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">{item.displayPosition}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">{item.active ? 'Yes' : 'No'}</td>
+                      <td className="px-6 py-4 text-sm text-muted-foreground">
+                        {item.expiresAt ? new Date(item.expiresAt).toLocaleString() : 'N/A'}
+                      </td>
+                      <td className="px-6 py-4 text-right text-sm">
                         <button
                           onClick={() => handleEdit(item)}
-                          className="text-blue-400 hover:text-blue-300 mr-3"
+                          className="text-primary hover:underline mr-3"
                         >
                           Edit
                         </button>
                         <button
                           onClick={() => handleDelete(item.id)}
-                          className="text-red-400 hover:text-red-300"
+                          className="text-destructive hover:underline"
                         >
                           Delete
                         </button>

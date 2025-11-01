@@ -9,20 +9,22 @@ interface EmployerProfileCardProps {
     companyName: string;
     email: string;
     imageUrl?: string | null;
-    about?: string | null;
     companyDescription?: string | null;
   };
 }
 
 export default function EmployerProfileCard({ employer }: EmployerProfileCardProps) {
   const [isExpanded, setIsExpanded] = useState(false)
-  const displayText = employer.about ? employer.about.split('\n\n')[0] : null
-  const hasMoreContent = employer.about && employer.about.split('\n\n').length > 1
+  const paragraphs = employer.companyDescription
+    ? employer.companyDescription.split('\n\n').filter(Boolean)
+    : []
+  const displayText = paragraphs[0] ?? null
+  const hasMoreContent = paragraphs.length > 1
 
   return (
     <div className="bg-card border border-border rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
       <h2 className="text-2xl font-bold text-foreground mb-6">
-        About <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">{employer.companyName}</span>
+        Company overview <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">{employer.companyName}</span>
       </h2>
 
       <div className="flex items-start gap-6 mb-6">
@@ -52,10 +54,30 @@ export default function EmployerProfileCard({ employer }: EmployerProfileCardPro
         <div className="flex-1 min-w-0 space-y-2">
           <h3 className="text-xl font-semibold text-foreground">{employer.companyName}</h3>
           <p className="text-sm text-muted-foreground">{employer.email}</p>
-          {employer.companyDescription && (
-            <p className="text-sm text-muted-foreground italic">{employer.companyDescription}</p>
-          )}
         </div>
+      </div>
+
+      <div className="border-t border-border pt-4">
+        {displayText ? (
+          <div className="space-y-3 text-sm text-muted-foreground">
+            <p>{displayText}</p>
+            {hasMoreContent && isExpanded &&
+              paragraphs.slice(1).map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            {hasMoreContent && (
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                className="inline-flex items-center gap-1 text-primary text-sm font-medium hover:underline"
+              >
+                {isExpanded ? (<>Show less <ChevronUp className="h-4 w-4" /></>) : (<>Read more <ChevronDown className="h-4 w-4" /></>)}
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground italic">No company description provided.</p>
+        )}
       </div>
     </div>
   )

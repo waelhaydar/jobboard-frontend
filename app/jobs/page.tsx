@@ -21,7 +21,6 @@ export interface Job {
     id: string;
     companyName: string; // Change from 'name' to 'companyName'
     imageUrl: string | null;
-    about?: string;
     approved?: boolean;
   };
 }
@@ -54,7 +53,7 @@ export default async function JobsPage() {
         name: job.employer.companyName, // Map companyName to name
         companyName: job.employer.companyName,
         imageUrl: job.employer.imageUrl,
-        about: job.employer.about,
+        companyDescription: job.employer.companyDescription,
         approved: job.employer.approved
         // Add other employer properties as needed
       }
@@ -95,6 +94,8 @@ export default async function JobsPage() {
         employer: {
           id: '1',
           name: 'Tech Company Inc.',
+          companyName: 'Tech Company Inc.',
+          companyDescription: null,
           imageUrl: null
         }
       },
@@ -114,6 +115,8 @@ export default async function JobsPage() {
         employer: {
           id: '2',
           name: 'Startup XYZ',
+          companyName: 'Startup XYZ',
+          companyDescription: null,
           imageUrl: null
         }
       }

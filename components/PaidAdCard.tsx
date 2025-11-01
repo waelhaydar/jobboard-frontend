@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'node_modules/next/link'
+import Image from 'next/image'
+import Link from 'next/link'
 
 export interface PaidAd {
   id: number
@@ -31,43 +32,42 @@ const PaidAdCard: React.FC<PaidAdCardProps> = ({ ad }) => {
       }
     }
 
-    // Measure after a delay to ensure DOM is ready
-    const timeoutId = setTimeout(measureHeight, 300)
-    
-    // Also measure when window loads
+    const timeoutId = window.setTimeout(measureHeight, 300)
     window.addEventListener('load', measureHeight)
-    
+    window.addEventListener('resize', measureHeight)
     return () => {
       clearTimeout(timeoutId)
       window.removeEventListener('load', measureHeight)
+      window.removeEventListener('resize', measureHeight)
     }
   }, [])
 
   return (
-    <Link href={""} className="block h-full">
-      
-      <article
-        className="relative p-6 rounded-xl bg-card border border-border shadow-sm hover:shadow-md transition-all duration-300 group"
-        style={{ minHeight: `${cardHeight}px` }}
-      >
-           <span className="absolute top-0 right-4 px-3 py-1 rounded-lg text-xs font-bold bg-destructive text-primary-foreground uppercase tracking-wide transform -translate-y-1/2 z-20">
+    <Link href="/jobs" className="block h-full group">
+      <div className="relative h-full">
+        <span className="absolute -top-3 right-4 z-20 rounded-full bg-destructive text-primary-foreground px-3 py-1 text-xs font-semibold uppercase tracking-wide shadow-lg">
           Sponsored Ad
         </span>
-        
-{ad.imageUrl && (
-  <img
-    src={ad.imageUrl}
-    alt="Sponsored promotion"
-    loading="lazy"
-    className="absolute inset-0 h-full w-full object-cover rounded-xl transition-transform duration-500"
-  />
-)}
-        
-        {/* Same hover overlay as JobCard */}
-        <div className="pointer-events-none absolute inset-0 rounded-xl z-10 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-   
-      </article>
-      
+        <article
+          className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:shadow-lg"
+          style={{ minHeight: `${cardHeight}px` }}
+        >
+          {ad.imageUrl ? (
+            <Image
+              src={ad.imageUrl}
+              alt={`${ad.title} promotion`}
+              fill
+              className="object-cover"
+              sizes="(min-width: 1024px) 320px, 100vw"
+              priority={false}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center bg-muted text-sm text-muted-foreground">
+              Sponsored Ad opportunity
+            </div>
+          )}
+        </article>
+      </div>
     </Link>
   )
 }

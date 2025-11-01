@@ -25,7 +25,7 @@ interface Job {
     name: string
     companyName?: string
     imageUrl?: string | null
-    about?: string
+    companyDescription?: string
     approved?: boolean
   }
 }
@@ -67,7 +67,7 @@ export default function JobsPageClient({ jobs = [], stats = [] }: JobsPageClient
         name: job.employer?.name || job.employer?.companyName || 'Unknown Company',
         companyName: job.employer?.companyName,
         imageUrl: job.employer?.imageUrl || null,
-        about: job.employer?.about,
+        companyDescription: job.employer?.companyDescription,
         approved: job.employer?.approved
       }
     }))

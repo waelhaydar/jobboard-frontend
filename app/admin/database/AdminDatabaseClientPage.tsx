@@ -65,49 +65,52 @@ export default function AdminDatabaseClientPage({
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-900">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40 lg:flex-row">
       <AdminSidebar currentPath="/admin/database" />
 
-      <main className="flex-1 p-8">
-        <h1 className="text-3xl font-bold text-white mb-6">Database Management</h1>
+      <main className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold text-foreground">Database management</h1>
+          <p className="text-sm text-muted-foreground mt-1">Administer raw records across the platform. Delete entries directly when customer support requests it.</p>
+        </div>
 
         {successMessage && (
-          <div className="bg-green-900 border border-green-400 text-green-300 px-4 py-3 rounded relative mb-4" role="alert">
+          <div className="border border-emerald-200 bg-emerald-50 text-emerald-700 px-4 py-3 rounded-lg mb-4 text-sm" role="alert">
             <strong className="font-bold">Success!</strong>
             <span className="block sm:inline"> {successMessage}</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="bg-red-900 border border-red-400 text-red-300 px-4 py-3 rounded relative mb-4" role="alert">
+          <div className="border border-red-200 bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm" role="alert">
             <strong className="font-bold">Error!</strong>
             <span className="block sm:inline"> {errorMessage}</span>
           </div>
         )}
 
         {/* Candidates Section */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Candidates</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Candidates</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-700">
-              <thead className="bg-gray-700">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-muted/80">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Name</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Name</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Email</th>
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-gray-800 divide-y divide-gray-700">
+              <tbody className="bg-card divide-y divide-border">
                 {candidates.map(candidate => (
                   <tr key={candidate.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{candidate.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{candidate.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{candidate.email}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{candidate.id}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{candidate.name}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{candidate.email}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleDelete('candidate', candidate.id, candidate.name)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-destructive hover:underline"
                       >
                         Delete
                       </button>
@@ -120,28 +123,28 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Employers Section */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Employers</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Employers</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-700">
-              <thead className="bg-gray-700">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-muted/80">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Name</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Name</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Email</th>
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-gray-800 divide-y divide-gray-700">
+              <tbody className="bg-card divide-y divide-border">
                 {employers.map(employer => (
                   <tr key={employer.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{employer.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{employer.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{employer.email}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{employer.id}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{employer.name}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{employer.email}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleDelete('employer', employer.id, employer.name)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-destructive hover:underline"
                       >
                         Delete
                       </button>
@@ -154,28 +157,28 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Jobs Section */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Jobs</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Jobs</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-700">
-              <thead className="bg-gray-700">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-muted/80">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Title</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Employer</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Title</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Employer</th>
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-gray-800 divide-y divide-gray-700">
+              <tbody className="bg-card divide-y divide-border">
                 {jobs.map(job => (
                   <tr key={job.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{job.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{job.title}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{job.employer.name}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{job.id}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{job.title}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{job.employer.name}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleDelete('job', job.id, job.title)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-destructive hover:underline"
                       >
                         Delete
                       </button>
@@ -188,28 +191,28 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Admins Section */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Admins</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Admins</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-700">
-              <thead className="bg-gray-700">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-muted/80">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Name</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Email</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Name</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Email</th>
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-gray-800 divide-y divide-gray-700">
+              <tbody className="bg-card divide-y divide-border">
                 {admins.map(admin => (
                   <tr key={admin.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{admin.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{admin.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{admin.email}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{admin.id}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{admin.name}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{admin.email}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleDelete('admin', admin.id, admin.name)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-destructive hover:underline"
                       >
                         Delete
                       </button>
@@ -222,28 +225,28 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Applications Section */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Applications</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Applications</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-700">
-              <thead className="bg-gray-700">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-muted/80">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Job ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Candidate ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Job ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Candidate ID</th>
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-gray-800 divide-y divide-gray-700">
+              <tbody className="bg-card divide-y divide-border">
                 {applications.map(application => (
                   <tr key={application.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{application.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{application.jobId}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{application.candidateId}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{application.id}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{application.jobId}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{application.candidateId}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleDelete('application', application.id, `Application ${application.id}`)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-destructive hover:underline"
                       >
                         Delete
                       </button>
@@ -256,28 +259,28 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Notifications Section */}
-        <section className="bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-          <h2 className="text-2xl font-semibold text-white mb-4">Notifications</h2>
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+          <h2 className="text-2xl font-semibold text-foreground mb-4">Notifications</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-700">
-              <thead className="bg-gray-700">
+            <table className="min-w-full divide-y divide-border">
+              <thead className="bg-muted/80">
                 <tr>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">User ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Message</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">User ID</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Message</th>
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-gray-800 divide-y divide-gray-700">
+              <tbody className="bg-card divide-y divide-border">
                 {notifications.map(notification => (
                   <tr key={notification.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{notification.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{notification.userId}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-white">{notification.message}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{notification.id}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{notification.userId}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{notification.message}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleDelete('notification', notification.id, `Notification ${notification.id}`)}
-                        className="text-red-600 hover:text-red-900"
+                        className="text-destructive hover:underline"
                       >
                         Delete
                       </button>

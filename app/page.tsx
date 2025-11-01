@@ -19,7 +19,9 @@ export default async function Home() {
   const isSignedIn = !!entity
 
   // Parallel data fetching
-  const [jobs, totalJobs, totalEmployers, totalCandidates] = await Promise.all([
+  const now = new Date()
+
+  const [jobs, totalJobs, totalEmployers, totalCandidates, paidAds] = await Promise.all([
     prisma.job.findMany({
       take: 5,
       orderBy: { createdAt: 'desc' },
@@ -27,7 +29,19 @@ export default async function Home() {
     }),
     prisma.job.count(),
     prisma.employer.count(),
-    prisma.candidate.count()
+    prisma.candidate.count(),
+    prisma.newsItem.findMany({
+      where: {
+        displayPosition: 'PAID_AD',
+        active: true,
+        OR: [
+          { expiresAt: null },
+          { expiresAt: { gte: now } }
+        ]
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 3
+    })
   ])
 
   const cleanedJobs = jobs.map(job => ({
@@ -38,6 +52,13 @@ export default async function Home() {
     } : null
   }))
 
+  const preparedPaidAds = paidAds.map((ad) => ({
+    id: ad.id,
+    title: ad.title,
+    content: ad.content,
+    imageUrl: ad.imageUrl ?? undefined,
+  }))
+
   return (
     <HomeClient
       jobs={cleanedJobs}
@@ -46,6 +67,7 @@ export default async function Home() {
       totalCandidates={totalCandidates}
       isEmployer={isEmployer}
       isSignedIn={isSignedIn}
+      paidAds={preparedPaidAds}
     />
   )
 }

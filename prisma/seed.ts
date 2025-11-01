@@ -32,7 +32,6 @@ async function main(){
       password: empPw,
       approved: true,
       imageUrl: '/default-company-logo.png',
-      about: 'Leading retail corporation with over 50 years of experience in providing quality products and exceptional customer service. We are committed to creating a positive work environment and fostering career growth for our employees.',
       companyDescription: 'Acme Corp is a multinational corporation that designs, develops and manufactures consumer electronics, home appliances, and entertainment products. Founded in 1976, we have grown to become one of the world\'s leading technology companies, known for our innovative products and commitment to quality.',
       website: 'https://www.acmecorp.com',
       phone: '+1 (555) 123-4567',
