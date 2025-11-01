@@ -22,7 +22,9 @@ export interface CvJobFit {
     education_match?: boolean | null
     career_level_match?: boolean | null
     matching_positions?: string[]
+    matchingPositions?: string[]
     job_title_match?: boolean | null
+    jobTitleMatch?: boolean | null
   } | null
   meta?: BackendJobFitMeta | null
   semantic_score?: number | null
@@ -32,8 +34,19 @@ export interface CvJobFit {
   role_alignment?: {
     status?: string
     match_percentage?: number | null
+    matchPercentage?: number | null
     job_title?: string | null
+    jobTitle?: string | null
     matches?: Array<{ position: string; overlap?: string[]; match_ratio?: number | null }>
+    note?: string | null
+  } | null
+  roleAlignment?: {
+    status?: string
+    match_percentage?: number | null
+    matchPercentage?: number | null
+    job_title?: string | null
+    jobTitle?: string | null
+    matches?: Array<{ position: string; overlap?: string[]; match_ratio?: number | null; matchRatio?: number | null }>
     note?: string | null
   } | null
 }
