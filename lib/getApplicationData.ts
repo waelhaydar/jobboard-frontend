@@ -50,6 +50,7 @@ export async function getApplicationData(jobtitle: string, candidatename: string
     taxonomyHits: true,
     taxonomyAlignment: true,
     recommendationsData: true,
+    roleAlignment: true,
     job: {
       select: {
         id: true,

@@ -7,4 +7,5 @@ ALTER TABLE "public"."Application"
     ADD COLUMN "accomplishmentsData" JSONB,
     ADD COLUMN "taxonomyHits" JSONB,
     ADD COLUMN "taxonomyAlignment" JSONB,
-    ADD COLUMN "recommendationsData" JSONB;
+    ADD COLUMN "recommendationsData" JSONB,
+    ADD COLUMN "roleAlignment" JSONB;

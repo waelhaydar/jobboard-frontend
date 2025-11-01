@@ -134,6 +134,7 @@ model Application {
   taxonomyHits           Json?
   taxonomyAlignment      Json?
   recommendationsData    Json?
+  roleAlignment          Json?
   createdAt              DateTime          @default(now())
   score                  Float?
   candidate              Candidate?        @relation(fields: [candidateId], references: [id], onDelete: Cascade)

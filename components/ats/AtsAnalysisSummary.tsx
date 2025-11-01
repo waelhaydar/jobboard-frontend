@@ -21,12 +21,21 @@ export interface CvJobFit {
     missing_skills?: string[]
     education_match?: boolean | null
     career_level_match?: boolean | null
+    matching_positions?: string[]
+    job_title_match?: boolean | null
   } | null
   meta?: BackendJobFitMeta | null
   semantic_score?: number | null
   semantic_notes?: string | null
   accomplishment_score?: number | null
   taxonomy_alignment?: Record<string, any>
+  role_alignment?: {
+    status?: string
+    match_percentage?: number | null
+    job_title?: string | null
+    matches?: Array<{ position: string; overlap?: string[]; match_ratio?: number | null }>
+    note?: string | null
+  } | null
 }
 
 export interface CvSemanticMatch {
@@ -103,6 +112,20 @@ export interface AtsSummaryJobFitComponent {
 
 export interface AtsSummaryJobFitMetaEntry extends BackendJobFitMetaEntry {}
 
+export interface RoleAlignmentMatch {
+  position: string
+  overlap?: string[]
+  matchRatio?: number | null
+}
+
+export interface RoleAlignmentSummary {
+  status?: string | null
+  matchPercentage?: number | null
+  jobTitle?: string | null
+  matches?: RoleAlignmentMatch[]
+  note?: string | null
+}
+
 export interface AtsSummaryJobFit {
   matchScore?: number | null
   scoreLabel?: string
@@ -116,6 +139,9 @@ export interface AtsSummaryJobFit {
   semanticNotes?: string | null
   accomplishmentScore?: number | null
   taxonomyAlignment?: Record<string, any> | null
+  roleAlignment?: RoleAlignmentSummary | null
+  matchingPositions?: string[]
+  jobTitleMatch?: boolean | null
 }
 
 export interface AtsSummaryData {
@@ -398,6 +424,30 @@ export function createSummaryFromCvResponse(response: CvParseResponse, options?:
           semanticNotes: jobFit?.semantic_notes ?? null,
           accomplishmentScore: jobFit?.accomplishment_score ?? null,
           taxonomyAlignment: jobFit?.taxonomy_alignment ?? null,
+          roleAlignment: jobFit?.role_alignment
+            ? {
+                status: jobFit.role_alignment.status ?? null,
+                matchPercentage: normalizePercent(
+                  (jobFit.role_alignment.matchPercentage ?? jobFit.role_alignment.match_percentage) ?? null,
+                ),
+                jobTitle: jobFit.role_alignment.job_title ?? jobFit.role_alignment.jobTitle ?? null,
+                matches: Array.isArray(jobFit.role_alignment.matches)
+                  ? jobFit.role_alignment.matches.map((entry: any) => ({
+                      position: entry.position ?? '',
+                      overlap: Array.isArray(entry.overlap) ? entry.overlap : [],
+                      matchRatio:
+                        typeof entry.match_ratio === 'number'
+                          ? entry.match_ratio
+                          : typeof entry.matchRatio === 'number'
+                          ? entry.matchRatio
+                          : null,
+                    }))
+                  : [],
+                note: jobFit.role_alignment.note ?? null,
+              }
+            : null,
+          matchingPositions: uniqueList(jobFit?.matching_details?.matching_positions ?? []),
+          jobTitleMatch: jobFit?.matching_details?.job_title_match ?? null,
         }
       : {
           matchScore: null,
@@ -411,6 +461,9 @@ export function createSummaryFromCvResponse(response: CvParseResponse, options?:
           semanticNotes: null,
           accomplishmentScore: null,
           taxonomyAlignment: null,
+          roleAlignment: null,
+          matchingPositions: [],
+          jobTitleMatch: null,
         },
     semanticMatch: response.analysis.semantic_match ?? null,
     accomplishments: response.analysis.accomplishments ?? [],
@@ -470,6 +523,7 @@ export function createSummaryFromApplication(
   const semanticNotesValue =
     application.semanticNotes ??
     (Array.isArray(semanticMatchData?.highlights) ? semanticMatchData.highlights.join(', ') : null)
+  const roleAlignmentData = parseJsonValue(application.roleAlignment)
 
   const candidateEducation = application.educationLevel ?? null
   const candidateCareerLevelRaw = application.careerLevel ?? null
@@ -709,6 +763,38 @@ export function createSummaryFromApplication(
       semanticNotes: semanticNotesValue,
       accomplishmentScore: accomplishmentScoreValue,
       taxonomyAlignment: taxonomyAlignmentValue,
+      roleAlignment: roleAlignmentData
+        ? {
+            status: roleAlignmentData.status ?? null,
+            matchPercentage: normalizePercent(
+              (roleAlignmentData.matchPercentage ?? roleAlignmentData.match_percentage) ?? null,
+            ),
+            jobTitle: roleAlignmentData.jobTitle ?? roleAlignmentData.job_title ?? null,
+            matches: Array.isArray(roleAlignmentData.matches)
+              ? roleAlignmentData.matches.map((entry: any) => ({
+                  position: entry.position ?? '',
+                  overlap: Array.isArray(entry.overlap) ? entry.overlap : [],
+                  matchRatio:
+                    typeof entry.match_ratio === 'number'
+                      ? entry.match_ratio
+                      : typeof entry.matchRatio === 'number'
+                      ? entry.matchRatio
+                      : null,
+                }))
+              : [],
+            note: roleAlignmentData.note ?? null,
+          }
+        : null,
+      matchingPositions: uniqueList(
+        Array.isArray(roleAlignmentData?.matches)
+          ? (roleAlignmentData.matches as any[])
+              .map((entry) => (entry?.position ?? '').toString().trim())
+              .filter(Boolean)
+          : [],
+      ),
+      jobTitleMatch: roleAlignmentData
+        ? roleAlignmentData.status === 'match' || roleAlignmentData.status === 'partial'
+        : null,
     },
     semanticMatch: semanticMatchData ?? (semanticScoreValue !== null ? { overall: semanticScoreValue } : null),
     accomplishments: accomplishmentsList,
@@ -779,18 +865,29 @@ function AdvancedInsightsCard({
   accomplishments,
   taxonomyHits,
   recommendations,
+  roleAlignment,
 }: {
   semanticMatch: CvSemanticMatch | null
   accomplishments: CvAccomplishment[]
   taxonomyHits: CvTaxonomyHit[]
   recommendations: CvRecommendation[]
+  roleAlignment: RoleAlignmentSummary | null | undefined
 }) {
   const hasSemantic = !!(semanticMatch && typeof semanticMatch.overall === 'number')
   const hasAccomplishments = accomplishments.length > 0
   const hasTaxonomy = taxonomyHits.length > 0
   const hasRecommendations = recommendations.length > 0
+  const normalizedRoleAlignmentScore =
+    roleAlignment?.matchPercentage !== undefined && roleAlignment?.matchPercentage !== null
+      ? normalizePercent(roleAlignment.matchPercentage)
+      : null
+  const hasRoleAlignment =
+    !!roleAlignment &&
+    ((normalizedRoleAlignmentScore !== null && !Number.isNaN(normalizedRoleAlignmentScore)) ||
+      (roleAlignment.matches && roleAlignment.matches.length > 0) ||
+      !!roleAlignment.note)
 
-  if (!hasSemantic && !hasAccomplishments && !hasTaxonomy && !hasRecommendations) return null
+  if (!hasSemantic && !hasAccomplishments && !hasTaxonomy && !hasRecommendations && !hasRoleAlignment) return null
 
   const topAccomplishments = accomplishments.slice(0, 3)
   const clusterSummary = Array.from(new Set(taxonomyHits.map((hit) => hit.cluster || hit.category))).filter(Boolean)
@@ -819,6 +916,35 @@ function AdvancedInsightsCard({
               Shared concepts: {semanticMatch.highlights.slice(0, 5).join(', ')}
             </p>
           ) : null}
+        </div>
+      )}
+
+      {hasRoleAlignment && (
+        <div className="rounded-lg border border-border/60 bg-muted/30 p-4">
+          <p className="text-sm font-semibold text-foreground">Role alignment</p>
+          <p className="text-2xl font-bold text-primary">
+            {normalizedRoleAlignmentScore !== null && !Number.isNaN(normalizedRoleAlignmentScore)
+              ? `${normalizedRoleAlignmentScore}%`
+              : 'N/A'}
+          </p>
+          {roleAlignment?.note && (
+            <p className="text-xs text-muted-foreground">{roleAlignment.note}</p>
+          )}
+          {roleAlignment?.matches && roleAlignment.matches.length > 0 && (
+            <div className="mt-3 space-y-2">
+              {roleAlignment.matches.slice(0, 3).map((match, index) => (
+                <div key={`${match.position}-${index}`} className="rounded-md bg-background/70 p-3 text-xs text-muted-foreground">
+                  <div className="font-medium text-foreground">{match.position}</div>
+                  {match.overlap && match.overlap.length > 0 && (
+                    <div>Overlap: {match.overlap.join(', ')}</div>
+                  )}
+                  {typeof match.matchRatio === 'number' && (
+                    <div>Similarity: {Math.round(match.matchRatio * 100)}%</div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -1242,6 +1368,7 @@ export default function AtsAnalysisSummary({
             accomplishments={accomplishments}
             taxonomyHits={taxonomyHits}
             recommendations={recommendations}
+            roleAlignment={jobFit?.roleAlignment ?? null}
           />
 
           <BackendJobFitDebugPanel meta={data.jobFit?.rawBackendMeta} />

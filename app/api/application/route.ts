@@ -14,12 +14,13 @@ async function parseCV(
     requiredYearsExperience?: number | null
     requiredEducationLevel?: string | null
     requiredCareerLevel?: string | null
+    jobTitle?: string | null
   } = {},
 ) {
   try {
     const formData = new FormData();
     formData.append('file', new Blob([fileBuffer]), filename);
-    const { jobDescription, requiredYearsExperience, requiredEducationLevel, requiredCareerLevel } = options;
+    const { jobDescription, requiredYearsExperience, requiredEducationLevel, requiredCareerLevel, jobTitle } = options;
     if (jobDescription) {
       formData.append('job_description', jobDescription);
       if (requiredYearsExperience !== undefined && requiredYearsExperience !== null) {
@@ -31,6 +32,9 @@ async function parseCV(
       if (requiredCareerLevel) {
         formData.append('required_career_level', requiredCareerLevel);
       }
+    }
+    if (jobTitle) {
+      formData.append('job_title', jobTitle);
     }
 
     const endpoint = jobDescription ? 'parse-cv-advanced' : 'parse-cv';
@@ -92,6 +96,7 @@ export async function POST(req) {
       where: { id: jobId },
       select: {
         id: true,
+        title: true,
         description: true,
         employerId: true,
         requiredYearsExperience: true,
@@ -153,6 +158,7 @@ export async function POST(req) {
     let taxonomyHits: any = null;
     let taxonomyAlignment: any = null;
     let recommendationsData: any = null;
+    let roleAlignment: any = null;
 
     let fileBuffer, filename;
 
@@ -223,6 +229,7 @@ export async function POST(req) {
         requiredYearsExperience: job.requiredYearsExperience,
         requiredEducationLevel: job.requiredEducationLevel,
         requiredCareerLevel: job.requiredCareerLevel,
+        jobTitle: job.title,
       });
     } catch (parseError) {
       console.error('CV parsing error:', parseError);
@@ -272,6 +279,7 @@ export async function POST(req) {
     taxonomyHits = parsed.analysis.taxonomy_hits ?? null;
     taxonomyAlignment = parsed.analysis.job_fit?.taxonomy_alignment ?? null;
     recommendationsData = parsed.analysis.recommendations ?? null;
+    roleAlignment = parsed.analysis.job_fit?.role_alignment ?? null;
 
     const atsMatchScore = parsed.analysis.job_fit?.overall_score ?? null;
     let keywordMatchScore: number | null = null;
@@ -333,6 +341,7 @@ export async function POST(req) {
       taxonomyHits,
       taxonomyAlignment,
       recommendationsData,
+      roleAlignment,
     };
 
     const application = await prisma.application.create({
@@ -352,7 +361,8 @@ export async function POST(req) {
         resumePath: resumePath,
         analysis: parsed ? parsed.analysis : null,
         basic_info: parsed ? parsed.basic_info : null,
-        text_preview: parsed ? parsed.text_preview : null
+        text_preview: parsed ? parsed.text_preview : null,
+        role_alignment: roleAlignment,
       }
     });
 
