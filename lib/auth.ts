@@ -44,6 +44,11 @@ export async function getEntityFromToken(token?: string) {
       // For pending candidates, return the type and email without looking up a record
       return { type: 'candidate_pending', email: data.email };
     }
+    if (data.type === 'employer_pending') {
+      const employer = await prisma.employer.findUnique({ where: { id: Number(data.id) } });
+      if (!employer) throw new Error('Employer not found');
+      return { type: 'employer_pending', employer };
+    }
     if (data.type === 'employer') {
       const employer = await prisma.employer.findUnique({ where: { id: Number(data.id) } });
       if (!employer) throw new Error('Employer not found');

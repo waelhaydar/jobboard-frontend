@@ -1,16 +1,26 @@
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../../../../lib/prismaClient'
+import jwt from 'jsonwebtoken'
 export const dynamic = 'force-dynamic'
+const SECRET = process.env.JWT_SECRET || 'devsecret'
 export async function POST(req: Request){
   try {
     const { companyName, email, password } = await req.json()
     if(!companyName || !email || !password) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
 
+    const existingEmployer = await prisma.employer.findUnique({ where: { email } })
+    if (existingEmployer) {
+      return NextResponse.json({ error: 'Employer already exists' }, { status: 400 })
+    }
+
     const hashed = await bcrypt.hash(password, 10)
-    await prisma.employer.create({ data: { companyName, email, password: hashed } })
+    const employer = await prisma.employer.create({ data: { companyName, email, password: hashed } })
     await prisma.notification.create({ data: { title: 'New employer signup', body: `Employer ${companyName} awaiting approval`, admin: true } })
-    return NextResponse.json({ message: 'Registration successful' })
+    const token = jwt.sign({ id: employer.id, type: 'employer_pending' }, SECRET, { expiresIn: '7d' })
+    const res = NextResponse.json({ message: 'Registration successful', pending: true })
+    res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60 * 60 * 24 * 7 })
+    return res
   } catch (error: any) {
     console.error('Registration error:', error)
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 })

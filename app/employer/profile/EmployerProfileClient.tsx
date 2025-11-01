@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { Building, Mail, User, Edit, Save, X, Upload, Camera, CheckCircle } from 'lucide-react'
 
 interface Employer {
@@ -38,15 +38,20 @@ export default function EmployerProfileClient({
   employer,
   className = '',
   showEdit = true,
-  title = 'Employer Profile'
+  title = 'Employer Profile',
+  needsCompletion = false,
+  awaitingApproval = false,
 }: {
   employer?: Employer
   className?: string
   showEdit?: boolean
   title?: string
+  needsCompletion?: boolean
+  awaitingApproval?: boolean
 }) {
 
-  const [isEditing, setIsEditing] = useState(false)
+  const [requiresCompletion, setRequiresCompletion] = useState(needsCompletion)
+  const [isEditing, setIsEditing] = useState(needsCompletion)
   const [companyName, setCompanyName] = useState(employer?.companyName || '')
   const [email, setEmail] = useState(employer?.email || '')
   const [companyDescription, setCompanyDescription] = useState(employer?.companyDescription || '')
@@ -65,6 +70,13 @@ export default function EmployerProfileClient({
   const [currentImageUrl, setCurrentImageUrl] = useState(employer?.imageUrl || null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setRequiresCompletion(needsCompletion)
+    if (needsCompletion) {
+      setIsEditing(true)
+    }
+  }, [needsCompletion])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -117,7 +129,12 @@ export default function EmployerProfileClient({
       if (res.ok) {
         const data = await res.json()
         setCurrentImageUrl(data.employer?.imageUrl || null)
-        setMessage('Profile updated successfully!')
+        const wasCompletingProfile = requiresCompletion
+        if (wasCompletingProfile) {
+          setRequiresCompletion(false)
+        } else {
+          setMessage('Profile updated successfully!')
+        }
         setIsEditing(false)
       } else {
         const data = await res.json()
@@ -165,7 +182,7 @@ export default function EmployerProfileClient({
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="heading-lg text-foreground">{title}</h2>
-        {showEdit && !isEditing && (
+        {showEdit && !isEditing && !requiresCompletion && (
           <button
             onClick={() => setIsEditing(true)}
             className="btn btn-outline flex items-center gap-2"
@@ -190,6 +207,23 @@ export default function EmployerProfileClient({
             )}
             <span className="text-sm">{message}</span>
           </div>
+        </div>
+      )}
+
+      {requiresCompletion && (
+        <div className="p-4 rounded-lg border border-primary/20 bg-primary/10 text-primary flex items-center gap-2">
+          <CheckCircle className="w-4 h-4" />
+          <span className="text-sm text-foreground">
+            Please complete your company profile. Once all details are submitted, an administrator will review and approve your account.
+          </span>
+        </div>
+      )}
+      {!requiresCompletion && awaitingApproval && (
+        <div className="p-4 rounded-lg border border-secondary/20 bg-secondary/10 text-secondary flex items-center gap-2">
+          <CheckCircle className="w-4 h-4" />
+          <span className="text-sm text-foreground">
+            Your profile has been submitted and is awaiting admin approval. We will notify you once your account is activated.
+          </span>
         </div>
       )}
 
@@ -570,21 +604,24 @@ export default function EmployerProfileClient({
 
           {/* Action Buttons */}
           <div className="flex gap-3 justify-end">
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="btn btn-outline flex items-center gap-2"
-            >
-              <X className="w-4 h-4" />
-              Cancel
-            </button>
+            {!requiresCompletion && (
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="btn btn-outline flex items-center gap-2"
+                disabled={isSubmitting}
+              >
+                <X className="w-4 h-4" />
+                Cancel
+              </button>
+            )}
             <button
               type="submit"
               disabled={isSubmitting}
               className="btn btn-primary flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
-              {isSubmitting ? 'Saving...' : 'Save Changes'}
+              {requiresCompletion ? (isSubmitting ? 'Submitting...' : 'Submit Profile for Review') : (isSubmitting ? 'Saving...' : 'Save Changes')}
             </button>
           </div>
         </form>

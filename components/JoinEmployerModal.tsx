@@ -1,5 +1,6 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import Portal from './Portal'
 
 interface JoinEmployerModalProps {
@@ -16,6 +17,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   const [loading, setLoading] = useState(false)
   const firstInputRef = useRef<HTMLInputElement>(null)
   const modalRef = useRef<HTMLDivElement>(null)
+  const router = useRouter()
 
   function closeModal() {
     setIsOpen(false)
@@ -69,11 +71,11 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
       const data = await res.json()
       
       if (res.ok) {
-        setSuccess('Registration successful! Your account is pending admin approval.')
+        setSuccess('Registration successful! Let’s complete your company profile next.')
         setTimeout(() => {
-          document.cookie = `token=${data.token}; path=/; max-age=${7*24*60*60}`
-          window.location.reload()
-        }, 2000)
+          closeModal()
+          router.push('/employer/profile?complete=true')
+        }, 800)
       } else {
         setError(data.error || 'Registration failed')
       }

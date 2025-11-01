@@ -21,4 +21,4 @@ export const MENU_ITEMS: Record<string, readonly MenuItem[]> = {
   ]
 }
 
-export type UserType = 'employer' | 'candidate' | 'admin' | null
+export type UserType = 'employer' | 'employer_pending' | 'candidate' | 'admin' | null

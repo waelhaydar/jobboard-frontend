@@ -10,14 +10,17 @@ export default async function EmployerProfile() {
   const token = cookies().get('token')?.value
   const entity = await getEntityFromToken(token)
 
-  // Check if user is logged in and is an approved employer
-  if (!entity || entity.type !== 'employer' || !entity.employer?.approved) {
+  if (!entity || (entity.type !== 'employer' && entity.type !== 'employer_pending')) {
     redirect('/auth/login')
   }
 
-  // Fetch complete employer data with all fields
+  const employerRecord = (entity as any)?.employer
+  if (!employerRecord) {
+    redirect('/auth/login')
+  }
+
   const employer = await prisma.employer.findUnique({
-    where: { id: entity.employer.id },
+    where: { id: employerRecord.id },
     select: {
       id: true,
       companyName: true,
@@ -67,9 +70,33 @@ export default async function EmployerProfile() {
     }))
   }
 
+  const requiredFields: Array<keyof typeof employer> = [
+    'companyDescription',
+    'website',
+    'phone',
+    'address',
+    'industry',
+    'companySize',
+    'hrName',
+    'hrEmail',
+    'hrTitle',
+    'hrWhatsPhone',
+  ]
+
+  const needsCompletion = requiredFields.some((field) => {
+    const value = employer[field]
+    return !value || (typeof value === 'string' && value.trim().length === 0)
+  })
+
+  const awaitingApproval = !employer.approved
+
   return (
     <div className="container mx-auto px-4 py-8">
-      <EmployerProfileClient employer={employerWithJobs} />
+      <EmployerProfileClient
+        employer={employerWithJobs}
+        needsCompletion={needsCompletion}
+        awaitingApproval={awaitingApproval}
+      />
     </div>
   )
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { Bell, BellRing } from 'lucide-react'
 
-interface Notification {
+interface NotificationItem {
   id: number;
   title: string;
   body: string;
@@ -16,34 +16,44 @@ interface Notification {
 
 export default function NotificationPoller(){
   const [count, setCount] = useState(0)
-  const [notifications, setNotifications] = useState<Notification[]>([])
+  const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
+  const notificationsRef = useRef<NotificationItem[]>([])
 
   useEffect(()=>{
     let mounted = true
-    async function askPermission(){
-      if('Notification' in window && Notification.permission === 'default'){
-        try{ await Notification.requestPermission() }catch(e){}
-      }
-    }
-    askPermission()
     async function poll(){
       try{
         const res = await fetch('/api/notifications/poll')
-        if(!res.ok) return
+        if(!res.ok) throw new Error(`Request failed with status ${res.status}`)
         const j = await res.json()
-        const notes = j.notifications || []
-        if(notes.length && mounted){
-          setCount(c=>c+notes.length)
-          setNotifications(prev => [...notes, ...prev])
-          for(const n of notes){
-            if('Notification' in window && Notification.permission === 'granted'){
-              try{ new Notification(n.title, { body: n.body }) }catch(e){}
+        const notes: NotificationItem[] = Array.isArray(j.notifications) ? j.notifications : []
+        if(!mounted) return
+
+        const previous = notificationsRef.current
+        const prevIds = new Set(previous.map(n => n.id))
+        const deduped = Array.from(new Map(notes.map(n => [n.id, n])).values())
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+
+        const newNotes = deduped.filter(note => !prevIds.has(note.id))
+        if('Notification' in window && Notification.permission === 'granted'){
+          for(const note of newNotes){
+            try{ new Notification(note.title, { body: note.body }) }catch(error){
+              console.error('Failed to display browser notification:', error)
             }
           }
         }
-      }catch(e){}
+
+        notificationsRef.current = deduped
+        setNotifications(deduped)
+        setCount(deduped.length)
+        setErrorMessage(null)
+      }catch(error){
+        console.error('Failed to poll notifications:', error)
+        setErrorMessage('Unable to refresh notifications. Please try again.')
+      }
     }
     poll()
     const id = setInterval(poll, 5000)
@@ -60,15 +70,34 @@ export default function NotificationPoller(){
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
+  useEffect(() => {
+    notificationsRef.current = notifications
+  }, [notifications])
+
   const handleBellClick = async () => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      try {
+        await Notification.requestPermission()
+      } catch (error) {
+        console.error('Permission request for notifications failed:', error)
+        setErrorMessage('Browser blocked notification permission request.')
+      }
+    }
+
     setIsDropdownOpen(!isDropdownOpen)
     if (!isDropdownOpen) {
       // Mark notifications as read when opening dropdown
       try {
-        await fetch('/api/notifications/mark-read', { method: 'POST' })
+        const res = await fetch('/api/notifications/mark-read', { method: 'POST' })
+        if (!res.ok) {
+          throw new Error(`Request failed with status ${res.status}`)
+        }
         setCount(0) // Reset count when opening dropdown
+        setNotifications([])
+        setErrorMessage(null)
       } catch (error) {
         console.error('Failed to mark notifications as read:', error)
+        setErrorMessage('Could not mark notifications as read. Please retry.')
       }
     }
   }
@@ -102,6 +131,9 @@ export default function NotificationPoller(){
         >
           <div className="p-4 border-b border-border">
             <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
+            {errorMessage && (
+              <p className="mt-2 text-sm text-destructive">{errorMessage}</p>
+            )}
           </div>
           <div className="max-h-80 overflow-y-auto">
             {notifications.length === 0 ? (
@@ -109,9 +141,9 @@ export default function NotificationPoller(){
                 No notifications
               </div>
             ) : (
-              notifications.map((notification, index) => (
+              notifications.map((notification) => (
                 <div
-                  key={index}
+                  key={notification.id}
                   role="menuitem"
                   tabIndex={0}
                   className="p-4 border-b border-border hover:bg-muted transition-colors duration-200 focus:bg-muted focus:outline-none"

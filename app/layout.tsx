@@ -83,9 +83,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     if (token) {
       const entity = await getEntityFromToken(token)
       isSignedIn = !!entity
-      userType = (entity?.type as UserType) ?? null
-      employerApproved = userType === 'employer' ? (entity as any)?.employer?.approved ?? null : null
-      isPending = (entity?.type as string) === 'candidate_pending'
+      const entityType = entity?.type as string | undefined
+      if (entityType === 'candidate_pending') {
+        userType = 'candidate'
+      } else if (entityType === 'employer_pending') {
+        userType = 'employer_pending'
+      } else {
+        userType = (entityType as UserType) ?? null
+      }
+      const employerEntity = (entity as any)?.employer
+      employerApproved = userType === 'employer' ? employerEntity?.approved ?? null : null
+      isPending = entityType === 'candidate_pending' || entityType === 'employer_pending'
     }
   } catch (error) {
     console.error('Error parsing auth token:', error)

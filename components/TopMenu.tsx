@@ -59,7 +59,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
     if (!isSignedIn) return items
     
     // Add profile link based on user type
-    if (userType === 'employer') {
+    if (userType === 'employer' || userType === 'employer_pending') {
       items.push({ href: '/employer/profile', label: 'Profile' })
     } else if (userType === 'candidate') {
       items.push({ href: '/candidate/profile', label: 'Profile' })

@@ -37,7 +37,10 @@ export async function POST(req: Request){
   if(emp){
     if(await bcrypt.compare(password, emp.password)){
       if (!emp.approved) {
-        return NextResponse.json({ error: 'Your employer account is pending approval.' }, { status: 403 })
+        const pendingToken = jwt.sign({ id: emp.id, type: 'employer_pending' }, SECRET, { expiresIn: '7d' })
+        const pendingRes = NextResponse.json({ success: true, userType: 'employer_pending', pending: true })
+        pendingRes.cookies.set('token', pendingToken, { httpOnly: true, path: '/', maxAge: 60*60*24*7 })
+        return pendingRes
       }
 
       const token = jwt.sign({ id: emp.id, type: 'employer' }, SECRET, { expiresIn: '7d' })

@@ -45,6 +45,12 @@ export async function authMiddleware(req: NextRequest | Request) {
       entity = await prisma.employer.findUnique({ where: { id: Number(data.id) } });
       if (!entity) throw new Error('Employer not found');
       console.log('authMiddleware: Employer found.');
+    } else if (data.type === 'employer_pending') {
+      console.log('authMiddleware: Handling pending employer with ID:', data.id);
+      entity = await prisma.employer.findUnique({ where: { id: Number(data.id) } });
+      if (!entity) throw new Error('Employer not found');
+      type = 'employer_pending';
+      console.log('authMiddleware: Pending employer found.');
     }
     console.log('authMiddleware: Entity search complete.');
   } catch (error: any) {
@@ -54,5 +60,11 @@ export async function authMiddleware(req: NextRequest | Request) {
   }
 
   console.log('authMiddleware: Returning AuthResult.');
-  return { type, user: type === 'candidate' ? entity as Candidate : null, admin: type === 'admin' ? entity as Admin : null, employer: type === 'employer' ? entity as Employer : null, email: data.email } as AuthResult;
+  return {
+    type,
+    user: type === 'candidate' ? (entity as Candidate) : null,
+    admin: type === 'admin' ? (entity as Admin) : null,
+    employer: ['employer', 'employer_pending'].includes(type) ? (entity as Employer) : null,
+    email: data.email
+  } as AuthResult;
 }

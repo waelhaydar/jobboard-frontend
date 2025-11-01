@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Building, Mail, Lock, ArrowRight, CheckCircle, AlertCircle } from 'lucide-react'
 
 export default function Join() {
@@ -11,6 +11,7 @@ export default function Join() {
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const router = useRouter()
   const searchParams = useSearchParams()
 
   useEffect(() => {
@@ -34,10 +35,10 @@ export default function Join() {
       })
       const data = await res.json()
       if (res.ok) {
-        setSuccess('Registration successful! Your account is pending admin approval. We will notify you once it is active.')
-        setCompanyName('')
-        setEmail('')
-        setPassword('')
+        setSuccess('Registration successful! Please complete your company profile to request approval.')
+        setTimeout(() => {
+          router.push('/employer/profile?complete=true')
+        }, 800)
       } else setError(data.error || 'Registration failed. Please try again.')
     } catch (err) {
       setError('Network error. Please check your connection and try again.')

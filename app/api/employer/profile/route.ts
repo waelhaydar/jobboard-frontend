@@ -9,8 +9,13 @@ export async function PUT(req: Request){
   try {
     const authResult = await authMiddleware(req as any)
     if ('status' in authResult) return authResult
-    if (authResult.type !== 'employer') {
+    if (!['employer', 'employer_pending'].includes(authResult.type)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const employerEntity = authResult.employer
+    if (!employerEntity) {
+      return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
     }
 
     const formData = await req.formData()
@@ -65,7 +70,7 @@ export async function PUT(req: Request){
     }
 
     const updatedEmployer = await prisma.employer.update({
-      where: { id: authResult.employer.id },
+      where: { id: employerEntity.id },
       data: {
         ...fields,
         ...(imageUrl && { imageUrl })

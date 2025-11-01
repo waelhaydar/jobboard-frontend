@@ -266,8 +266,11 @@ export default function AdminDatabaseClientPage({
               <thead className="bg-muted/80">
                 <tr>
                   <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">User ID</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Message</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Title</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Body</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Audience</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Read</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Created</th>
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -275,8 +278,26 @@ export default function AdminDatabaseClientPage({
                 {notifications.map(notification => (
                   <tr key={notification.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{notification.id}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{notification.userId}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{notification.message}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{notification.title}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground max-w-xs truncate" title={notification.body}>{notification.body}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
+                      {notification.admin
+                        ? 'Admin'
+                        : notification.employerId
+                        ? `Employer #${notification.employerId}`
+                        : notification.candidateId
+                        ? `Candidate #${notification.candidateId}`
+                        : 'General'}
+                      {notification.jobId && (
+                        <span className="ml-2 text-xs text-muted-foreground">Job #{notification.jobId}</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
+                      {notification.read ? 'Yes' : 'No'}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
+                      {new Date(notification.createdAt).toLocaleString()}
+                    </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleDelete('notification', notification.id, `Notification ${notification.id}`)}
