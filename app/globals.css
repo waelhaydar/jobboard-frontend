@@ -84,8 +84,32 @@
 
 /* Base Styles */
 @layer base {
+  :root {
+    --header-height: 4rem;
+  }
+
   * {
     border-color: var(--color-border);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) rgba(0, 0, 0, 0.08);
+  }
+
+  *::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: var(--radius-md);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-600);
   }
 
   html {
@@ -137,6 +161,28 @@
   .btn:disabled {
     pointer-events: none;
     opacity: 0.5;
+  }
+
+  .scroll-primary {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) rgba(255, 255, 255, 0.1);
+  }
+
+  .scroll-primary::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  .scroll-primary::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .scroll-primary::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: var(--radius-md);
+  }
+
+  .scroll-primary::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary-600);
   }
 
   .btn-lg {

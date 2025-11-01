@@ -29,7 +29,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   useEffect(() => {
     if (isOpen) {
       firstInputRef.current?.focus()
-      document.body.style.overflow = 'hidden'
+      document.body.style.overflow = 'unset'
     } else {
       document.body.style.overflow = 'unset'
     }

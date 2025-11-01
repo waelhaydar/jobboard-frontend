@@ -75,23 +75,21 @@ export default function HomeClient({
       }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className="min-h-screen bg-background"
-    >
-      <HeroSection
-        totalJobs={totalJobs}
-        totalEmployers={totalEmployers}
-        totalCandidates={totalCandidates}
-        isEmployer={isEmployer}
-        isSignedIn={isSignedIn}
-        onOpenJoinEmployerModal={() => setIsJoinEmployerModalOpen(true)}
-      />
+    <div className="min-h-screen">
+      <div className="relative">
+        <HeroSection
+          totalJobs={totalJobs}
+          totalEmployers={totalEmployers}
+          totalCandidates={totalCandidates}
+          isEmployer={isEmployer}
+          isSignedIn={isSignedIn}
+          onOpenJoinEmployerModal={() => setIsJoinEmployerModalOpen(true)}
+        />
+      </div>
 
-      {/* Stats Section */}
-      <section className="py-8 bg-muted/30">
+      <div className="relative bg-background">
+        {/* Stats Section */}
+        <section className="py-8 bg-muted/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             className="grid grid-cols-1 md:grid-cols-3 gap-8"
@@ -207,32 +205,33 @@ export default function HomeClient({
       </motion.section>
 
       {/* Employer CTA Section */}
-      {!isEmployer && (
-        <section className="py-8 bg-gradient-to-r from-primary/10 to-secondary/10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <motion.div
-              className="bg-card border border-border rounded-2xl p-12"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">
-                Ready to <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Hire Talent</span>?
-              </h2>
-              <p className="text-xl text-muted-foreground mb-8">
-                Join thousands of employers finding their perfect candidates. Post jobs, manage applications, and grow your team.
-              </p>
-              <button
-                type="button"
-                onClick={() => setIsJoinEmployerModalOpen(true)}
-                className="btn btn-accent btn-lg"
+        {!isEmployer && (
+          <section className="py-8 bg-gradient-to-r from-primary/10 to-secondary/10">
+            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <motion.div
+                className="bg-card border border-border rounded-2xl p-12"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
               >
-                Join as Employer
-              </button>
-            </motion.div>
-          </div>
-        </section>
-      )}
+                <h2 className="text-3xl md:text-4xl font-bold mb-6">
+                  Ready to <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Hire Talent</span>?
+                </h2>
+                <p className="text-xl text-muted-foreground mb-8">
+                  Join thousands of employers finding their perfect candidates. Post jobs, manage applications, and grow your team.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setIsJoinEmployerModalOpen(true)}
+                  className="btn btn-accent btn-lg"
+                >
+                  Join as Employer
+                </button>
+              </motion.div>
+            </div>
+          </section>
+        )}
+      </div>
 
       {isJoinEmployerModalOpen && (
         <JoinEmployerModal 
@@ -240,7 +239,7 @@ export default function HomeClient({
           setIsOpen={setIsJoinEmployerModalOpen} 
         />
       )}
-    </motion.div>
+    </div>
   )
 }
 
