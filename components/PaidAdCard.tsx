@@ -12,14 +12,15 @@ export interface PaidAd {
 }
 
 interface PaidAdCardProps {
-  ad: PaidAd
+  ads: PaidAd[]
 }
 
 const DEFAULT_HEIGHT = 320
 const MIN_HEIGHT = 200
 
-const PaidAdCard: React.FC<PaidAdCardProps> = ({ ad }) => {
+const PaidAdCard: React.FC<PaidAdCardProps> = ({ ads }) => {
   const [cardHeight, setCardHeight] = useState(DEFAULT_HEIGHT)
+  const [currentAdIndex, setCurrentAdIndex] = useState(0)
 
   useEffect(() => {
     const measureHeight = () => {
@@ -42,6 +43,19 @@ const PaidAdCard: React.FC<PaidAdCardProps> = ({ ad }) => {
     }
   }, [])
 
+  // Rotate ads every 5 seconds
+  useEffect(() => {
+    if (ads.length > 1) {
+      const interval = setInterval(() => {
+        setCurrentAdIndex((prevIndex) => (prevIndex + 1) % ads.length)
+      }, 8000)
+
+      return () => clearInterval(interval)
+    }
+  }, [ads.length])
+
+  const currentAd = ads[currentAdIndex]
+
   return (
     <Link href="/jobs" className="block h-full group">
       <div className="relative h-full">
@@ -52,10 +66,10 @@ const PaidAdCard: React.FC<PaidAdCardProps> = ({ ad }) => {
           className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:shadow-lg"
           style={{ minHeight: `${cardHeight}px` }}
         >
-          {ad.imageUrl ? (
+          {currentAd?.imageUrl ? (
             <Image
-              src={ad.imageUrl}
-              alt={`${ad.title} promotion`}
+              src={currentAd.imageUrl}
+              alt={`${currentAd.title} promotion`}
               fill
               className="object-cover"
               sizes="(min-width: 1024px) 320px, 100vw"

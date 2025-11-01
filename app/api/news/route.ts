@@ -14,16 +14,23 @@ const normalizeAudience = (value: string | null): 'ALL' | 'CANDIDATES' | 'EMPLOY
 export async function GET(req: NextRequest) {
   try {
     const audience = normalizeAudience(req.nextUrl.searchParams.get('audience'))
+    const displayPosition = req.nextUrl.searchParams.get('displayPosition')
     const audienceFilter =
       audience === 'ALL'
         ? (['ALL'] as const)
         : ([audience, 'ALL'] as const)
 
+    const whereClause: any = {
+      active: true,
+      targetAudience: { in: [...audienceFilter] },
+    }
+
+    if (displayPosition) {
+      whereClause.displayPosition = displayPosition
+    }
+
     const newsItems = await prisma.newsItem.findMany({
-      where: {
-        active: true,
-        targetAudience: { in: [...audienceFilter] },
-      },
+      where: whereClause,
       orderBy: [{ priority: 'asc' }, { createdAt: 'desc' }],
       take: MAX_ITEMS,
     })

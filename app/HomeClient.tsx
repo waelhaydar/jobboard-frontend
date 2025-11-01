@@ -176,7 +176,7 @@ export default function HomeClient({
                       })}
                       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
                     >
-                      <PaidAdCard ad={paidAds[0]} />
+                      <PaidAdCard ads={paidAds} />
                     </motion.div>
                   )}
                 </Fragment>

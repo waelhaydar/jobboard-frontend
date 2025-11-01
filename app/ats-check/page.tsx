@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { FileText, Sparkles, Shield } from 'lucide-react'
 import AtsCheckClient from './AtsCheckClient'
+import Sidebar from '../../components/Sidebar'
 
 export const metadata: Metadata = {
   title: 'ATS Check | JobBoard',
@@ -43,42 +44,47 @@ export default function AtsCheckPage() {
         </div>
       </section>
 
-      <AtsCheckClient />
+      <div className="flex flex-col lg:flex-row gap-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="flex-1">
+          <AtsCheckClient />
 
-      <section className="bg-muted/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                icon: FileText,
-                title: 'Structure + Formatting',
-                description:
-                  'Use clear headings, consistent bullets, and a modern font so parsing systems can understand your resume.',
-              },
-              {
-                icon: Shield,
-                title: 'Keywords that match',
-                description:
-                  'Mirror the language used in roles you are targeting. Highlight tools, certifications, and soft skills.',
-              },
-              {
-                icon: Sparkles,
-                title: 'Human ready',
-                description:
-                  'Keep your story compelling and easy to skim once a recruiter reads it. Blend metrics with impact statements.',
-              },
-            ].map(({ icon: Icon, title, description }) => (
-              <div key={title} className="rounded-2xl border border-border bg-card p-8 shadow-sm space-y-4">
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <h2 className="text-xl font-semibold text-foreground">{title}</h2>
-                <p className="text-muted-foreground text-sm">{description}</p>
+          <section className="bg-muted/20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+              <div className="grid gap-6 md:grid-cols-3">
+                {[
+                  {
+                    icon: FileText,
+                    title: 'Structure + Formatting',
+                    description:
+                      'Use clear headings, consistent bullets, and a modern font so parsing systems can understand your resume.',
+                  },
+                  {
+                    icon: Shield,
+                    title: 'Keywords that match',
+                    description:
+                      'Mirror the language used in roles you are targeting. Highlight tools, certifications, and soft skills.',
+                  },
+                  {
+                    icon: Sparkles,
+                    title: 'Human ready',
+                    description:
+                      'Keep your story compelling and easy to skim once a recruiter reads it. Blend metrics with impact statements.',
+                  },
+                ].map(({ icon: Icon, title, description }) => (
+                  <div key={title} className="rounded-2xl border border-border bg-card p-8 shadow-sm space-y-4">
+                    <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <h2 className="text-xl font-semibold text-foreground">{title}</h2>
+                    <p className="text-muted-foreground text-sm">{description}</p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+          </section>
         </div>
-      </section>
+        <Sidebar />
+      </div>
     </div>
   )
 }

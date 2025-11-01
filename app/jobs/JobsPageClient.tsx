@@ -5,6 +5,7 @@ import { useState, useMemo } from 'react'
 import { Search, Filter, MapPin, Building2, Clock, DollarSign, Briefcase, Users, TrendingUp, Shield } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import JobCard from '../../components/JobCard'
+import Sidebar from '../../components/Sidebar'
 
 // Update the interface to match your Prisma model
 interface Job {
@@ -158,116 +159,122 @@ export default function JobsPageClient({ jobs = [], stats = [] }: JobsPageClient
         </div>
       </div>
 
-      {/* Stats Section */}
-      {safeStats.length > 0 && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {safeStats.map((stat, index) => (
-              <div key={index} className="bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
-                <div className="flex justify-center mb-3">
-                  <div className="bg-primary/10 p-3 rounded-2xl">
-                    {getIconComponent(stat.icon)}
-                  </div>
-                </div>
-                <div className="text-2xl font-bold text-foreground mb-1">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Search and Filters Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-card border border-border rounded-2xl p-6 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Search Input */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Job title, company, or keywords"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-            </div>
 
-            {/* Location Filter */}
-            <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
-              <select
-                value={locationFilter}
-                onChange={(e) => setLocationFilter(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
-              >
-                <option value="">All Locations</option>
-                {locations.map(location => (
-                  <option key={location} value={location}>{location}</option>
+          {/* Stats Section */}
+          {safeStats.length > 0 && (
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                {safeStats.map((stat, index) => (
+                  <div key={index} className="bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
+                    <div className="flex justify-center mb-3">
+                      <div className="bg-primary/10 p-3 rounded-2xl">
+                        {getIconComponent(stat.icon)}
+                      </div>
+                    </div>
+                    <div className="text-2xl font-bold text-foreground mb-1">{stat.value}</div>
+                    <div className="text-sm text-muted-foreground">{stat.label}</div>
+                  </div>
                 ))}
-              </select>
+              </div>
             </div>
-
-            {/* Employment Type Filter */}
-            <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
-              <select
-                value={employmentTypeFilter}
-                onChange={(e) => setEmploymentTypeFilter(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
-              >
-                <option value="">All Employment Types</option>
-                {employmentTypes.map(type => (
-                  <option key={type} value={type}>{type}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Results Count */}
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-foreground">
-            {filteredJobs.length} Job{filteredJobs.length !== 1 ? 's' : ''} Available
-          </h2>
-          {(searchTerm || locationFilter || employmentTypeFilter) && (
-            <button
-              onClick={clearAllFilters}
-              className="text-primary hover:text-primary/80 font-medium"
-            >
-              Clear all filters
-            </button>
           )}
-        </div>
 
-        {/* Jobs List */}
-        <div className="space-y-6">
-          {filteredJobs.length > 0 ? (
-            filteredJobs.map((job) => (
-              <JobCard key={job.id} job={job} />
-            ))
-          ) : (
-            <div className="text-center py-12">
-              <div className="bg-card border border-border rounded-2xl p-12">
-                <Building2 className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-xl font-semibold text-foreground mb-2">No jobs found</h3>
-                <p className="text-muted-foreground mb-6">
-                  {safeJobs.length === 0 
-                    ? "No jobs are currently available. Please check back later."
-                    : "Try adjusting your search criteria or check back later for new opportunities."
-                  }
-                </p>
-                {(searchTerm || locationFilter || employmentTypeFilter) && (
-                  <button
-                    onClick={clearAllFilters}
-                    className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors duration-200"
+          {/* Search and Filters Section */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div className="bg-card border border-border rounded-2xl p-6 mb-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Search Input */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+                  <input
+                    type="text"
+                    placeholder="Job title, company, or keywords"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  />
+                </div>
+
+                {/* Location Filter */}
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+                  <select
+                    value={locationFilter}
+                    onChange={(e) => setLocationFilter(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
                   >
-                    Clear all filters
-                  </button>
+                    <option value="">All Locations</option>
+                    {locations.map(location => (
+                      <option key={location} value={location}>{location}</option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Employment Type Filter */}
+                <div className="relative">
+                  <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+                  <select
+                    value={employmentTypeFilter}
+                    onChange={(e) => setEmploymentTypeFilter(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent appearance-none"
+                  >
+                    <option value="">All Employment Types</option>
+                    {employmentTypes.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Results Count */}
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold text-foreground">
+                {filteredJobs.length} Job{filteredJobs.length !== 1 ? 's' : ''} Available
+              </h2>
+              {(searchTerm || locationFilter || employmentTypeFilter) && (
+                <button
+                  onClick={clearAllFilters}
+                  className="text-primary hover:text-primary/80 font-medium"
+                >
+                  Clear all filters
+                </button>
+              )}
+            </div>
+
+            {/* Jobs List and Sidebar */}
+            <div className="flex flex-col lg:flex-row gap-8">
+              <div className="flex-1 space-y-6">
+                {filteredJobs.length > 0 ? (
+                  filteredJobs.map((job) => (
+                    <JobCard key={job.id} job={job} />
+                  ))
+                ) : (
+                  <div className="text-center py-12">
+                    <div className="bg-card border border-border rounded-2xl p-12">
+                      <Building2 className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
+                      <h3 className="text-xl font-semibold text-foreground mb-2">No jobs found</h3>
+                      <p className="text-muted-foreground mb-6">
+                        {safeJobs.length === 0
+                          ? "No jobs are currently available. Please check back later."
+                          : "Try adjusting your search criteria or check back later for new opportunities."
+                        }
+                      </p>
+                      {(searchTerm || locationFilter || employmentTypeFilter) && (
+                        <button
+                          onClick={clearAllFilters}
+                          className="bg-primary text-primary-foreground px-6 py-3 rounded-lg font-semibold hover:bg-primary/90 transition-colors duration-200"
+                        >
+                          Clear all filters
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 )}
               </div>
+              <Sidebar />
             </div>
-          )}
         </div>
       </div>
     </div>
