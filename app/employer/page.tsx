@@ -16,7 +16,8 @@ export default async function EmployerDashboard() {
   }
 
   if (!entity.employer?.approved) {
-    redirect('/employer/join?status=pending')
+    const status = entity.employer?.approvalStatus ?? 'pending'
+    redirect(`/employer/join?status=${encodeURIComponent(status)}`)
   }
 
   // Fetch employer's jobs

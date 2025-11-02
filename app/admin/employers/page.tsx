@@ -45,18 +45,37 @@ export default async function AdminEmployersPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border bg-card">
-                {employers.map((employer) => (
+                {employers.map((employer) => {
+                  const initial = employer.companyName?.charAt(0)?.toUpperCase() ?? 'E'
+                  return (
                   <tr key={employer.id} className="hover:bg-muted/60 transition-colors">
                     <td className="px-4 py-4">
-                      <a
-                        href={`/admin/employers/${employer.id}`}
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        {employer.companyName}
-                      </a>
-                      <p className="text-xs text-muted-foreground">
-                        Joined {new Date(employer.createdAt).toLocaleDateString()}
-                      </p>
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-10 overflow-hidden rounded-full border border-border bg-muted/60 text-sm font-semibold text-muted-foreground flex items-center justify-center">
+                          {employer.imageUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={employer.imageUrl}
+                              alt={`${employer.companyName} logo`}
+                              className="h-full w-full object-cover"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span>{initial}</span>
+                          )}
+                        </div>
+                        <div>
+                          <a
+                            href={`/admin/employers/${employer.id}`}
+                            className="font-semibold text-primary hover:underline"
+                          >
+                            {employer.companyName}
+                          </a>
+                          <p className="text-xs text-muted-foreground">
+                            Joined {new Date(employer.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-4 py-4 text-sm text-muted-foreground">
                       {employer.industry ?? '—'}
@@ -74,7 +93,7 @@ export default async function AdminEmployersPage() {
                       </span>
                     </td>
                   </tr>
-                ))}
+                )})}
               </tbody>
             </table>
           </div>

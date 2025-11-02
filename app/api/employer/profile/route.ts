@@ -69,15 +69,37 @@ export async function PUT(req: Request){
       imageUrl = `/uploads/${filename}`
     }
 
+    const wasRejected = employerEntity.approvalStatus === 'rejected'
+
     const updatedEmployer = await prisma.employer.update({
       where: { id: employerEntity.id },
       data: {
         ...fields,
-        ...(imageUrl && { imageUrl })
+        ...(imageUrl && { imageUrl }),
+        ...(wasRejected
+          ? {
+              approvalStatus: 'pending',
+              approved: false,
+              rejectionReason: null,
+              rejectedAt: null,
+            }
+          : {})
       }
     })
 
-    return NextResponse.json({ employer: updatedEmployer })
+    if (wasRejected) {
+      await prisma.notification.create({
+        data: {
+          title: 'Employer profile resubmitted',
+          body: `Employer "${updatedEmployer.companyName}" updated their profile for re-review.`,
+          admin: true,
+          employerId: updatedEmployer.id,
+          actionUrl: `/admin/employers/${updatedEmployer.id}`,
+        },
+      })
+    }
+
+    return NextResponse.json({ employer: updatedEmployer, resubmitted: wasRejected })
   } catch (error) {
     console.error('Error updating employer profile:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

@@ -16,7 +16,24 @@ export async function POST(req: Request){
 
     const hashed = await bcrypt.hash(password, 10)
     const employer = await prisma.employer.create({ data: { companyName, email, password: hashed } })
-    await prisma.notification.create({ data: { title: 'New employer signup', body: `Employer ${companyName} awaiting approval`, admin: true } })
+    await prisma.notification.createMany({
+      data: [
+        {
+          title: 'New employer signup',
+          body: `Employer ${companyName} awaiting approval`,
+          admin: true,
+          employerId: employer.id,
+          actionUrl: `/admin/employers/${employer.id}`
+        },
+        {
+          title: 'Registration received',
+          body: 'Thanks for joining JobBoard! Complete your profile while we review your application.',
+          employerId: employer.id,
+          admin: false,
+          actionUrl: '/employer/profile'
+        }
+      ]
+    })
     const token = jwt.sign({ id: employer.id, type: 'employer_pending' }, SECRET, { expiresIn: '7d' })
     const res = NextResponse.json({ message: 'Registration successful', pending: true })
     res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60 * 60 * 24 * 7 })

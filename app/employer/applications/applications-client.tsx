@@ -214,11 +214,11 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
         subtitle="Review and manage job applications"
         actions={
           <>
-            <button className="btn btn-outline">
+            <button className="btn btn-outline btn-md">
               <Download className="w-4 h-4" />
               Export
             </button>
-            <Link href="/employer" className="btn btn-primary">
+            <Link href="/employer" className="btn btn-primary btn-md">
               <Building className="w-4 h-4" />
               Back to Dashboard
             </Link>
@@ -291,7 +291,7 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
               : "No applications match your current filters."}
           </p>
           {(!applications || applications.length === 0) && (
-            <Link href="/employer" className="btn btn-primary">
+            <Link href="/employer" className="btn btn-primary btn-md">
               Post Your First Job
             </Link>
           )}

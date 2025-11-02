@@ -43,6 +43,7 @@ model Employer {
   email            String         @unique
   password         String
   approved         Boolean        @default(false)
+  approvalStatus   String         @default("pending")
   createdAt        DateTime       @default(now())
   imageUrl         String?
   companyDescription String?
@@ -58,6 +59,8 @@ model Employer {
   hrEmail          String?
   hrTitle          String?
   hrWhatsPhone     String?
+  rejectionReason  String?
+  rejectedAt       DateTime?
   applications     Application[]
   jobs             Job[]
   notifications    Notification[]
@@ -151,6 +154,7 @@ model Notification {
   candidateId Int?
   admin       Boolean    @default(false)
   jobId       String?
+  actionUrl   String?
   Candidate   Candidate? @relation(fields: [candidateId], references: [id])
   Employer    Employer?  @relation(fields: [employerId], references: [id])
   Job         Job?       @relation(fields: [jobId], references: [id])

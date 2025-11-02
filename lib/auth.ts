@@ -1,6 +1,5 @@
 import jwt, { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken'
 import { prisma } from './prismaClient'
-import bcrypt from 'bcryptjs';
 
 const SECRET = process.env.JWT_SECRET || 'devsecret'
 

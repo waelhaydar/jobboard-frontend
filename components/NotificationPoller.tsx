@@ -12,6 +12,7 @@ interface NotificationItem {
   admin: boolean;
   jobId: string | null;
   Job?: { title: string };
+  actionUrl?: string | null;
 }
 
 export default function NotificationPoller(){
@@ -30,6 +31,9 @@ export default function NotificationPoller(){
         if(!res.ok) throw new Error(`Request failed with status ${res.status}`)
         const j = await res.json()
         const notes: NotificationItem[] = Array.isArray(j.notifications) ? j.notifications : []
+        const unreadCount = typeof j.unreadCount === 'number'
+          ? j.unreadCount
+          : notes.filter(note => !note.read).length
         if(!mounted) return
 
         const previous = notificationsRef.current
@@ -37,7 +41,7 @@ export default function NotificationPoller(){
         const deduped = Array.from(new Map(notes.map(n => [n.id, n])).values())
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 
-        const newNotes = deduped.filter(note => !prevIds.has(note.id))
+        const newNotes = deduped.filter(note => !prevIds.has(note.id) && !note.read)
         if('Notification' in window && Notification.permission === 'granted'){
           for(const note of newNotes){
             try{ new Notification(note.title, { body: note.body }) }catch(error){
@@ -48,7 +52,7 @@ export default function NotificationPoller(){
 
         notificationsRef.current = deduped
         setNotifications(deduped)
-        setCount(deduped.length)
+        setCount(unreadCount)
         setErrorMessage(null)
       }catch(error){
         console.error('Failed to poll notifications:', error)
@@ -93,7 +97,8 @@ export default function NotificationPoller(){
           throw new Error(`Request failed with status ${res.status}`)
         }
         setCount(0) // Reset count when opening dropdown
-        setNotifications([])
+        setNotifications(prev => prev.map(note => ({ ...note, read: true })))
+        notificationsRef.current = notificationsRef.current.map(note => ({ ...note, read: true }))
         setErrorMessage(null)
       } catch (error) {
         console.error('Failed to mark notifications as read:', error)
@@ -141,20 +146,49 @@ export default function NotificationPoller(){
                 No notifications
               </div>
             ) : (
-              notifications.map((notification) => (
-                <div
-                  key={notification.id}
-                  role="menuitem"
-                  tabIndex={0}
-                  className="p-4 border-b border-border hover:bg-muted transition-colors duration-200 focus:bg-muted focus:outline-none"
-                >
-                  <div className="font-semibold text-foreground">{notification.title}</div>
-                  <div className="text-sm text-muted-foreground mt-1">{notification.body}</div>
-                  <div className="text-xs text-muted-foreground mt-2">
-                    {new Date(notification.createdAt).toLocaleString()}
+              notifications.map((notification) => {
+                const containerClasses = `block border-b border-border transition-colors duration-200 focus:outline-none ${
+                  notification.read ? 'bg-card hover:bg-muted' : 'bg-muted/40 hover:bg-muted'
+                } p-4`
+                if (notification.actionUrl) {
+                  return (
+                    <a
+                      key={notification.id}
+                      href={notification.actionUrl}
+                      className={containerClasses}
+                      role="menuitem"
+                      onClick={() => setIsDropdownOpen(false)}
+                    >
+                      <div className="font-semibold text-foreground">{notification.title}</div>
+                      <div className="text-sm text-muted-foreground mt-1">{notification.body}</div>
+                      <div className="text-xs text-muted-foreground mt-2">
+                        {new Date(notification.createdAt).toLocaleString()}
+                      </div>
+                    </a>
+                  )
+                }
+                return (
+                  <div
+                    key={notification.id}
+                    className={containerClasses}
+                    role="menuitem"
+                    tabIndex={0}
+                    onClick={() => setIsDropdownOpen(false)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        setIsDropdownOpen(false)
+                      }
+                    }}
+                  >
+                    <div className="font-semibold text-foreground">{notification.title}</div>
+                    <div className="text-sm text-muted-foreground mt-1">{notification.body}</div>
+                    <div className="text-xs text-muted-foreground mt-2">
+                      {new Date(notification.createdAt).toLocaleString()}
+                    </div>
                   </div>
-                </div>
-              ))
+                )
+              })
             )}
           </div>
           {notifications.length > 0 && (

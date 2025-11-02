@@ -38,7 +38,13 @@ export async function POST(req: Request){
     if(await bcrypt.compare(password, emp.password)){
       if (!emp.approved) {
         const pendingToken = jwt.sign({ id: emp.id, type: 'employer_pending' }, SECRET, { expiresIn: '7d' })
-        const pendingRes = NextResponse.json({ success: true, userType: 'employer_pending', pending: true })
+        const pendingRes = NextResponse.json({
+          success: true,
+          userType: 'employer_pending',
+          pending: true,
+          approvalStatus: emp.approvalStatus,
+          rejectionReason: emp.rejectionReason,
+        })
         pendingRes.cookies.set('token', pendingToken, { httpOnly: true, path: '/', maxAge: 60*60*24*7 })
         return pendingRes
       }

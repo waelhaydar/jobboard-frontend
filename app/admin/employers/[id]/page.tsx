@@ -56,11 +56,26 @@ export default async function AdminEmployerDetailPage({
       <AdminSidebar currentPath="/admin/employers" />
       <main className="flex-1 px-6 py-8 space-y-6">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground">{employer.companyName}</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Employer since {new Date(employer.createdAt).toLocaleDateString()}
-            </p>
+          <div className="flex items-center gap-4">
+            <div className="h-16 w-16 overflow-hidden rounded-xl border border-border bg-muted/60 flex items-center justify-center text-xl font-semibold text-muted-foreground">
+              {employer.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={employer.imageUrl}
+                  alt={`${employer.companyName} logo`}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                employer.companyName?.charAt(0)?.toUpperCase() ?? 'E'
+              )}
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground">{employer.companyName}</h1>
+              <p className="text-sm text-muted-foreground mt-1">
+                Employer since {new Date(employer.createdAt).toLocaleDateString()}
+              </p>
+            </div>
           </div>
           <Link href="/admin/employers" className="btn btn-secondary btn-sm">
             Back to employers

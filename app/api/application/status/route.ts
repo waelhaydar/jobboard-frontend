@@ -52,6 +52,7 @@ export async function PATCH(req: Request) {
           body: `Your application for ${updatedApplication.job.title} has been viewed by the employer.`,
           candidateId: updatedApplication.candidateId,
           jobId: updatedApplication.jobId,
+          actionUrl: updatedApplication.job?.slug ? `/jobs/${updatedApplication.job.slug}` : undefined,
         },
       })
     }

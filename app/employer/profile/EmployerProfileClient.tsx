@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Building, Mail, User, Edit, Save, X, Upload, Camera, CheckCircle } from 'lucide-react'
+import { Building, Mail, User, Edit, Save, X, Upload, Camera, CheckCircle, AlertCircle } from 'lucide-react'
 
 interface Employer {
   id: number
@@ -15,6 +15,9 @@ interface Employer {
   industry?: string | null
   companySize?: string | null
   approved: boolean
+  approvalStatus?: string
+  rejectionReason?: string | null
+  rejectedAt?: string | null
   jobs?: Job[]
   // HR Contact Information
   hrName?: string | null
@@ -41,6 +44,9 @@ export default function EmployerProfileClient({
   title = 'Employer Profile',
   needsCompletion = false,
   awaitingApproval = false,
+  approvalStatus,
+  rejectionReason,
+  rejectedAt,
 }: {
   employer?: Employer
   className?: string
@@ -48,6 +54,9 @@ export default function EmployerProfileClient({
   title?: string
   needsCompletion?: boolean
   awaitingApproval?: boolean
+  approvalStatus?: string
+  rejectionReason?: string | null
+  rejectedAt?: string | null
 }) {
 
   const [requiresCompletion, setRequiresCompletion] = useState(needsCompletion)
@@ -70,6 +79,11 @@ export default function EmployerProfileClient({
   const [currentImageUrl, setCurrentImageUrl] = useState(employer?.imageUrl || null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const normalizedStatus = (approvalStatus ?? employer?.approvalStatus ?? (awaitingApproval ? 'pending' : 'approved'))?.toLowerCase()
+  const rejectionCopy = rejectionReason ?? employer?.rejectionReason ?? null
+  const rejectedTimestamp = rejectedAt ?? employer?.rejectedAt ?? null
+  const showPendingBanner = normalizedStatus === 'pending' && !rejectionCopy
 
   useEffect(() => {
     setRequiresCompletion(needsCompletion)
@@ -185,13 +199,40 @@ export default function EmployerProfileClient({
         {showEdit && !isEditing && !requiresCompletion && (
           <button
             onClick={() => setIsEditing(true)}
-            className="btn btn-outline flex items-center gap-2"
+            className="btn btn-outline btn-md flex items-center gap-2"
           >
             <Edit className="w-4 h-4" />
             Edit Profile
           </button>
         )}
       </div>
+
+      {normalizedStatus === 'rejected' && (
+        <div className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4">
+          <AlertCircle className="w-5 h-5 text-destructive mt-0.5" />
+          <div>
+            <p className="text-sm font-semibold text-destructive">Your employer application was rejected.</p>
+            {rejectionCopy && (
+              <p className="text-sm text-destructive mt-2 whitespace-pre-wrap break-words">{rejectionCopy}</p>
+            )}
+            {rejectedTimestamp && (
+              <p className="text-xs text-destructive/80 mt-2">Updated {new Date(rejectedTimestamp).toLocaleString()}</p>
+            )}
+            <p className="text-xs text-destructive/80 mt-2">
+              Please update your profile details and contact support if you believe this was in error.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {normalizedStatus === 'pending' && !rejectionCopy && (
+        <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4">
+          <AlertCircle className="w-5 h-5 text-warning mt-0.5" />
+          <p className="text-sm text-warning">
+            Your application is currently pending admin review.
+          </p>
+        </div>
+      )}
 
       {message && (
         <div className={`p-4 rounded-lg ${
@@ -218,7 +259,7 @@ export default function EmployerProfileClient({
           </span>
         </div>
       )}
-      {!requiresCompletion && awaitingApproval && (
+      {!requiresCompletion && showPendingBanner && (
         <div className="p-4 rounded-lg border border-secondary/20 bg-secondary/10 text-secondary flex items-center gap-2">
           <CheckCircle className="w-4 h-4" />
           <span className="text-sm text-foreground">
@@ -395,7 +436,7 @@ export default function EmployerProfileClient({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="btn btn-outline flex items-center gap-2"
+                    className="btn btn-outline btn-md flex items-center gap-2"
                   >
                     <Upload className="w-4 h-4" />
                     {currentImageUrl ? 'Change Logo' : 'Upload Logo'}
@@ -608,7 +649,7 @@ export default function EmployerProfileClient({
               <button
                 type="button"
                 onClick={handleCancel}
-                className="btn btn-outline flex items-center gap-2"
+                className="btn btn-outline btn-md flex items-center gap-2"
                 disabled={isSubmitting}
               >
                 <X className="w-4 h-4" />
@@ -618,7 +659,7 @@ export default function EmployerProfileClient({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn btn-primary flex items-center gap-2"
+              className="btn btn-primary btn-md flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
               {requiresCompletion ? (isSubmitting ? 'Submitting...' : 'Submit Profile for Review') : (isSubmitting ? 'Saving...' : 'Save Changes')}

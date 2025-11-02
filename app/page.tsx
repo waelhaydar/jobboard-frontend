@@ -1,8 +1,8 @@
 // app/page.tsx
 import { prisma } from '../lib/prismaClient'
 import type { Metadata } from 'next'
-import { getEntityFromToken } from '../lib/auth'
-import { cookies } from 'next/headers'
+import { getServerAuthContext } from '../lib/serverAuth'
+import { JobCategory, JobStatus } from '@prisma/client'
 
 // Since we can't use theme context in server components, we'll create a client wrapper
 import HomeClient from './HomeClient'
@@ -13,15 +13,13 @@ export const metadata: Metadata = {
 }
 
 export default async function Home() {
-  const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-  const isEmployer = entity && entity.type === 'employer' && entity.employer?.approved
-  const isSignedIn = !!entity
+  const { entity, isSignedIn } = await getServerAuthContext()
+  const isEmployer = entity?.type === 'employer' && entity.employer?.approved
 
   // Parallel data fetching
   const now = new Date()
 
-  const [jobs, totalJobs, totalEmployers, totalCandidates, paidAds] = await Promise.all([
+  const [jobs, totalJobs, totalEmployers, totalCandidates, paidAds, activeCategories] = await Promise.all([
     prisma.job.findMany({
       take: 5,
       orderBy: { createdAt: 'desc' },
@@ -41,16 +39,26 @@ export default async function Home() {
       },
       orderBy: { createdAt: 'desc' },
       take: 3
-    })
+    }),
+    prisma.job.findMany({
+      where: { status: JobStatus.ACTIVE },
+      select: { category: true },
+    }),
   ])
 
-  const cleanedJobs = jobs.map(job => ({
+  const normalizeJob = (job: (typeof jobs)[number]) => ({
     ...job,
-    employer: job.employer ? {
-      ...job.employer,
-      imageUrl: job.employer.imageUrl?.includes('loremflickr.com') ? '/default-company-logo.png' : job.employer.imageUrl
-    } : null
-  }))
+    employer: job.employer
+      ? {
+          ...job.employer,
+          imageUrl: job.employer.imageUrl?.includes('loremflickr.com')
+            ? '/default-company-logo.png'
+            : job.employer.imageUrl,
+        }
+      : null,
+  })
+
+  const cleanedJobs = jobs.map((job) => normalizeJob(job))
 
   const preparedPaidAds = paidAds.map((ad) => ({
     id: ad.id,
@@ -58,6 +66,34 @@ export default async function Home() {
     content: ad.content,
     imageUrl: ad.imageUrl ?? undefined,
   }))
+
+  const categoryCountMap = new Map<JobCategory, number>()
+  for (const item of activeCategories) {
+    const key = item.category
+    if (!key) continue
+    categoryCountMap.set(key, (categoryCountMap.get(key) ?? 0) + 1)
+  }
+
+  const topCategories = Array.from(categoryCountMap.entries())
+    .sort(([, countA], [, countB]) => countB - countA)
+    .slice(0, 4)
+
+  const jobsByCategory = await Promise.all(
+    topCategories.map(async ([category, count]) => {
+      const categoryJobs = await prisma.job.findMany({
+        where: { category, status: JobStatus.ACTIVE },
+        orderBy: { createdAt: 'desc' },
+        take: 3,
+        include: { employer: true },
+      })
+
+      return {
+        category,
+        count,
+        jobs: categoryJobs.map((job) => normalizeJob(job)),
+      }
+    }),
+  )
 
   return (
     <HomeClient
@@ -68,6 +104,7 @@ export default async function Home() {
       isEmployer={isEmployer}
       isSignedIn={isSignedIn}
       paidAds={preparedPaidAds}
+      jobsByCategory={jobsByCategory}
     />
   )
 }

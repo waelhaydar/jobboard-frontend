@@ -1,16 +1,14 @@
 export const dynamic = 'force-dynamic'
 
 import { formatDistanceToNow } from 'date-fns'
-import { cookies } from 'next/headers'
 import AccessDenied from '../../components/AccessDenied'
 import AdminSidebar from '../../components/AdminSidebar'
 import PendingEmployersTable from '../../components/admin/PendingEmployersTable'
-import { getEntityFromToken } from '../../lib/auth'
 import { prisma } from '../../lib/prismaClient'
+import { getServerAuthContext } from '../../lib/serverAuth'
 
 export default async function AdminPage() {
-  const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
+  const { entity } = await getServerAuthContext()
   if (!entity || entity.type !== 'admin') {
     return <AccessDenied requiredRole="admin" />
   }
@@ -32,7 +30,7 @@ export default async function AdminPage() {
     unreadAdminNotifications,
   ] = await Promise.all([
     prisma.employer.findMany({
-      where: { approved: false },
+      where: { approved: false, approvalStatus: 'pending' },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,
@@ -44,6 +42,8 @@ export default async function AdminPage() {
         hrName: true,
         hrEmail: true,
         hrWhatsPhone: true,
+        approvalStatus: true,
+        rejectionReason: true,
       },
     }),
     prisma.candidate.count(),

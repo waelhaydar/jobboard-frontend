@@ -56,9 +56,9 @@ export default function HeroSection({
   const heroHeight = 'calc(100vh - var(--header-height, 4rem))'
 
   return (
-    <>
+    <div className= "z-[-10]" >
       <div
-        className="fixed inset-x-0 z-[-10] overflow-hidden"
+        className="fixed inset-x-0  overflow-hidden"
         aria-hidden="true"
         style={{
           top: 'var(--header-height, 4rem)',
@@ -91,19 +91,19 @@ export default function HeroSection({
         }}
       >
         <motion.div
-          className="relative z-10 w-full max-w-7xl px-6 md:px-8"
+          className="relative z-0 w-full max-w-7xl px-6 md:px-8"
           {...(!prefersReducedMotion ? contentAnimation : {})}
         >
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)] items-center">
             <div className="text-left lg:max-w-3xl space-y-8">
               {/* Main Heading */}
               <h1
-                className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight text-shadow-sm"
+                className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight"
               >
-                <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent block mb-4">
+                <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block mb-4">
                   Find Your
                 </span>
-                <span className="bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">
                   Dream Job
                 </span>
               </h1>
@@ -166,6 +166,6 @@ export default function HeroSection({
           pointerEvents: 'none',
         }}
       />
-    </>
+</div>
   )
 }

@@ -211,7 +211,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
           </span>
         }
         actions={
-          <Link href="/employer/applications" className="btn btn-outline flex items-center gap-2">
+          <Link href="/employer/applications" className="btn btn-outline btn-md flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" />
             Back to Applications
           </Link>
@@ -395,7 +395,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
           <p className="text-muted-foreground mb-6">
             No candidates have applied to this job yet.
           </p>
-          <Link href="/employer" className="btn btn-primary">
+          <Link href="/employer" className="btn btn-primary btn-md">
             Back to Dashboard
           </Link>
         </div>

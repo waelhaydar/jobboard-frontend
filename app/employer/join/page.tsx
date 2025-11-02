@@ -16,10 +16,48 @@ export default function Join() {
 
   useEffect(() => {
     const status = searchParams.get('status')
-    if (status === 'pending') {
-      setSuccess('Your account is pending admin approval. You will receive an email when it is ready.')
+    if (!status) {
+      setSuccess('')
       setError('')
+      return
     }
+
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch('/api/employer/status', { cache: 'no-store' })
+        if (!res.ok) {
+          if (status === 'rejected') {
+            setError('Your application was rejected. Please review your profile and resubmit.')
+            setSuccess('')
+          } else {
+            setSuccess('Your account is pending admin approval. You will receive an email when it is reviewed.')
+            setError('')
+          }
+          return
+        }
+
+        const data = await res.json()
+        const approvalStatus = (data.approvalStatus as string | undefined)?.toLowerCase()
+        if (approvalStatus === 'rejected') {
+          const reason = data.rejectionReason as string | null
+          setError(
+            reason
+              ? `Your application was rejected: ${reason}`
+              : 'Your application was rejected. Please review your profile and resubmit.',
+          )
+          setSuccess('')
+        } else {
+          setSuccess('Your account is pending admin approval. You will receive an email when it is reviewed.')
+          setError('')
+        }
+      } catch (err) {
+        console.error('Failed to load employer approval status', err)
+        setError('Unable to load approval status. Please try again later.')
+        setSuccess('')
+      }
+    }
+
+    fetchStatus()
   }, [searchParams])
 
   async function submit(e: React.FormEvent) {

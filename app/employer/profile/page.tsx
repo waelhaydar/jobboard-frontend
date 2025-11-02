@@ -26,6 +26,9 @@ export default async function EmployerProfile() {
       companyName: true,
       email: true,
       approved: true,
+      approvalStatus: true,
+      rejectionReason: true,
+      rejectedAt: true,
       imageUrl: true,
       companyDescription: true,
       website: true,
@@ -64,6 +67,7 @@ export default async function EmployerProfile() {
   // Add jobs to employer data
   const employerWithJobs = {
     ...employer,
+    rejectedAt: employer.rejectedAt ? employer.rejectedAt.toISOString() : null,
     jobs: jobs.map(job => ({
       ...job,
       createdAt: job.createdAt.toISOString()
@@ -88,7 +92,7 @@ export default async function EmployerProfile() {
     return !value || (typeof value === 'string' && value.trim().length === 0)
   })
 
-  const awaitingApproval = !employer.approved
+  const awaitingApproval = employer.approvalStatus !== 'approved'
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -96,6 +100,9 @@ export default async function EmployerProfile() {
         employer={employerWithJobs}
         needsCompletion={needsCompletion}
         awaitingApproval={awaitingApproval}
+        approvalStatus={employer.approvalStatus}
+        rejectionReason={employer.rejectionReason}
+        rejectedAt={employer.rejectedAt ? employer.rejectedAt.toISOString() : null}
       />
     </div>
   )

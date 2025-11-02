@@ -290,11 +290,13 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
           body: `New application for job ${job.title}`,
           employerId,
           admin: false,
+          actionUrl: '/employer/applications',
         },
         {
           title: 'New application',
           body: `New application for job ${job.title}`,
           admin: true,
+          actionUrl: '/admin/applications',
         },
       ],
     })

@@ -36,7 +36,8 @@ export async function DELETE(req: Request) {
       data: {
         title: 'Employer Deleted',
         body: `Employer "${employer.companyName}" was deleted by an administrator`,
-        admin: true
+        admin: true,
+        actionUrl: '/admin/employers'
       }
     })
 

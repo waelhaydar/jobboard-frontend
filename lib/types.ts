@@ -49,6 +49,7 @@ export interface Notification {
   candidateId?: number;
   admin: boolean;
   jobId?: string;
+  actionUrl?: string | null;
 }
 
 export interface NotificationWithJob extends Notification {

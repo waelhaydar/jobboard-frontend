@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, type ReactNode } from 'react'
 import JobCard from './JobCard'
-import { Search, Filter, MapPin, Briefcase, DollarSign, Clock, ChevronDown } from 'lucide-react'
+import { Search, Filter, MapPin, Briefcase, Clock, ChevronDown, Building2 } from 'lucide-react'
 
 interface Job {
   id: string
@@ -11,24 +11,29 @@ interface Job {
   location?: string
   jobType?: string
   experience?: string
+  category?: string
   basicMonthlySalaryUSD?: number
   employer?: {
     companyName: string
   }
   createdAt?: Date | string
+  applicationsCount?: number
 }
 
 interface JobSearchProps {
   jobs: Job[]
+  sidebar?: ReactNode
 }
 
-export default function JobSearch({ jobs }: JobSearchProps) {
+export default function JobSearch({ jobs, sidebar }: JobSearchProps) {
   const [query, setQuery] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState('')
   const [selectedJobType, setSelectedJobType] = useState('')
   const [selectedExperience, setSelectedExperience] = useState('')
-  const [salaryRange, setSalaryRange] = useState([0, 10000])
+  const [selectedEmployer, setSelectedEmployer] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('')
+  const [onlyUnderTenApplicants, setOnlyUnderTenApplicants] = useState(false)
   const [sortBy, setSortBy] = useState('newest')
 
   const handleApplyFilters = () => {
@@ -39,6 +44,14 @@ export default function JobSearch({ jobs }: JobSearchProps) {
   const locations = useMemo(() => [...new Set(jobs.map(job => job.location).filter(Boolean))], [jobs])
   const jobTypes = useMemo(() => [...new Set(jobs.map(job => job.jobType).filter(Boolean))], [jobs])
   const experiences = useMemo(() => [...new Set(jobs.map(job => job.experience).filter(Boolean))], [jobs])
+  const employers = useMemo(
+    () => [...new Set(jobs.map(job => job.employer?.companyName).filter(Boolean))],
+    [jobs],
+  )
+  const categories = useMemo(
+    () => [...new Set(jobs.map(job => job.category).filter(Boolean))],
+    [jobs],
+  )
 
   const filteredAndSortedJobs = useMemo(() => {
     let filtered = jobs.filter(job => {
@@ -50,10 +63,21 @@ export default function JobSearch({ jobs }: JobSearchProps) {
       const matchesLocation = selectedLocation === '' || job.location === selectedLocation
       const matchesJobType = selectedJobType === '' || job.jobType === selectedJobType
       const matchesExperience = selectedExperience === '' || job.experience === selectedExperience
-      const matchesSalary = !job.basicMonthlySalaryUSD ||
-        (job.basicMonthlySalaryUSD >= salaryRange[0] && job.basicMonthlySalaryUSD <= salaryRange[1])
+      const matchesEmployer =
+        selectedEmployer === '' || job.employer?.companyName === selectedEmployer
+      const matchesCategory = selectedCategory === '' || job.category === selectedCategory
+      const matchesApplicants =
+        !onlyUnderTenApplicants || (job.applicationsCount ?? 0) < 10
 
-      return matchesQuery && matchesLocation && matchesJobType && matchesExperience && matchesSalary
+      return (
+        matchesQuery &&
+        matchesLocation &&
+        matchesJobType &&
+        matchesExperience &&
+        matchesEmployer &&
+        matchesCategory &&
+        matchesApplicants
+      )
     })
 
     // Sort jobs
@@ -75,13 +99,25 @@ export default function JobSearch({ jobs }: JobSearchProps) {
     })
 
     return filtered
-  }, [jobs, query, selectedLocation, selectedJobType, selectedExperience, salaryRange, sortBy])
+  }, [
+    jobs,
+    query,
+    selectedLocation,
+    selectedJobType,
+    selectedExperience,
+    selectedEmployer,
+    selectedCategory,
+    onlyUnderTenApplicants,
+    sortBy,
+  ])
 
   const clearFilters = () => {
     setSelectedLocation('')
     setSelectedJobType('')
     setSelectedExperience('')
-    setSalaryRange([0, 10000])
+    setSelectedEmployer('')
+    setSelectedCategory('')
+    setOnlyUnderTenApplicants(false)
     setQuery('')
   }
 
@@ -131,7 +167,7 @@ export default function JobSearch({ jobs }: JobSearchProps) {
       {/* Filters Panel */}
       {showFilters && (
         <div className="bg-card border border-border rounded-xl p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             {/* Location Filter */}
             <div>
               <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
@@ -186,73 +222,115 @@ export default function JobSearch({ jobs }: JobSearchProps) {
               </select>
             </div>
 
-            {/* Salary Range Filter */}
+            {/* Employer Filter */}
             <div>
               <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-foreground" />
-                Max Salary: ${salaryRange[1].toLocaleString()}
+                <Building2 className="w-4 h-4 text-secondary" />
+                Employer
               </label>
+              <select
+                value={selectedEmployer}
+                onChange={(e) => setSelectedEmployer(e.target.value)}
+                className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+              >
+                <option value="">All Employers</option>
+                {employers.map(employer => (
+                  <option key={employer} value={employer}>{employer}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Category Filter */}
+            <div>
+              <label className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                <Briefcase className="w-4 h-4 text-primary" />
+                Category
+              </label>
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full px-3 py-2 bg-background border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-foreground"
+              >
+                <option value="">All Categories</option>
+                {categories.map(category => (
+                  <option key={category} value={category}>{category?.replace('_', ' ')}</option>
+                ))}
+              </select>
+            </div>
+
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+            <label className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
               <input
-                type="range"
-                min="0"
-                max="200000"
-                value={salaryRange[1]}
-                onChange={(e) => setSalaryRange([0, parseInt(e.target.value)])}
-                className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary"
+                type="checkbox"
+                checked={onlyUnderTenApplicants}
+                onChange={(e) => setOnlyUnderTenApplicants(e.target.checked)}
+                className="h-4 w-4 rounded border border-input text-primary focus:ring-primary"
               />
-            </div>
-          </div>
+              Only show jobs with fewer than 10 applicants
+            </label>
 
-          <div className="flex justify-end gap-3 mt-6">
-            <button 
-              onClick={clearFilters}
-              className="bg-muted text-foreground px-4 py-2 rounded-lg font-medium hover:bg-muted/80 transition-colors duration-200"
-            >
-              Clear Filters
-            </button>
-            <button 
-              onClick={handleApplyFilters}
-              className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200"
-            >
-              Apply Filters
-            </button>
+            <div className="flex gap-3 ml-auto">
+              <button 
+                onClick={clearFilters}
+                className="bg-muted text-foreground px-4 py-2 rounded-lg font-medium hover:bg-muted/80 transition-colors duration-200"
+              >
+                Clear Filters
+              </button>
+              <button 
+                onClick={handleApplyFilters}
+                className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200"
+              >
+                Apply Filters
+              </button>
+            </div>
           </div>
         </div>
       )}
+      <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex-1 space-y-6">
+          {/* Results Count */}
+          <div className="text-center text-muted-foreground">
+            Showing {filteredAndSortedJobs.length} of {jobs.length} jobs
+          </div>
 
-      {/* Results Count */}
-      <div className="text-center text-muted-foreground">
-        Showing {filteredAndSortedJobs.length} of {jobs.length} jobs
-      </div>
-
-      {/* Job Grid */}
-      <div className="bg-card border border-border rounded-xl p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredAndSortedJobs.map((job, index) => (
-            <div
-              key={job.id}
-              className="transition-all duration-300 hover:scale-105"
-            >
-              <JobCard job={job} />
+          {/* Job Grid */}
+          <div className="bg-card border border-border rounded-xl p-6">
+            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 gap-6">
+              {filteredAndSortedJobs.map((job, index) => (
+                <div
+                  key={job.id}
+                  className="transition-all duration-300 hover:scale-105"
+                >
+                  <JobCard job={job} />
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      {/* No Results */}
-      {filteredAndSortedJobs.length === 0 && (
-        <div className="text-center py-12">
-          <div className="text-6xl mb-4">🔍</div>
-          <h3 className="text-xl font-semibold text-foreground mb-2">No jobs found</h3>
-          <p className="text-muted-foreground mb-4">Try adjusting your search criteria or filters</p>
-          <button
-            onClick={clearFilters}
-            className="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200"
-          >
-            Clear All Filters
-          </button>
+          {/* No Results */}
+          {filteredAndSortedJobs.length === 0 && (
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">🔍</div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">No jobs found</h3>
+              <p className="text-muted-foreground mb-4">Try adjusting your search criteria or filters</p>
+              <button
+                onClick={clearFilters}
+                className="bg-secondary text-secondary-foreground px-4 py-2 rounded-lg font-medium hover:bg-secondary/90 transition-colors duration-200"
+              >
+                Clear All Filters
+              </button>
+            </div>
+          )}
         </div>
-      )}
+
+        {sidebar && (
+          <div className="flex-shrink-0 w-full lg:w-72 xl:w-64">
+            {sidebar}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

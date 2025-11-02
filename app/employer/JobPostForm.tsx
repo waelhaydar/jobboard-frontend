@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type ChangeEvent, type FocusEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   Briefcase,
@@ -105,6 +105,22 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
 
   const totalSteps = steps.length
 
+  const autoResizeTextarea = (element: HTMLTextAreaElement, minHeight = 160) => {
+    if (!element) return
+    element.style.height = 'auto'
+    element.style.height = `${Math.max(element.scrollHeight, minHeight)}px`
+  }
+
+  const handleTextareaFocus = (event: FocusEvent<HTMLTextAreaElement>) => {
+    autoResizeTextarea(event.currentTarget)
+  }
+
+  const handleTextareaBlur = (event: FocusEvent<HTMLTextAreaElement>) => {
+    if (!event.currentTarget.value.trim()) {
+      event.currentTarget.style.height = ''
+    }
+  }
+
   useEffect(() => {
     if (job) {
       // Use database fields directly if available, otherwise parse from description
@@ -176,6 +192,24 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   const updateFormData = (field: string, value: any) => {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
+
+  const handleTextareaChange = (field: 'jobIntro' | 'keyResponsibilities' | 'requirements') => (
+    event: ChangeEvent<HTMLTextAreaElement>
+  ) => {
+    const { value } = event.currentTarget
+    updateFormData(field, value)
+    autoResizeTextarea(event.currentTarget)
+  }
+
+  useEffect(() => {
+    const fields = ['jobIntro', 'keyResponsibilities', 'requirements'] as const
+    fields.forEach((field) => {
+      const element = document.getElementById(`${field}-textarea`) as HTMLTextAreaElement | null
+      if (element && formData[field]) {
+        autoResizeTextarea(element)
+      }
+    })
+  }, [formData.jobIntro, formData.keyResponsibilities, formData.requirements])
 
   const nextStep = () => {
     if (currentStep < totalSteps) {
@@ -322,20 +356,14 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                   Job Intro
                 </label>
                 <textarea
+                  id="jobIntro-textarea"
                   value={formData.jobIntro}
-                  onChange={(e) => {
-                    updateFormData('jobIntro', e.target.value)
-                    e.target.style.height = 'auto'
-                    e.target.style.height = e.target.scrollHeight + 'px'
-                  }}
+                  onChange={handleTextareaChange('jobIntro')}
+                  onFocus={handleTextareaFocus}
+                  onBlur={handleTextareaBlur}
                   rows={6}
                   className="input resize-none overflow-hidden"
                   placeholder="Brief introduction to the role and company..."
-                  onInput={(e) => {
-                    const target = e.target as HTMLTextAreaElement
-                    target.style.height = 'auto'
-                    target.style.height = target.scrollHeight + 'px'
-                  }}
                 />
               </div>
 
@@ -344,20 +372,14 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                   Key Responsibilities
                 </label>
                 <textarea
+                  id="keyResponsibilities-textarea"
                   value={formData.keyResponsibilities}
-                  onChange={(e) => {
-                    updateFormData('keyResponsibilities', e.target.value)
-                    e.target.style.height = 'auto'
-                    e.target.style.height = e.target.scrollHeight + 'px'
-                  }}
+                  onChange={handleTextareaChange('keyResponsibilities')}
+                  onFocus={handleTextareaFocus}
+                  onBlur={handleTextareaBlur}
                   rows={6}
                   className="input resize-none overflow-hidden"
                   placeholder="Main duties and responsibilities..."
-                  onInput={(e) => {
-                    const target = e.target as HTMLTextAreaElement
-                    target.style.height = 'auto'
-                    target.style.height = target.scrollHeight + 'px'
-                  }}
                 />
               </div>
 
@@ -365,22 +387,17 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                 <label className="block text-sm font-medium text-foreground mb-2">
                   Requirements
                 </label>
-              <textarea
-                value={formData.requirements}
-                onChange={(e) => {
-                  updateFormData('requirements', e.target.value)
-                  e.target.style.height = 'auto'
-                  e.target.style.height = e.target.scrollHeight + 'px'
-                }}
-                rows={6}
-                className="input resize-none overflow-hidden"
-                placeholder="Skills, experience, and qualifications needed..."
-                onInput={(e) => {
-                  const target = e.target as HTMLTextAreaElement
-                  target.style.height = 'auto'
-                  target.style.height = target.scrollHeight + 'px'
-                }}
-              />
+                <textarea
+                  id="requirements-textarea"
+                  value={formData.requirements}
+                  onChange={handleTextareaChange('requirements')}
+                  onFocus={handleTextareaFocus}
+                  onBlur={handleTextareaBlur}
+                  rows={6}
+                  className="input resize-none overflow-hidden"
+                  placeholder="Skills, experience, and qualifications needed..."
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -435,9 +452,8 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                 </select>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
                   Job Category
@@ -722,13 +738,13 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   }
 
   return (
-    <div className="max-w-3xl mx-auto p-6">
+    <div className="w-full max-w-3xl mx-auto p-6">
       {/* Progress Header */}
       <div className="mb-8">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-center gap-6 mb-6">
           {steps.map((step, index) => (
-            <div key={step.id} className="flex items-center">
-              <div className={`flex items-center justify-center w-12 h-12 rounded-full border-2 transition-colors ${
+            <div key={step.id} className="flex items-center gap-4">
+              <div className={`flex shrink-0 items-center justify-center w-12 h-12 rounded-full border-2 transition-colors ${
                 step.id < currentStep
                   ? 'bg-primary border-primary text-white'
                   : step.id === currentStep
@@ -742,7 +758,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                 )}
               </div>
               {index < steps.length - 1 && (
-                <div className={`w-16 h-0.5 mx-4 ${
+                <div className={`hidden md:block md:h-0.5 md:min-w-[3rem] md:flex-1 ${
                   step.id < currentStep ? 'bg-primary' : 'bg-border'
                 }`} />
               )}
@@ -805,7 +821,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
               disabled={isSubmitting || !validateStep(currentStep)}
               className={`btn btn-md btn-primary ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              {isSubmitting ? 'Creating...' : job ? 'Update Job' : 'Create Job'}
+              {isSubmitting ? 'Updating...' : job ? 'Update Job' : 'Create Job'}
             </button>
           )}
         </div>

@@ -1,18 +1,16 @@
 import './globals.css'
 import { ReactNode, Suspense } from 'react'
 import Header from '../components/Header'
-import { AuthModalProvider } from '../components/AuthModalContext'
+import ClientWrapper from '../components/ClientWrapper'
 import { PreloaderProvider } from '../components/PreloaderContext'
 import { ApplicationFormProvider } from '../components/ApplicationFormContext'
 import GlobalPreloader from '../components/GlobalPreloader'
 import Preloader from '../components/Preloader'
 import nextDynamic from 'next/dynamic'
-import { getEntityFromToken } from '../lib/auth'
-import { cookies } from 'next/headers'
 import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
 import GlobalLoadingBar from '../components/GlobalLoadingBar'
-import { UserType } from './constants/menuConfig'
+import { getServerAuthContext } from '../lib/serverAuth'
 
 export const dynamic = 'force-dynamic'
 
@@ -73,39 +71,14 @@ export const viewport: Viewport = {
 
 // --- Root Layout ---
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  let isSignedIn = false
-  let userType: UserType = null
-  let employerApproved: boolean | null = null
-  let isPending = false
-
-  try {
-    const token = cookies().get('token')?.value
-    if (token) {
-      const entity = await getEntityFromToken(token)
-      isSignedIn = !!entity
-      const entityType = entity?.type as string | undefined
-      if (entityType === 'candidate_pending') {
-        userType = 'candidate'
-      } else if (entityType === 'employer_pending') {
-        userType = 'employer_pending'
-      } else {
-        userType = (entityType as UserType) ?? null
-      }
-      const employerEntity = (entity as any)?.employer
-      employerApproved = userType === 'employer' ? employerEntity?.approved ?? null : null
-      isPending = entityType === 'candidate_pending' || entityType === 'employer_pending'
-    }
-  } catch (error) {
-    console.error('Error parsing auth token:', error)
-    // Continue with default values
-  }
+  const { isSignedIn, userType, employerApproved, isPending } = await getServerAuthContext()
 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased bg-background text-foreground">
         <PreloaderProvider>
-          <GlobalLoadingBar />
-          <AuthModalProvider isSignedIn={isSignedIn}>
+          <ClientWrapper isSignedIn={isSignedIn}>
+            <GlobalLoadingBar />
             <ApplicationFormProvider>
               {/* Main Layout Structure */}
               <div className="min-h-dvh flex flex-col">
@@ -132,15 +105,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <Footer />
               </div>
             </ApplicationFormProvider>
-          </AuthModalProvider>
 
-          {/* Global Components */}
-          <GlobalPreloader />
+            {/* Global Components */}
+            <GlobalPreloader />
 
-          {/* Client-side Handler */}
-          <Suspense fallback={null}>
-            <BrowserCloseHandler isSignedIn={isSignedIn} />
-          </Suspense>
+            {/* Client-side Handler */}
+            <Suspense fallback={null}>
+              <BrowserCloseHandler isSignedIn={isSignedIn} />
+            </Suspense>
+          </ClientWrapper>
         </PreloaderProvider>
       </body>
     </html>

@@ -20,35 +20,47 @@ export async function GET(req: NextRequest) {
 
   const { type, employer, user } = authResult as AuthResult
 
+  const MAX_VISIBLE = 5
   if (type === 'admin') {
-    const notes = await prisma.notification.findMany({
-      where: { admin: true, read: false },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-      include: { Job: true }
-    })
-    return NextResponse.json({ notifications: formatNotifications(notes) })
+    const [notes, unreadCount] = await Promise.all([
+      prisma.notification.findMany({
+        where: { admin: true },
+        orderBy: { createdAt: 'desc' },
+        take: MAX_VISIBLE,
+        include: { Job: true }
+      }),
+      prisma.notification.count({ where: { admin: true, read: false } })
+    ])
+    return NextResponse.json({ notifications: formatNotifications(notes), unreadCount })
   }
 
-  if (type === 'employer' && employer?.id) {
-    const notes = await prisma.notification.findMany({
-      where: { employerId: employer.id, read: false },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-      include: { Job: true }
-    })
-    return NextResponse.json({ notifications: formatNotifications(notes) })
+  if ((type === 'employer' || type === 'employer_pending') && employer?.id) {
+    const baseWhere = { employerId: employer.id }
+    const [notes, unreadCount] = await Promise.all([
+      prisma.notification.findMany({
+        where: baseWhere,
+        orderBy: { createdAt: 'desc' },
+        take: MAX_VISIBLE,
+        include: { Job: true }
+      }),
+      prisma.notification.count({ where: { ...baseWhere, read: false } })
+    ])
+    return NextResponse.json({ notifications: formatNotifications(notes), unreadCount })
   }
 
   if (type === 'candidate' && user?.id) {
-    const notes = await prisma.notification.findMany({
-      where: { candidateId: user.id, read: false },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-      include: { Job: true }
-    })
-    return NextResponse.json({ notifications: formatNotifications(notes) })
+    const baseWhere = { candidateId: user.id }
+    const [notes, unreadCount] = await Promise.all([
+      prisma.notification.findMany({
+        where: baseWhere,
+        orderBy: { createdAt: 'desc' },
+        take: MAX_VISIBLE,
+        include: { Job: true }
+      }),
+      prisma.notification.count({ where: { ...baseWhere, read: false } })
+    ])
+    return NextResponse.json({ notifications: formatNotifications(notes), unreadCount })
   }
 
-  return NextResponse.json({ notifications: [] })
+  return NextResponse.json({ notifications: [], unreadCount: 0 })
 }

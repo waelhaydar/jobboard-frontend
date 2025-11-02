@@ -2,8 +2,6 @@
 export const dynamic = 'force-dynamic'
 import { prisma } from '../../lib/prismaClient'
 import JobsPageClient from './JobsPageClient'
-import Sidebar from '../../components/Sidebar'
-
 // In your types file
 export interface Job {
   id: string;
@@ -18,6 +16,8 @@ export interface Job {
   category: string;
   basicMonthlySalaryUSD: number;
   createdAt: string;
+  applicationsCount: number;
+  employerId: string;
   employer: {
     id: string;
     companyName: string; // Change from 'name' to 'companyName'
@@ -31,7 +31,10 @@ export default async function JobsPage() {
     
     const jobs = await prisma.job.findMany({
       orderBy: { createdAt: 'desc' },
-      include: { employer: true }
+      include: {
+        employer: true,
+        _count: { select: { applications: true } },
+      },
     })
 
     console.log('Jobs found:', jobs.length)
@@ -48,6 +51,8 @@ export default async function JobsPage() {
       category: job.category?.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase()) || 'Not specified',
       basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || 0,
       createdAt: job.createdAt.toISOString(),
+      applicationsCount: job._count?.applications ?? 0,
+      employerId: String(job.employerId),
       // Transform employer to match expected structure
       employer: {
         id: job.employer.id.toString(), // Convert to string if needed
@@ -92,6 +97,8 @@ export default async function JobsPage() {
         category: 'Electronics',
         basicMonthlySalaryUSD: 7500,
         createdAt: new Date().toISOString(),
+        employerId: '1',
+        applicationsCount: 4,
         employer: {
           id: '1',
           name: 'Tech Company Inc.',
@@ -113,6 +120,8 @@ export default async function JobsPage() {
         category: 'Electronics',
         basicMonthlySalaryUSD: 10000,
         createdAt: new Date().toISOString(),
+        employerId: '2',
+        applicationsCount: 2,
         employer: {
           id: '2',
           name: 'Startup XYZ',

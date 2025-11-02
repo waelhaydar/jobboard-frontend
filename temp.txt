@@ -207,7 +207,7 @@ export default function JobApplicationsClientPage({
           </span>
         }
         actions={
-          <Link href="/employer/applications" className="btn btn-outline">
+          <Link href="/employer/applications" className="btn btn-outline btn-md">
             <ArrowLeft className="w-4 h-4" />
             Back to Applications
           </Link>
@@ -394,7 +394,7 @@ export default function JobApplicationsClientPage({
             <p className="text-muted-foreground mb-6">
               No applications have been received for this job yet.
             </p>
-            <Link href="/employer" className="btn btn-primary">
+            <Link href="/employer" className="btn btn-primary btn-md">
               Back to Jobs
             </Link>
           </div>
