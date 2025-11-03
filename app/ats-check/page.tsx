@@ -1,26 +1,15 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import type { Metadata } from 'next'
 import { FileText, Sparkles, Shield } from 'lucide-react'
 import AtsCheckClient from './AtsCheckClient'
-import { prisma } from '../../lib/prismaClient'
+import GoogleAdSlot from '../../components/GoogleAdSlot'
 
 export const metadata: Metadata = {
   title: 'ATS Check | JobBoard',
   description: 'Optimize your resume for Applicant Tracking Systems and stand out to employers.',
 }
 
-export default async function AtsCheckPage() {
-  const now = new Date()
-  const paidAd = await prisma.newsItem.findFirst({
-    where: {
-      displayPosition: 'MODAL',
-      active: true,
-      OR: [{ expiresAt: null }, { expiresAt: { gte: now } }],
-    },
-    orderBy: { createdAt: 'desc' },
-  })
-
+export default function AtsCheckPage() {
   return (
     <div className="bg-background">
       <section className="relative overflow-hidden border-b border-border">
@@ -58,50 +47,11 @@ export default async function AtsCheckPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
         <AtsCheckClient />
 
-        {paidAd && (
-          <section className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm lg:max-h-72">
-            <span className="absolute top-6 right-6 rounded-full bg-destructive px-4 py-1 text-xs font-semibold uppercase tracking-wide text-destructive-foreground shadow">
-              Sponsored
-            </span>
-            <div className="grid gap-8 lg:grid-cols-[1.1fr,0.9fr] items-stretch h-full">
-              <div className="p-8 md:p-10 space-y-6 flex flex-col justify-center overflow-hidden">
-                <h2 className="text-3xl font-bold text-foreground md:text-4xl">
-                  {paidAd.title}
-                </h2>
-                {paidAd.content && (
-                  <p className="text-base leading-relaxed text-muted-foreground line-clamp-4">
-                    {paidAd.content}
-                  </p>
-                )}
-                <div>
-                  <Link
-                    href="/jobs"
-                    className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition hover:bg-primary/90"
-                  >
-                    Discover open roles
-                    <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </div>
-              <div className="relative min-h-[220px] lg:h-full rounded-bl-3xl rounded-tr-3xl overflow-hidden">
-                {paidAd.imageUrl ? (
-                  <Image
-                    src={paidAd.imageUrl}
-                    alt={paidAd.title}
-                    fill
-                    className="object-cover"
-                    sizes="(min-width: 1024px) 540px, 100vw"
-                    priority={false}
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-muted text-muted-foreground">
-                    Promoted opportunity
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
+        <section className="rounded-3xl border border-border bg-card shadow-sm">
+          <div className="px-4 sm:px-6 lg:px-10 py-10">
+            <GoogleAdSlot slot="7106561910" />
+          </div>
+        </section>
 
         <section className="bg-muted/20 rounded-3xl border border-border/60">
           <div className="px-4 sm:px-6 lg:px-8 py-16">

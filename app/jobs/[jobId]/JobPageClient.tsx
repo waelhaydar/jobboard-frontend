@@ -25,7 +25,6 @@ import {
   TrendingUp,
   GraduationCap,
   UserCheck,
-  Handshake,
 } from 'lucide-react'
 
 export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, applications, relatedJobs }: any) {
@@ -103,7 +102,11 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
         
         {/* Employer Profile */}
         <div className="mb-8">
-          <EmployerProfileCard employer={job.employer} />
+          <EmployerProfileCard
+            employer={job.employer}
+            isVerified={Boolean(job.employer?.approved)}
+            hiringForCompany={job.hiringForCompany}
+          />
         </div>
 
         <div className="flex flex-col lg:flex-row gap-8">
@@ -178,23 +181,6 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
                   <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
                     <span className="text-base font-semibold text-foreground">{job.employer.companyName}</span>
-                    <span
-                      className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${job.employer.type === 'AGENCY' ? 'border-accent/40 bg-accent/10 text-accent' : 'border-primary/40 bg-primary/10 text-primary'}`}
-                    >
-                      {job.employer.type === 'AGENCY' ? 'Recruitment agency' : 'Direct employer'}
-                    </span>
-                    {job.employer.type === 'AGENCY' && job.hiringForCompany && (
-                      <span className="inline-flex items-center gap-1 text-sm text-primary">
-                        <Handshake className="w-4 h-4" />
-                        <span>
-                          Hiring for <span className="font-semibold text-foreground">{job.hiringForCompany}</span>
-                        </span>
-                      </span>
-                    )}
-                    <span className="flex items-center gap-1 text-sm">
-                      <CheckCircle className="w-4 h-4 text-green-500" />
-                      Verified Employer
-                    </span>
                   </div>
 
                   {/* Job Details Grid */}
