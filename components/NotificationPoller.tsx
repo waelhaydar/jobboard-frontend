@@ -132,7 +132,7 @@ export default function NotificationPoller(){
         <div
           role="menu"
           aria-label="Notifications"
-          className="absolute right-0 mt-2 w-80 bg-card border border-border rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto"
+          className="absolute right-0 mt-2 w-80 bg-card border border-border rounded-lg shadow-lg z-50 max-h-96 flex flex-col overflow-hidden"
         >
           <div className="p-4 border-b border-border">
             <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
@@ -140,16 +140,20 @@ export default function NotificationPoller(){
               <p className="mt-2 text-sm text-destructive">{errorMessage}</p>
             )}
           </div>
-          <div className="max-h-80 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="p-4 text-center text-muted-foreground">
                 No notifications
               </div>
             ) : (
               notifications.map((notification) => {
-                const containerClasses = `block border-b border-border transition-colors duration-200 focus:outline-none ${
-                  notification.read ? 'bg-card hover:bg-muted' : 'bg-muted/40 hover:bg-muted'
-                } p-4`
+                const baseClasses =
+                  'block border-b border-border transition-colors duration-200 focus:outline-none p-4'
+                const stateClasses = notification.read
+                  ? 'bg-card hover:bg-muted'
+                  : 'bg-primary/10 hover:bg-primary/20 border-l-4 border-l-primary shadow-sm'
+                const containerClasses = `${baseClasses} ${stateClasses}`
+
                 if (notification.actionUrl) {
                   return (
                     <a

@@ -3,6 +3,7 @@ import { prisma } from '../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { writeFile, mkdir } from 'fs/promises'
 import path from 'path'
+import { EmployerType } from '@prisma/client'
 export const dynamic = 'force-dynamic'
 
 export async function PUT(req: Request){
@@ -34,6 +35,7 @@ export async function PUT(req: Request){
       hrWhatsPhone: formData.get('hrWhatsPhone'),
     } as Record<string, FormDataEntryValue | null>
     const image = formData.get('image') as File | null
+    const typeRaw = formData.get('type')
 
     const missingEntry = Object.entries(rawFields).find(
       ([, value]) => typeof value !== 'string' || value.trim().length === 0,
@@ -52,6 +54,16 @@ export async function PUT(req: Request){
       'companyName' | 'email' | 'companyDescription' | 'website' | 'phone' | 'address' | 'industry' | 'companySize' | 'hrName' | 'hrEmail' | 'hrTitle' | 'hrWhatsPhone',
       string
     >
+
+    let nextType: EmployerType | undefined
+    if (typeof typeRaw === 'string' && typeRaw.trim()) {
+      const normalized = typeRaw.trim().toUpperCase()
+      if (normalized in EmployerType) {
+        nextType = EmployerType[normalized as keyof typeof EmployerType]
+      } else {
+        return NextResponse.json({ error: 'Invalid employer type' }, { status: 400 })
+      }
+    }
 
     let imageUrl: string | undefined
     if (image) {
@@ -76,6 +88,7 @@ export async function PUT(req: Request){
       data: {
         ...fields,
         ...(imageUrl && { imageUrl }),
+        ...(nextType ? { type: nextType } : {}),
         ...(wasRejected
           ? {
               approvalStatus: 'pending',

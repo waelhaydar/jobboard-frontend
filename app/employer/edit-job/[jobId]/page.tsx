@@ -41,7 +41,7 @@ export default async function EditJobPage({ params }: EditJobPageProps) {
         subtitle={`Update details for ${job.title}`}
       />
 
-      <JobPostForm employerId={job.employerId} job={job} />
+      <JobPostForm employerId={job.employerId} job={job} employerType={entity.employer.type} />
     </div>
   )
 }

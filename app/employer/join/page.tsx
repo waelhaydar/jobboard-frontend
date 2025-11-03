@@ -7,9 +7,23 @@ export default function Join() {
   const [companyName, setCompanyName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [employerType, setEmployerType] = useState<'COMPANY' | 'AGENCY'>('COMPANY')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const accountTypeOptions = [
+    {
+      value: 'COMPANY' as const,
+      title: 'Company',
+      description: 'You are recruiting for your own organization.',
+    },
+    {
+      value: 'AGENCY' as const,
+      title: 'Recruitment Agency',
+      description: 'You recruit on behalf of client companies.',
+    },
+  ]
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -69,7 +83,7 @@ export default function Join() {
       const res = await fetch('/api/employer/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ companyName, email, password })
+        body: JSON.stringify({ companyName, email, password, employerType })
       })
       const data = await res.json()
       if (res.ok) {
@@ -138,6 +152,34 @@ export default function Join() {
                 disabled={loading}
               />
             </div>
+          </div>
+
+          {/* Employer Type Field */}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-foreground">
+              Account Type *
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {accountTypeOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setEmployerType(option.value)}
+                  className={`rounded-2xl border p-4 text-left transition ${
+                    employerType === option.value
+                      ? 'border-primary bg-primary/10 text-foreground shadow-sm'
+                      : 'border-border text-muted-foreground hover:border-primary/40'
+                  }`}
+                  disabled={loading}
+                >
+                  <p className="font-semibold text-foreground">{option.title}</p>
+                  <p className="text-xs mt-1">{option.description}</p>
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Agencies can highlight the company they recruit for on each job post.
+            </p>
           </div>
 
           {/* Password Field */}

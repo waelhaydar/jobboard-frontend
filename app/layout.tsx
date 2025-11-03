@@ -75,6 +75,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4743085730966739"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="antialiased bg-background text-foreground">
         <PreloaderProvider>
           <ClientWrapper isSignedIn={isSignedIn}>

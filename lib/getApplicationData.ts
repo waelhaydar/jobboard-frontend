@@ -62,6 +62,7 @@ export async function getApplicationData(jobtitle: string, candidatename: string
         location: true,
         jobType: true,
         category: true,
+        hiringForCompany: true,
         hiringFrom: true,
         basicMonthlySalaryUSD: true,
         transportation: true,
@@ -78,6 +79,7 @@ export async function getApplicationData(jobtitle: string, candidatename: string
           select: {
             id: true,
             companyName: true,
+            type: true,
           },
         },
       },

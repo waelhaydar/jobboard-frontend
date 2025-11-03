@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { createSlug } from '../../../../lib/utils'
-import { JobType, JobCategory, EducationLevel, CareerLevel, Experience } from '@prisma/client'
+import { JobType, JobCategory, EducationLevel, CareerLevel, Experience, EmployerType } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 
@@ -31,6 +31,7 @@ export async function GET(req: Request) {
         experience: true,
         jobType: true,
         category: true,
+        hiringForCompany: true,
         hiringFrom: true,
         basicMonthlySalaryUSD: true,
         transportation: true,
@@ -68,6 +69,7 @@ export async function POST(req: Request){
     const category = form.get('category')?.toString()
     const experienceRaw = form.get('experience')?.toString()
     const hiringFrom = form.get('hiringFrom')?.toString()
+    const hiringForCompanyRaw = form.get('hiringForCompany')?.toString()?.trim()
     const basicMonthlySalaryUSD = form.get('basicMonthlySalaryUSD')?.toString()
     const transportation = form.get('transportation')?.toString() === 'true'
     const accommodation = form.get('accommodation')?.toString() === 'true'
@@ -134,6 +136,7 @@ export async function POST(req: Request){
       endDate: twoWeeksFromNow,
       employerId: authResult.employer.id,
       hiringFrom,
+      hiringForCompany: authResult.employer.type === EmployerType.AGENCY ? hiringForCompanyRaw || null : null,
       basicMonthlySalaryUSD: basicMonthlySalaryUSD ? parseInt(basicMonthlySalaryUSD) : null,
       transportation,
       accommodation,

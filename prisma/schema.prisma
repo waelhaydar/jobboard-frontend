@@ -42,6 +42,7 @@ model Employer {
   companyName      String
   email            String         @unique
   password         String
+  type             EmployerType   @default(COMPANY)
   approved         Boolean        @default(false)
   approvalStatus   String         @default("pending")
   createdAt        DateTime       @default(now())
@@ -86,6 +87,7 @@ model Job {
   requiredCareerLevel   CareerLevel?
   status                JobStatus      @default(ACTIVE)
   category              JobCategory    @default(FOOD_RETAIL)
+  hiringForCompany      String?
   applicantLimit        Int            @default(100)
   applicationsCount     Int            @default(0)
   views                 Int            @default(0)
@@ -158,6 +160,11 @@ model Notification {
   Candidate   Candidate? @relation(fields: [candidateId], references: [id])
   Employer    Employer?  @relation(fields: [employerId], references: [id])
   Job         Job?       @relation(fields: [jobId], references: [id])
+}
+
+enum EmployerType {
+  COMPANY
+  AGENCY
 }
 
 model Settings {

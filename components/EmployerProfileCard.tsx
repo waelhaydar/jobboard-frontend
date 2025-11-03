@@ -10,6 +10,7 @@ interface EmployerProfileCardProps {
     email: string;
     imageUrl?: string | null;
     companyDescription?: string | null;
+    type?: 'COMPANY' | 'AGENCY';
   };
 }
 
@@ -52,7 +53,20 @@ export default function EmployerProfileCard({ employer }: EmployerProfileCardPro
         </div>
 
         <div className="flex-1 min-w-0 space-y-2">
-          <h3 className="text-xl font-semibold text-foreground">{employer.companyName}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-xl font-semibold text-foreground">{employer.companyName}</h3>
+            {employer.type && (
+              <span
+                className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${
+                  employer.type === 'AGENCY'
+                    ? 'border-accent/40 bg-accent/10 text-accent'
+                    : 'border-primary/40 bg-primary/10 text-primary'
+                }`}
+              >
+                {employer.type === 'AGENCY' ? 'Recruitment agency' : 'Direct employer'}
+              </span>
+            )}
+          </div>
           <p className="text-sm text-muted-foreground">{employer.email}</p>
         </div>
       </div>

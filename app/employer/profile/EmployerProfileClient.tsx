@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Building, Mail, User, Edit, Save, X, Upload, Camera, CheckCircle, AlertCircle } from 'lucide-react'
 
+type EmployerTypeOption = 'COMPANY' | 'AGENCY'
+
 interface Employer {
   id: number
   companyName: string
@@ -15,6 +17,7 @@ interface Employer {
   industry?: string | null
   companySize?: string | null
   approved: boolean
+  type: EmployerTypeOption
   approvalStatus?: string
   rejectionReason?: string | null
   rejectedAt?: string | null
@@ -69,6 +72,7 @@ export default function EmployerProfileClient({
   const [address, setAddress] = useState(employer?.address || '')
   const [industry, setIndustry] = useState(employer?.industry || '')
   const [companySize, setCompanySize] = useState(employer?.companySize || '')
+  const [employerType, setEmployerType] = useState<EmployerTypeOption>(employer?.type ?? 'COMPANY')
   // HR Contact Information
   const [hrName, setHrName] = useState(employer?.hrName || '')
   const [hrEmail, setHrEmail] = useState(employer?.hrEmail || '')
@@ -78,6 +82,18 @@ export default function EmployerProfileClient({
   const [message, setMessage] = useState('')
   const [currentImageUrl, setCurrentImageUrl] = useState(employer?.imageUrl || null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const typeOptions: Array<{ value: EmployerTypeOption; title: string; description: string }> = [
+    {
+      value: 'COMPANY',
+      title: 'Direct Employer',
+      description: 'You hire talent for your own organization.',
+    },
+    {
+      value: 'AGENCY',
+      title: 'Recruitment Agency',
+      description: 'You post roles on behalf of client companies.',
+    },
+  ]
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const normalizedStatus = (approvalStatus ?? employer?.approvalStatus ?? (awaitingApproval ? 'pending' : 'approved'))?.toLowerCase()
@@ -133,6 +149,7 @@ export default function EmployerProfileClient({
       formData.append('hrEmail', values.hrEmail.trim())
       formData.append('hrTitle', values.hrTitle.trim())
       formData.append('hrWhatsPhone', values.hrWhatsPhone.trim())
+      formData.append('type', employerType)
       if (image) {
         formData.append('image', image)
       }
@@ -171,6 +188,7 @@ export default function EmployerProfileClient({
     setAddress(employer?.address || '')
     setIndustry(employer?.industry || '')
     setCompanySize(employer?.companySize || '')
+    setEmployerType(employer?.type ?? 'COMPANY')
     // HR Contact Information
     setHrName(employer?.hrName || '')
     setHrEmail(employer?.hrEmail || '')
@@ -222,15 +240,6 @@ export default function EmployerProfileClient({
               Please update your profile details and contact support if you believe this was in error.
             </p>
           </div>
-        </div>
-      )}
-
-      {normalizedStatus === 'pending' && !rejectionCopy && (
-        <div className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning/10 p-4">
-          <AlertCircle className="w-5 h-5 text-warning mt-0.5" />
-          <p className="text-sm text-warning">
-            Your application is currently pending admin review.
-          </p>
         </div>
       )}
 
@@ -300,12 +309,19 @@ export default function EmployerProfileClient({
                   <Mail className="w-4 h-4" />
                   <span>{email}</span>
                 </div>
-                {employer?.approved && (
-                  <div className="flex items-center gap-2 text-green-600 mt-2">
-                    <CheckCircle className="w-4 h-4" />
-                    <span className="text-sm font-medium">Verified Employer</span>
-                  </div>
-                )}
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <span
+                    className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium ${employerType === 'AGENCY' ? 'border-accent/40 bg-accent/10 text-accent' : 'border-primary/40 bg-primary/10 text-primary'}`}
+                  >
+                    {employerType === 'AGENCY' ? 'Recruitment agency' : 'Direct employer'}
+                  </span>
+                  {employer?.approved && (
+                    <span className="flex items-center gap-1 text-xs text-green-600">
+                      <CheckCircle className="w-4 h-4" />
+                      Verified
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -486,6 +502,32 @@ export default function EmployerProfileClient({
                   className="input"
                   placeholder="company@example.com"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Employer type *
+                </label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {typeOptions.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => setEmployerType(option.value)}
+                      className={`rounded-2xl border p-4 text-left transition ${
+                        employerType === option.value
+                          ? 'border-primary bg-primary/10 text-foreground shadow-sm'
+                          : 'border-border text-muted-foreground hover:border-primary/40'
+                      }`}
+                    >
+                      <p className="font-semibold text-foreground">{option.title}</p>
+                      <p className="text-xs mt-1">{option.description}</p>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground mt-2">
+                  Agencies can showcase their client company on job posts via the “Hiring for” field.
+                </p>
               </div>
 
               <div>

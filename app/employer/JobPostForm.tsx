@@ -13,6 +13,7 @@ import {
   AlertCircle,
   Info
 } from 'lucide-react'
+import type { EmployerType } from '@prisma/client'
 
 interface Job {
   id: string;
@@ -29,6 +30,7 @@ interface Job {
   requiredCareerLevel?: string | null;
   category?: string;
   hiringFrom?: string;
+  hiringForCompany?: string | null;
   basicMonthlySalaryUSD?: number;
   transportation?: boolean;
   accommodation?: boolean;
@@ -40,6 +42,7 @@ interface Job {
 
 interface JobPostFormProps {
   employerId: number;
+  employerType: EmployerType;
   job?: Job;
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -69,7 +72,7 @@ const formatRequiredYears = (value: string) => {
   return `${years} year${years === 1 ? '' : 's'}`
 }
 
-export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormProps) {
+export default function JobPostForm({ employerId, employerType, job, onSuccess }: JobPostFormProps) {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [formData, setFormData] = useState({
@@ -85,6 +88,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
     requiredCareerLevel: job?.requiredCareerLevel || '',
     category: job?.category || 'FOOD_RETAIL',
     hiringFrom: job?.hiringFrom || '',
+    hiringForCompany: job?.hiringForCompany || '',
     basicMonthlySalaryUSD: job?.basicMonthlySalaryUSD || '',
     status: job?.status || 'ACTIVE',
     transportation: job?.transportation || false,
@@ -95,6 +99,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
   })
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const isAgency = employerType === 'AGENCY'
 
   const steps = [
     { id: 1, title: 'Job Details', icon: Briefcase, description: 'Basic job information' },
@@ -178,6 +183,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
         requiredCareerLevel: job.requiredCareerLevel || '',
         category: job.category || 'FOOD_RETAIL',
         hiringFrom: job.hiringFrom || '',
+        hiringForCompany: job.hiringForCompany || '',
         basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || '',
         status: job.status || 'ACTIVE',
         transportation: job.transportation || false,
@@ -234,7 +240,11 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
           formData.requiredYearsExperience.trim()
         )
       case 2:
-        return formData.location.trim() && formData.jobType
+        return (
+          Boolean(formData.location.trim()) &&
+          Boolean(formData.jobType) &&
+          (!isAgency || Boolean(formData.hiringForCompany.trim()))
+        )
       case 3:
         return true // Benefits are optional
       case 4:
@@ -270,6 +280,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
       submitData.append('experience', formData.experience)
       submitData.append('category', formData.category)
       submitData.append('hiringFrom', formData.hiringFrom)
+      submitData.append('hiringForCompany', isAgency ? formData.hiringForCompany : '')
       submitData.append('basicMonthlySalaryUSD', formData.basicMonthlySalaryUSD.toString())
       submitData.append('status', formData.status)
       submitData.append('transportation', formData.transportation.toString())
@@ -308,6 +319,7 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
             requiredCareerLevel: '',
             category: 'FOOD_RETAIL',
             hiringFrom: '',
+            hiringForCompany: '',
             basicMonthlySalaryUSD: '',
             status: 'ACTIVE',
             transportation: false,
@@ -551,6 +563,25 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                 )}
               </div>
 
+              {isAgency && (
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">
+                    Hiring For (client company) *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.hiringForCompany}
+                    onChange={(e) => updateFormData('hiringForCompany', e.target.value)}
+                    className="input"
+                    placeholder="Client company name"
+                    required={isAgency}
+                  />
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Displayed to candidates as “Hiring for {formData.hiringForCompany || 'Client company'}”.
+                  </p>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
                   Monthly Salary (USD)
@@ -670,6 +701,18 @@ export default function JobPostForm({ employerId, job, onSuccess }: JobPostFormP
                     <span className="text-muted-foreground">Location:</span>
                     <span className="font-medium text-foreground">{formData.location || 'Not specified'}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Hiring from:</span>
+                    <span className="font-medium text-foreground">{formData.hiringFrom || 'Not specified'}</span>
+                  </div>
+                  {isAgency && (
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Hiring for:</span>
+                      <span className="font-medium text-foreground">
+                        {formData.hiringForCompany || 'Client company not provided'}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Salary:</span>
                     <span className="font-medium text-foreground">

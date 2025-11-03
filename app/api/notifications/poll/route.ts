@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
   }
 
   if ((type === 'employer' || type === 'employer_pending') && employer?.id) {
-    const baseWhere = { employerId: employer.id }
+    const baseWhere = { employerId: employer.id, admin: false }
     const [notes, unreadCount] = await Promise.all([
       prisma.notification.findMany({
         where: baseWhere,
@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
   }
 
   if (type === 'candidate' && user?.id) {
-    const baseWhere = { candidateId: user.id }
+    const baseWhere = { candidateId: user.id, admin: false }
     const [notes, unreadCount] = await Promise.all([
       prisma.notification.findMany({
         where: baseWhere,

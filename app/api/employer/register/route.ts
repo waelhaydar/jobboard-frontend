@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../../../../lib/prismaClient'
 import jwt from 'jsonwebtoken'
+import { EmployerType } from '@prisma/client'
 export const dynamic = 'force-dynamic'
 const SECRET = process.env.JWT_SECRET || 'devsecret'
 export async function POST(req: Request){
   try {
-    const { companyName, email, password } = await req.json()
+    const { companyName, email, password, employerType } = await req.json()
     if(!companyName || !email || !password) return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
 
     const existingEmployer = await prisma.employer.findUnique({ where: { email } })
@@ -14,8 +15,19 @@ export async function POST(req: Request){
       return NextResponse.json({ error: 'Employer already exists' }, { status: 400 })
     }
 
+    const normalizedType = typeof employerType === 'string' && employerType.toUpperCase() in EmployerType
+      ? (employerType.toUpperCase() as keyof typeof EmployerType)
+      : 'COMPANY'
+
     const hashed = await bcrypt.hash(password, 10)
-    const employer = await prisma.employer.create({ data: { companyName, email, password: hashed } })
+    const employer = await prisma.employer.create({
+      data: {
+        companyName,
+        email,
+        password: hashed,
+        type: EmployerType[normalizedType],
+      }
+    })
     await prisma.notification.createMany({
       data: [
         {

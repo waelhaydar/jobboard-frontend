@@ -1,4 +1,4 @@
-import { PrismaClient, JobCategory, JobType, Experience, JobStatus } from '@prisma/client'
+import { PrismaClient, JobCategory, JobType, Experience, JobStatus, EmployerType } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
@@ -30,6 +30,7 @@ async function main(){
       companyName: 'Acme Corp',
       email: 'acme@local.test',
       password: empPw,
+      type: EmployerType.COMPANY,
       approved: true,
       imageUrl: '/default-company-logo.png',
       companyDescription: 'Acme Corp is a multinational corporation that designs, develops and manufactures consumer electronics, home appliances, and entertainment products. Founded in 1976, we have grown to become one of the world\'s leading technology companies, known for our innovative products and commitment to quality.',
@@ -41,6 +42,30 @@ async function main(){
       hrName: 'Sarah Johnson',
       hrEmail: 'hr@acmecorp.com',
       hrTitle: 'HR Director'
+    }
+  })
+
+  const agencyPw = await bcrypt.hash('agencypass', 10)
+  const agency = await prisma.employer.upsert({
+    where: { email: 'talent@agency.test' },
+    update: {},
+    create: {
+      companyName: 'Talent Bridge Agency',
+      email: 'talent@agency.test',
+      password: agencyPw,
+      type: EmployerType.AGENCY,
+      approved: true,
+      approvalStatus: 'approved',
+      imageUrl: '/default-company-logo.png',
+      companyDescription: 'Talent Bridge Agency connects top candidates with outstanding employers across the region.',
+      website: 'https://www.talentbridgeagency.test',
+      phone: '+1 (555) 987-6543',
+      address: '456 Market Street, Recruitment City, RC 67890',
+      industry: 'Recruitment Services',
+      companySize: '50-200 recruiters',
+      hrName: 'Michael Lee',
+      hrEmail: 'contact@talentbridgeagency.test',
+      hrTitle: 'Head of Recruitment',
     }
   })
 
@@ -63,6 +88,7 @@ async function main(){
       applicantLimit: number
       endDate: Date
       hiringFrom: string
+      hiringForCompany: string | null
       basicMonthlySalaryUSD: number
       transportation: boolean
       accommodation: boolean
@@ -124,6 +150,7 @@ async function main(){
           applicantLimit: 120,
           endDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30),
           hiringFrom: 'Global',
+          hiringForCompany: null,
           basicMonthlySalaryUSD: monthly,
           transportation: i % 2 === 0,
           accommodation: i % 3 === 0,
@@ -148,6 +175,105 @@ async function main(){
       create: job.data,
     })
   }
+
+  await prisma.job.upsert({
+    where: { slug: 'agency-sales-manager' },
+    update: {
+      title: 'Regional Sales Manager',
+      description: `Job Intro:
+Lead national sales hiring for a rapidly growing consumer brand.
+
+Key Responsibilities:
+- Partner with client leadership to define sales expansion roadmap.
+- Source and manage top-performing sales leaders across multiple markets.
+- Coordinate interview logistics and success profiles with client stakeholders.
+- Track hiring funnels and present weekly performance insights.
+
+Requirements:
+- 5+ years of experience in recruitment agencies or RPO engagements.
+- Strong client advisory skills and ability to manage multiple searches.
+- Proven success in filling senior commercial positions.
+- Excellent communication, presentation, and stakeholder management skills.
+
+Compensation:
+- $78,000 annual base with quarterly performance incentives.`,
+      jobIntro: 'Lead national sales hiring for a rapidly growing consumer brand.',
+      keyResponsibilities: `- Partner with client leadership to define sales expansion roadmap.
+- Source and manage top-performing sales leaders across multiple markets.
+- Coordinate interview logistics and success profiles with client stakeholders.
+- Track hiring funnels and present weekly performance insights.`,
+      requirements: `- 5+ years of experience in recruitment agencies or RPO engagements.
+- Strong client advisory skills and ability to manage multiple searches.
+- Proven success in filling senior commercial positions.
+- Excellent communication, presentation, and stakeholder management skills.`,
+      location: 'Remote - MENA Region',
+      salary: 78000,
+      applicantLimit: 80,
+      endDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 21),
+      hiringFrom: 'MENA Region',
+      hiringForCompany: 'Bright Future Retail Group',
+      basicMonthlySalaryUSD: Math.round(78000 / 12),
+      transportation: false,
+      accommodation: false,
+      freeMeals: false,
+      bonuses: true,
+      companyCar: false,
+      salaryRange: '$70,000 - $85,000 annual',
+      employerId: agency.id,
+      category: JobCategory.FASHION_RETAIL,
+      jobType: JobType.FULL_TIME,
+      experience: Experience.MID_SENIOR_LEVEL,
+      status: JobStatus.ACTIVE,
+    },
+    create: {
+      slug: 'agency-sales-manager',
+      title: 'Regional Sales Manager',
+      description: `Job Intro:
+Lead national sales hiring for a rapidly growing consumer brand.
+
+Key Responsibilities:
+- Partner with client leadership to define sales expansion roadmap.
+- Source and manage top-performing sales leaders across multiple markets.
+- Coordinate interview logistics and success profiles with client stakeholders.
+- Track hiring funnels and present weekly performance insights.
+
+Requirements:
+- 5+ years of experience in recruitment agencies or RPO engagements.
+- Strong client advisory skills and ability to manage multiple searches.
+- Proven success in filling senior commercial positions.
+- Excellent communication, presentation, and stakeholder management skills.
+
+Compensation:
+- $78,000 annual base with quarterly performance incentives.`,
+      jobIntro: 'Lead national sales hiring for a rapidly growing consumer brand.',
+      keyResponsibilities: `- Partner with client leadership to define sales expansion roadmap.
+- Source and manage top-performing sales leaders across multiple markets.
+- Coordinate interview logistics and success profiles with client stakeholders.
+- Track hiring funnels and present weekly performance insights.`,
+      requirements: `- 5+ years of experience in recruitment agencies or RPO engagements.
+- Strong client advisory skills and ability to manage multiple searches.
+- Proven success in filling senior commercial positions.
+- Excellent communication, presentation, and stakeholder management skills.`,
+      location: 'Remote - MENA Region',
+      salary: 78000,
+      applicantLimit: 80,
+      endDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 21),
+      hiringFrom: 'MENA Region',
+      hiringForCompany: 'Bright Future Retail Group',
+      basicMonthlySalaryUSD: Math.round(78000 / 12),
+      transportation: false,
+      accommodation: false,
+      freeMeals: false,
+      bonuses: true,
+      companyCar: false,
+      salaryRange: '$70,000 - $85,000 annual',
+      employerId: agency.id,
+      category: JobCategory.FASHION_RETAIL,
+      jobType: JobType.FULL_TIME,
+      experience: Experience.MID_SENIOR_LEVEL,
+      status: JobStatus.ACTIVE,
+    },
+  })
 
   await prisma.settings.upsert({
     where: { id: 1 },

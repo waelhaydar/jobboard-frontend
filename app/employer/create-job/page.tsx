@@ -43,7 +43,7 @@ export default async function CreateJobPage() {
           subtitle="Fill out the form below to publish a new opportunity for candidates."
         />
 
-        <JobPostForm employerId={employer.id} />
+        <JobPostForm employerId={employer.id} employerType={employer.type} />
       </div>
     )
   } catch (error) {

@@ -18,12 +18,12 @@ export async function POST(req: NextRequest) {
     })
   } else if (type === 'employer' && employer?.id) {
     await prisma.notification.updateMany({
-      where: { employerId: employer.id, read: false },
+      where: { employerId: employer.id, admin: false, read: false },
       data: { read: true }
     })
   } else if (type === 'candidate' && user?.id) {
     await prisma.notification.updateMany({
-      where: { candidateId: user.id, read: false },
+      where: { candidateId: user.id, admin: false, read: false },
       data: { read: true }
     })
   }

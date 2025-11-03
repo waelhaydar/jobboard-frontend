@@ -26,6 +26,7 @@ export default async function EmployerProfile() {
       companyName: true,
       email: true,
       approved: true,
+      type: true,
       approvalStatus: true,
       rejectionReason: true,
       rejectedAt: true,

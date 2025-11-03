@@ -32,6 +32,7 @@ export default async function JobPage({ params }: JobPageProps) {
         requiredEducationLevel: true,
         requiredCareerLevel: true,
         hiringFrom: true,
+        hiringForCompany: true,
         basicMonthlySalaryUSD: true,
         transportation: true,
         accommodation: true,
@@ -51,7 +52,8 @@ export default async function JobPage({ params }: JobPageProps) {
             email: true,
             imageUrl: true,
                         companyDescription: true,
-            approved: true
+            approved: true,
+            type: true
           }
         }
       }
@@ -89,6 +91,7 @@ export default async function JobPage({ params }: JobPageProps) {
           requiredEducationLevel: true,
           requiredCareerLevel: true,
           hiringFrom: true,
+          hiringForCompany: true,
           basicMonthlySalaryUSD: true,
           transportation: true,
           accommodation: true,
@@ -104,11 +107,12 @@ export default async function JobPage({ params }: JobPageProps) {
           employer: {
             select: {
               id: true,
-              companyName: true,
-              email: true,
-              imageUrl: true,
+            companyName: true,
+            email: true,
+            imageUrl: true,
                             companyDescription: true,
-              approved: true
+            approved: true,
+            type: true
             }
           }
         }
@@ -154,6 +158,7 @@ export default async function JobPage({ params }: JobPageProps) {
               requiredEducationLevel: true,
               requiredCareerLevel: true,
               hiringFrom: true,
+              hiringForCompany: true,
               basicMonthlySalaryUSD: true,
               transportation: true,
               accommodation: true,
@@ -169,11 +174,12 @@ export default async function JobPage({ params }: JobPageProps) {
               employer: {
                 select: {
                   id: true,
-                  companyName: true,
-                  email: true,
-                  imageUrl: true,
+                companyName: true,
+                email: true,
+                imageUrl: true,
                                     companyDescription: true,
-                  approved: true
+                approved: true,
+                type: true
                 }
               }
             }

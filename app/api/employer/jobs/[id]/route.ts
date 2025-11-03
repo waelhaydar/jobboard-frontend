@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '../../../../../lib/prismaClient'
-import { EducationLevel, CareerLevel } from '@prisma/client'
+import { EducationLevel, CareerLevel, EmployerType } from '@prisma/client'
 import { getEntityFromToken } from '../../../../../lib/auth'
 
 export const dynamic = 'force-dynamic'
@@ -40,6 +40,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const jobType = formData.get('jobType') as string
     const category = formData.get('category') as string
     const hiringFrom = formData.get('hiringFrom') as string
+    const hiringForCompanyRaw = (formData.get('hiringForCompany') as string | null)?.trim()
     const basicMonthlySalaryUSD = formData.get('basicMonthlySalaryUSD') as string
     const transportation = formData.get('transportation') as string === 'true'
     const accommodation = formData.get('accommodation') as string === 'true'
@@ -70,6 +71,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       location,
       jobType: jobType as any,
       hiringFrom,
+      hiringForCompany: entity.employer.type === EmployerType.AGENCY ? hiringForCompanyRaw || null : null,
       basicMonthlySalaryUSD: basicMonthlySalaryUSD ? parseInt(basicMonthlySalaryUSD) : null,
       transportation,
       accommodation,

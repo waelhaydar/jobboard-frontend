@@ -1,4 +1,16 @@
-import { Job as PrismaJob, Employer as PrismaEmployer, Candidate as PrismaCandidate, Application as PrismaApplication, JobType, SalaryType, Experience, JobStatus, JobCategory, ApplicationStatus } from '@prisma/client';
+import {
+  Job as PrismaJob,
+  Employer as PrismaEmployer,
+  Candidate as PrismaCandidate,
+  Application as PrismaApplication,
+  JobType,
+  SalaryType,
+  Experience,
+  JobStatus,
+  JobCategory,
+  ApplicationStatus,
+  EmployerType,
+} from '@prisma/client';
 
 export interface Job extends PrismaJob {
   employer: Employer;
@@ -18,7 +30,7 @@ export interface Application extends PrismaApplication {
   candidate?: Candidate;
 }
 
-export { JobType, SalaryType, Experience, JobStatus, JobCategory, ApplicationStatus };
+export { JobType, SalaryType, Experience, JobStatus, JobCategory, ApplicationStatus, EmployerType };
 
 // Existing types from the file, merged and updated if necessary
 export interface Admin {
@@ -73,6 +85,7 @@ export interface NotificationWithJob extends Notification {
     applicationsCount: number;
     endDate: Date;
     hiringFrom?: string | null;
+    hiringForCompany?: string | null;
     basicMonthlySalaryUSD?: number | null;
     transportation: boolean;
     accommodation: boolean;
@@ -103,6 +116,7 @@ export type NotificationWithJobPayload = Notification & {
     applicationsCount: number;
     endDate: Date;
     hiringFrom?: string | null;
+    hiringForCompany?: string | null;
     basicMonthlySalaryUSD?: number | null;
     transportation: boolean;
     accommodation: boolean;
