@@ -18,7 +18,7 @@ export default function ThankYouPage() {
       {score !== null && !Number.isNaN(score) && (
         <div className="bg-blue-100 dark:bg-blue-900 p-4 rounded-lg mb-8">
           <p className="text-xl font-semibold text-blue-800 dark:text-blue-200">
-            Your resume match score: {score}%
+            Your PhoenixMatch Score™: {score}%
           </p>
         </div>
       )}

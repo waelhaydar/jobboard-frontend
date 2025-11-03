@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import TopMenu from './TopMenu'
 import { useAuthModal } from '../components/AuthModalContext'
 import { UserType } from '../app/constants/menuConfig'
@@ -19,6 +21,10 @@ export default function Header({
   isPending = false,
 }: HeaderProps) {
   const { openModal } = useAuthModal()
+  const pathname = usePathname()
+  const [scrolled, setScrolled] = useState(false)
+  const isHome = pathname === '/'
+  const [mounted, setMounted] = useState(false)
 
   let isInApplicationForm = false
   try {
@@ -29,8 +35,31 @@ export default function Header({
     isInApplicationForm = false
   }
 
+  useEffect(() => {
+    setMounted(true)
+    const handleScroll = () => {
+      if (!isHome) return
+      setScrolled(window.scrollY > 10)
+    }
+    if (isHome) {
+      handleScroll()
+      window.addEventListener('scroll', handleScroll, { passive: true })
+      return () => window.removeEventListener('scroll', handleScroll)
+    } else {
+      setScrolled(true)
+    }
+  }, [isHome, pathname])
+
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card shadow-sm">
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-500 ${
+        mounted && scrolled && isHome
+          ? 'bg-card border-b border-border shadow-sm'
+          : mounted && isHome
+          ? 'bg-transparent border-b border-transparent'
+          : 'bg-white border-b border-border/60'
+      }`}
+    >
       {/* Removed isLoading check as it's no longer relevant */}
 
       <TopMenu
@@ -41,6 +70,7 @@ export default function Header({
         isFixed={false}
         isInApplicationForm={isInApplicationForm}
         isPending={isPending}
+        isSolid={isHome ? scrolled : true}
       />
     </header>
   )

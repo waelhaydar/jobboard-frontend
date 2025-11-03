@@ -75,7 +75,7 @@ export default async function JobsPage() {
         weekAgo.setDate(weekAgo.getDate() - 7)
         return job?.createdAt ? new Date(job.createdAt) > weekAgo : false
       }).length },
-      { icon: 'Shield', label: 'Verified Employers', value: '100%' }
+      { icon: 'Shield', label: 'PhoenixVerified™ Employers', value: '100%' }
     ]
 
     return <JobsPageClient jobs={safeJobs} stats={stats} />
@@ -136,7 +136,7 @@ export default async function JobsPage() {
       { icon: 'Briefcase', label: 'Active Jobs', value: sampleJobs.length },
       { icon: 'Users', label: 'Companies', value: 2 },
       { icon: 'TrendingUp', label: 'New This Week', value: sampleJobs.length },
-      { icon: 'Shield', label: 'Verified Employers', value: '100%' }
+      { icon: 'Shield', label: 'PhoenixVerified™ Employers', value: '100%' }
     ]
 
     return <JobsPageClient jobs={sampleJobs} stats={sampleStats} />

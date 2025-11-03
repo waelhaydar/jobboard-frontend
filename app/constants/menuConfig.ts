@@ -6,15 +6,15 @@ type MenuItem = {
 
 export const MENU_ITEMS: Record<string, readonly MenuItem[]> = {
   COMMON: [
-    { href: '/', label: 'Job Board', isLogo: true },
-    { href: '/jobs', label: 'Jobs' }
+    { href: '/', label: 'PhoenixHired', isLogo: true },
+    { href: '/jobs', label: 'RiseBoard™' }
   ],
   EMPLOYER: [
-    { href: '/employer', label: 'Dashboard' },
+    { href: '/employer', label: 'PhoenixHireDesk™' },
     { href: '/employer/profile', label: 'Profile' }
   ],
   CANDIDATE: [
-    { href: '/candidate/profile', label: 'Profile' }
+    { href: '/candidate/profile', label: 'PhoenixTalent Hub™' }
   ],
   ADMIN: [
     { href: '/admin', label: 'Admin' }

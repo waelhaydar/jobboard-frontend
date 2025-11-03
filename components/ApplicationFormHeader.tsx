@@ -13,7 +13,7 @@ export const ApplicationFormHeader: React.FC<ApplicationFormHeaderProps> = ({
   return (
     <header className="fixed top-0 left-0 right-0 bg-card/80 backdrop-blur-md border-b border-border p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50">
       <div className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-        JobBoard
+        PhoenixHired
       </div>
       <div className="flex items-center gap-4">
         <NotificationPoller />

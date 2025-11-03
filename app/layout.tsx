@@ -26,24 +26,24 @@ const BrowserCloseHandler = nextDynamic(
 // --- Metadata ---
 export const metadata: Metadata = {
   title: {
-    default: 'JobBoard - Find Your Dream Job',
-    template: '%s | JobBoard'
+    default: 'PhoenixHired - Find Your Dream Job',
+    template: '%s | PhoenixHired'
   },
   description: 'Discover opportunities from verified employers — local-first, private hiring with modern technology.',
   keywords: ['jobs', 'careers', 'hiring', 'employment', 'recruitment'],
-  authors: [{ name: 'JobBoard Team' }],
-  creator: 'JobBoard',
-  publisher: 'JobBoard',
+  authors: [{ name: 'PhoenixHired Team' }],
+  creator: 'PhoenixHired',
+  publisher: 'PhoenixHired',
   robots: 'index, follow',
   openGraph: {
     type: 'website',
-    siteName: 'JobBoard',
-    title: 'JobBoard - Find Your Dream Job',
+    siteName: 'PhoenixHired',
+    title: 'PhoenixHired - Find Your Dream Job',
     description: 'Discover opportunities from verified employers',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'JobBoard - Find Your Dream Job',
+    title: 'PhoenixHired - Find Your Dream Job',
     description: 'Discover opportunities from verified employers',
   },
   icons: { 

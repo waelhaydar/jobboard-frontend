@@ -252,7 +252,7 @@ export default function CandidateProfile() {
 
   // Show AccessDenied component for unauthorized users
   if (error === 'unauthorized') {
-    return <AccessDenied message="Please sign in to access your candidate profile." />
+    return <AccessDenied message="Please sign in to access PhoenixTalent Hub™." />
   }
 
   if (loading) return (
@@ -281,10 +281,10 @@ export default function CandidateProfile() {
             </div>
             <div>
               <h1 className="text-4xl font-bold gradient-text">
-                {isPending ? 'Complete Your Profile' : 'Candidate Profile'}
+                {isPending ? 'Complete Your Profile' : 'PhoenixTalent Hub™'}
               </h1>
               <p className="text-muted-foreground mt-1">
-                {isPending ? 'Finish setting up your account' : 'Manage your profile information'}
+                {isPending ? 'Finish setting up your account' : 'Manage your PhoenixTalent Hub™ experience'}
               </p>
             </div>
           </div>

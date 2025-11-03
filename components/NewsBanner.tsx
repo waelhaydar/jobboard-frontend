@@ -87,7 +87,7 @@ export default function NewsBanner({ audience = 'ALL' }: NewsBannerProps) {
   const currentNews = newsItems[currentNewsIndex]
 
   return (
-    <div className="relative border-b border-border py-3 z-2">
+    <div className="relative py-3 z-2 bg-secondary-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-center gap-4">
           {/* News Badge */}

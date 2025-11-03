@@ -438,7 +438,7 @@ export default function JobApplicationsClientPage({
                           <div className={`text-3xl font-bold ${getScoreColor(application.score)}`}>
                             {application.score || 0}%
                           </div>
-                          <div className="text-sm text-muted-foreground">Match Score</div>
+                          <div className="text-sm text-muted-foreground">PhoenixMatch Score™</div>
                         </div>
 
                         {/* Career Level */}

@@ -105,17 +105,17 @@ export default function AtsCheckClient() {
   const missingSkills = analysis?.analysis.job_fit?.matching_details?.missing_skills ?? []
 
   return (
-    <section id="ats-check-tool" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+    <section id="phoenix-scan-tool" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
       <div className="grid gap-10 lg:grid-cols-[0.7fr_1fr]">
         <div className="space-y-6">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
             Upload your resume to run a full{' '}
             <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              ATS compatibility check
+              Phoenix Scan™
             </span>
           </h2>
           <p className="text-lg text-muted-foreground">
-            We run the same parsing stack used in the application form. See what the ATS detects before you apply:
+            We run the same parsing stack used in the application form. See what Phoenix Scan™ surfaces before you apply:
             contact info, skills, experience, and keyword alignment with a target job description.
           </p>
           <ul className="space-y-3 text-sm text-muted-foreground">
@@ -125,11 +125,11 @@ export default function AtsCheckClient() {
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" aria-hidden="true" />
-              Optional job description boosts the match scoring report.
+              Optional job description boosts the PhoenixMatch Score™ report.
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 text-primary" aria-hidden="true" />
-              Data is processed securely via our CV analysis service.
+              Data is processed securely via our Phoenix Scan™ service.
             </li>
           </ul>
         </div>
@@ -164,7 +164,7 @@ export default function AtsCheckClient() {
           {analysis && (
             <div className="rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm text-primary flex items-center gap-3">
               <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>Resume analyzed successfully.</span>
+              <span>Phoenix Scan™ completed successfully.</span>
             </div>
           )}
 
@@ -198,11 +198,11 @@ export default function AtsCheckClient() {
             {loading ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Analyzing resume...
+                Running Phoenix Scan™...
               </span>
             ) : (
               <>
-                Run ATS analysis
+                Run Phoenix Scan™
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </>
             )}

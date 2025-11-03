@@ -4,19 +4,28 @@
 import { FaFacebook, FaLinkedin, FaInstagram, FaGithub } from 'react-icons/fa'
 import { BsTwitterX } from 'react-icons/bs'
 import Link from 'next/link'
+import { FaPhoenixFramework } from 'react-icons/fa'
 
 export default function Footer() {
+  const jobSeekerLinks = [
+    { label: 'Browse Jobs', href: '/browse-jobs' },
+    { label: 'Create Profile', href: '/create-profile' },
+    { label: 'Career Advice', href: '/career-advice' },
+    { label: 'Phoenix Scan™', href: '/ats-check' },
+  ]
+
   return (
     <footer className="bg-card border-t z-2 border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
           <div className="sm:col-span-2 lg:col-span-2">
-            <h3 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-4">
-              JobBoard
-            </h3>
+            <div className="inline-flex items-center gap-3 mb-4">
+              <FaPhoenixFramework className="h-10 w-10 text-primary" aria-hidden="true" />
+              <span className="text-2xl font-semibold tracking-wide text-foreground">PhoenixHired</span>
+            </div>
             <p className="text-muted-foreground mb-6 max-w-md">
-              Connecting talented professionals with amazing opportunities. Find your dream job or the perfect candidate.
+              Empowering teams to hire smarter and helping candidates land their next opportunity across the globe.
             </p>
             <div className="flex space-x-4">
               {[
@@ -41,18 +50,16 @@ export default function Footer() {
           <div>
             <h4 className="text-foreground font-semibold mb-4">For Job Seekers</h4>
             <ul className="space-y-2">
-              {['Browse Jobs', 'Create Profile', 'Career Advice', 'ATS Check'].map((link) => {
-                const slug = link.toLowerCase().replace(/\s+/g, '-')
-                return (
-                <li key={link}>
+              {jobSeekerLinks.map(({ label, href }) => (
+                <li key={label}>
                   <Link 
-                    href={`/${slug}`} 
+                    href={href} 
                     className="text-muted-foreground hover:text-primary transition-colors duration-200"
                   >
-                    {link}
+                    {label}
                   </Link>
                 </li>
-              )})}
+              ))}
             </ul>
           </div>
 
@@ -76,7 +83,7 @@ export default function Footer() {
 
         <div className="border-t border-border mt-8 pt-8 text-center">
           <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} JobBoard. All rights reserved. Built with modern technology.
+            © {new Date().getFullYear()} PhoenixHired. All rights reserved. Built with modern technology.
           </p>
         </div>
       </div>

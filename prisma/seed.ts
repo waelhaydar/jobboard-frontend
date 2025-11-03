@@ -298,7 +298,7 @@ Compensation:
     {
       title: 'New Employer Analytics Dashboard',
       content:
-        'Hiring teams now get real-time analytics on applicant flow, ATS match scores, and conversion funnels. Use the dashboard to spot bottlenecks, export CSV reports, and share shortlists with stakeholders in one click.',
+        'Hiring teams now get real-time analytics on applicant flow, PhoenixMatch Scores™, and conversion funnels. Use the dashboard to spot bottlenecks, export CSV reports, and share shortlists with stakeholders in one click.',
       priority: 'MEDIUM' as const,
       category: 'Update',
       targetAudience: 'EMPLOYERS' as const,

@@ -52,7 +52,7 @@ export async function POST(request: Request) {
         {
           From: {
             Email: process.env.MAILJET_FROM_EMAIL,
-            Name: 'JobBoard',
+            Name: 'PhoenixHired',
           },
           To: [
             {

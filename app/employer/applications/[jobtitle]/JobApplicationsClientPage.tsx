@@ -441,7 +441,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                         <div className={`text-2xl font-bold ${scoreColor(application.score)}`}>
                           {application.score ?? 0}%
                         </div>
-                        <p className="text-xs text-muted-foreground">Match score</p>
+                        <p className="text-xs text-muted-foreground">PhoenixMatch Score™</p>
                       </div>
 
                       <div className="space-y-2 text-sm text-muted-foreground">

@@ -7,6 +7,7 @@ import { Menu, X } from 'lucide-react'
 import { useApplicationForm } from './ApplicationFormContext'
 import { NavigationItem } from './NavigationItem'
 import { MENU_ITEMS, UserType } from '../app/constants/menuConfig'
+import { FaPhoenixFramework } from 'react-icons/fa'
 
 const NotificationPoller = dynamic(() => import('./NotificationPoller'), { ssr: false })
 
@@ -18,6 +19,7 @@ interface TopMenuProps {
   isFixed?: boolean
   isInApplicationForm?: boolean
   isPending?: boolean
+  isSolid?: boolean
 }
 
 const TopMenu: React.FC<TopMenuProps> = ({
@@ -28,6 +30,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
   isFixed = false,
   isInApplicationForm = false,
   isPending = false,
+  isSolid = false,
 }) => {
   const router = useRouter()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
@@ -93,8 +96,9 @@ const TopMenu: React.FC<TopMenuProps> = ({
   if (variant !== 'default') {
     return (
       <div className="max-w-7xl mx-auto w-full flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4">
-        <div className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-          JobBoard
+        <div className="inline-flex items-center gap-2 text-2xl font-semibold text-foreground">
+          <FaPhoenixFramework className="h-8 w-8 text-primary" aria-hidden="true" />
+          <span>PhoenixHired</span>
         </div>
         <div className="flex items-center gap-4">
           {variant === 'pending' && (
@@ -113,7 +117,9 @@ const TopMenu: React.FC<TopMenuProps> = ({
 
   return (
     <>
-      <div className={`relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4 z-50 ${isFixed ? 'bg-background/80 backdrop-blur-md border-b border-border' : ''}`}>
+      <div
+        className="relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4 z-50"
+      >
         {/* Navigation Items - Desktop */}
         <div className="hidden md:flex items-center gap-6">
           {navigationItems.map((item) => (
@@ -123,6 +129,13 @@ const TopMenu: React.FC<TopMenuProps> = ({
               label={item.label}
               isLogo={item.isLogo}
               onAccessDenied={showAccessDenied}
+              icon={
+                item.isLogo ? (
+                  <span className="inline-flex items-center gap-2">
+                    <FaPhoenixFramework className="h-8 w-8 text-primary" aria-hidden="true" />
+                  </span>
+                ) : undefined
+              }
             />
           ))}
         </div>
@@ -202,6 +215,13 @@ const TopMenu: React.FC<TopMenuProps> = ({
                   }}
                   onClick={closeMobileMenu}
                   className="w-full justify-start py-3 px-4 rounded-lg hover:bg-muted transition-colors duration-200"
+                  icon={
+                    item.isLogo ? (
+                      <span className="inline-flex items-center gap-2">
+                        <FaPhoenixFramework className="h-8 w-8 text-primary" aria-hidden="true" />
+                      </span>
+                    ) : undefined
+                  }
                 />
               ))}
             </nav>

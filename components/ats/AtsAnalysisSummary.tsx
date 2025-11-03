@@ -430,7 +430,7 @@ export function createSummaryFromCvResponse(response: CvParseResponse, options?:
           components,
           matchingSkills: uniqueList(jobFit?.matching_details?.matching_skills ?? []),
           missingSkills: uniqueList(jobFit?.matching_details?.missing_skills ?? []),
-          notes: jobFit ? null : 'Unable to calculate match score for this description.',
+          notes: jobFit ? null : 'Unable to calculate PhoenixMatch Score™ for this description.',
           meta: (jobFit?.meta ?? undefined) as Record<string, AtsSummaryJobFitMetaEntry> | undefined,
           rawBackendMeta: jobFit?.meta ?? null,
           semanticScore: normalizePercent(jobFit?.semantic_score),
@@ -741,7 +741,7 @@ export function createSummaryFromApplication(
   let jobFitNotes = jobFitDetails?.notes ?? null
   if (!jobFitNotes && backendMatchScore !== null && derivedOverallScore !== null && backendMatchScore !== derivedOverallScore) {
     jobFitNotes =
-      'Overall match score comes from the ATS engine; component breakdown reflects stored job requirements.'
+      'Overall PhoenixMatch Score™ comes from the ATS engine; component breakdown reflects stored job requirements.'
   }
 
   return {
@@ -1220,7 +1220,7 @@ export default function AtsAnalysisSummary({
             {isJobFitLoading ? (
               <div className="flex items-center gap-3 rounded-lg bg-muted p-4 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Calculating match scoring
+                Calculating PhoenixMatch Score™
               </div>
             ) : jobFitError ? (
               <div className="flex items-center gap-3 rounded-lg bg-destructive/10 p-4 text-sm text-destructive">
@@ -1232,7 +1232,7 @@ export default function AtsAnalysisSummary({
                 {typeof jobFit?.matchScore === 'number' ? (
                   <div>
                     <div className="mb-2 flex items-center justify-between text-sm text-muted-foreground">
-                      <span>Overall match score</span>
+                      <span>Overall PhoenixMatch Score™</span>
                       <span className="font-semibold text-foreground">{jobFit.matchScore}%</span>
                     </div>
                     <div className="h-3 w-full rounded-full bg-muted">
@@ -1244,7 +1244,7 @@ export default function AtsAnalysisSummary({
                   </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Provide a target job description to generate an overall match score.
+                    Provide a target job description to generate an overall PhoenixMatch Score™.
                   </p>
                 )}
 
@@ -1355,7 +1355,7 @@ export default function AtsAnalysisSummary({
                   <div className="space-y-2">
                     <p className="text-sm font-semibold text-foreground">Suggested additions</p>
                     <p className="text-xs text-muted-foreground">
-                      Mentioning these skills could improve the match score:
+                      Mentioning these skills could improve the PhoenixMatch Score™:
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {jobFit.missingSkills.map((skill) => (

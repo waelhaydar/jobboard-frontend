@@ -11,10 +11,10 @@ export function EmployerCTASection({ isEmployer, onOpenJoinEmployerModal }: Empl
   if (isEmployer) return null
 
   return (
-    <section className="relative z-0 py-8 bg-muted/30">
+    <section className="relative z-0 py-8 bg-secondary-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <motion.div
-          className="bg-card border border-border rounded-2xl p-12"
+          className="bg-card border border-border rounded-2xl p-12 shadow-lg"
           initial={{ opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true, margin: '-20%' }}

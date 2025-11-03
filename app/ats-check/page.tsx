@@ -5,8 +5,8 @@ import AtsCheckClient from './AtsCheckClient'
 import GoogleAdSlot from '../../components/GoogleAdSlot'
 
 export const metadata: Metadata = {
-  title: 'ATS Check | JobBoard',
-  description: 'Optimize your resume for Applicant Tracking Systems and stand out to employers.',
+  title: 'Phoenix Scan™ | PhoenixHired',
+  description: 'Run a Phoenix Scan™ to optimize your resume for applicant tracking systems and stand out to employers.',
 }
 
 export default function AtsCheckPage() {
@@ -21,9 +21,9 @@ export default function AtsCheckPage() {
             </span>
 
             <h1 className="text-4xl md:text-5xl font-bold leading-tight text-foreground">
-              Make sure your resume passes the{' '}
+              Make sure your resume shines with{' '}
               <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                ATS check
+                Phoenix Scan™
               </span>
             </h1>
 
@@ -33,11 +33,11 @@ export default function AtsCheckPage() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="#ats-check-tool" className="btn btn-primary btn-lg">
-                Run an ATS analysis
+              <Link href="#phoenix-scan-tool" className="btn btn-primary btn-lg">
+                Run Phoenix Scan™
               </Link>
               <Link href="/jobs" className="btn btn-secondary btn-lg">
-                Explore matching jobs
+                Explore RiseBoard™
               </Link>
             </div>
           </div>

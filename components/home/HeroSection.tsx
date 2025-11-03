@@ -51,18 +51,16 @@ export default function HeroSection({
     { label: `${totalJobs.toLocaleString()} Active Jobs`, color: 'bg-primary' },
     { label: `${totalEmployers.toLocaleString()} Companies`, color: 'bg-secondary' },
     { label: `${totalCandidates.toLocaleString()} Candidates`, color: 'bg-accent' },
-  ]
-
-  const heroHeight = 'calc(100vh - var(--header-height, 4rem))'
+  ] as const
 
   return (
-    <div className= "z-[-10]" >
+    <div className="relative z-0" aria-label="Hero section">
       <div
-        className="fixed inset-x-0  overflow-hidden"
+        className="fixed inset-x-0 overflow-hidden"
         aria-hidden="true"
         style={{
-          top: 'var(--header-height, 4rem)',
-          height: heroHeight,
+          top: '0',
+          height: '100vh',
           pointerEvents: 'none',
         }}
       >
@@ -86,8 +84,8 @@ export default function HeroSection({
         className="fixed inset-x-0 z-0 flex w-full items-center justify-center overflow-hidden pt-16 pb-12 md:pt-20 md:pb-16"
         aria-label="Hero section"
         style={{
-          top: 'var(--header-height, 4rem)',
-          height: heroHeight,
+          top: '0',
+          height: '100vh',
         }}
       >
         <motion.div
@@ -118,14 +116,9 @@ export default function HeroSection({
               </p>
 
               {/* CTA Buttons */}
-              <div
-                className="flex flex-col sm:flex-row gap-8 justify-start items-start"
-              >
-                <Link
-                  href="/jobs"
-                  className="btn btn-primary btn-lg"
-                >
-                  Explore Jobs
+              <div className="flex flex-col sm:flex-row gap-8 justify-start items-start">
+                <Link href="/jobs" className="btn btn-primary btn-lg">
+                  Explore RiseBoard™
                   <ArrowRight className="w-5 h-5" aria-hidden="true" />
                 </Link>
 
@@ -158,14 +151,15 @@ export default function HeroSection({
           </div>
         </motion.div>
       </section>
+
       <div
         className="w-full"
         aria-hidden="true"
         style={{
-          height: heroHeight,
+          height: '100vh',
           pointerEvents: 'none',
         }}
       />
-</div>
+    </div>
   )
 }

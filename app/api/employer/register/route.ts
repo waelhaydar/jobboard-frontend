@@ -39,7 +39,7 @@ export async function POST(req: Request){
         },
         {
           title: 'Registration received',
-          body: 'Thanks for joining JobBoard! Complete your profile while we review your application.',
+          body: 'Thanks for joining PhoenixHired! Complete your profile while we review your application.',
           employerId: employer.id,
           admin: false,
           actionUrl: '/employer/profile'

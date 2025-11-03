@@ -154,7 +154,7 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
                 color="secondary"
               />
               <StatCard
-                title="Avg. Match Score"
+                title="Avg. PhoenixMatch Score™"
                 value={`${stats.averageScore}%`}
                 icon={BarChart3}
                 color="primary"
