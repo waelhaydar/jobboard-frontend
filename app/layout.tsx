@@ -11,7 +11,6 @@ import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
 import GlobalLoadingBar from '../components/GlobalLoadingBar'
 import { getServerAuthContext } from '../lib/serverAuth'
-import ComingSoonOverlay from '../components/ComingSoonOverlay'
 
 export const dynamic = 'force-dynamic'
 
@@ -123,9 +122,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </Suspense>
           </ClientWrapper>
         </PreloaderProvider>
-
-        {/* Coming Soon Overlay */}
-        <ComingSoonOverlay />
       </body>
     </html>
   )
