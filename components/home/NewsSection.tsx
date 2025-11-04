@@ -10,14 +10,15 @@ const NewsBanner = dynamic(() => import('../NewsBanner'), {
 
 interface NewsSectionProps {
   audience: 'ALL' | 'CANDIDATES' | 'EMPLOYERS'
+  motionProps?: any
 }
 
-export function NewsSection({ audience }: NewsSectionProps) {
+export function NewsSection({ audience, motionProps }: NewsSectionProps) {
   return (
-    <section className="relative z-0 py-8 bg-secondary-50">
+    <motion.section className="relative z-0 py-8 bg-secondary-50" {...motionProps}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <NewsBanner audience={audience} />
       </div>
-    </section>
+    </motion.section>
   )
 }
