@@ -26,6 +26,9 @@
    "paths": {
 "@app/*": ["./app/*"],
 "@lib/*": ["./lib/*"],
+"@components/*": ["./components/*"],
+"@/lib/*": ["./lib/*"],
+"@/components/*": ["./components/*"],
 "*": ["./*"] // Optional catch-all replacement for baseUrl
 },
     "target": "ES2017"

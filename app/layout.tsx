@@ -11,8 +11,12 @@ import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
 import GlobalLoadingBar from '../components/GlobalLoadingBar'
 import { getServerAuthContext } from '../lib/serverAuth'
+import PhoenixImage from '../components/PhoenixImage'
 
 export const dynamic = 'force-dynamic'
+
+
+
 
 // Lazy load client-side components
 const BrowserCloseHandler = nextDynamic(
@@ -74,6 +78,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const { isSignedIn, userType, employerApproved, isPending } = await getServerAuthContext()
 
   return (
+
     <html lang="en" suppressHydrationWarning>
       <head>
         <script
@@ -85,7 +90,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="antialiased bg-background text-foreground">
         <PreloaderProvider>
           <ClientWrapper isSignedIn={isSignedIn}>
+
             <GlobalLoadingBar />
+
             <ApplicationFormProvider>
               {/* Main Layout Structure */}
               <div className="min-h-dvh flex flex-col">
@@ -98,7 +105,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 />
 
                 {/* Main Content - NO padding here, let the header handle it */}
-                <main id="main-content" className="flex-1">
+                <main id="main-content" className="flex-1 relative">
                   <Suspense fallback={
                     <div className="flex items-center justify-center min-h-[400px]">
                       <Preloader isLoading={true} size="lg" text="Loading..." />
@@ -106,12 +113,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   }>
                     {children}
                   </Suspense>
+                  <PhoenixImage src="/Phoenix.png" alt="Phoenix Bird" className="main-content-bg-image" />
                 </main>
 
-                {/* Footer - pushed to bottom */}
                 <Footer />
               </div>
             </ApplicationFormProvider>
+
+
+
 
             {/* Global Components */}
             <GlobalPreloader />

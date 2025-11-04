@@ -54,7 +54,7 @@ export default function HeroSection({
   ] as const
 
   return (
-    <div className="relative z-0" aria-label="Hero section">
+    <div className="relative z-[-3]" aria-label="Hero section">
       <div
         className="fixed inset-x-0 overflow-hidden"
         aria-hidden="true"

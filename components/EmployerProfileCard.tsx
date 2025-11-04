@@ -58,7 +58,7 @@ export default function EmployerProfileCard({
               alt={`${employer.companyName} logo`}
               width={96}
               height={96}
-              className="object-cover rounded-xl border-2 border-border shadow-sm"
+              className="object-cover rounded-xl border-2 border-border shadow-sm aspect-square"
               onError={(e) => {
                 e.currentTarget.src = '/default-company-logo.png'
               }}

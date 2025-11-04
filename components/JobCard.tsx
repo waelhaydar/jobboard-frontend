@@ -81,11 +81,12 @@ const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) =>
                   <Image
                     src={job.employer.imageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : job.employer.imageUrl}
                     alt={job.employer?.companyName || 'Company logo'}
-                    width={56}
-                    height={56}
-                    sizes="56px"
-                    className="object-cover rounded-lg border border-border transition-all duration-300 group-hover:scale-105"
-                    onError={() => setImageError(true)}
+                    width={48}
+                    height={48}
+                    className="object-cover rounded-xl border-2 border-border shadow-sm aspect-square"
+                    onError={(e) => {
+                      e.currentTarget.src = "/default-company-logo.png";
+                    }}
                   />
                 </div>
               )}
