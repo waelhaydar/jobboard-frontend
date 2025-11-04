@@ -7,7 +7,8 @@ type MenuItem = {
 export const MENU_ITEMS: Record<string, readonly MenuItem[]> = {
   COMMON: [
     { href: '/', label: 'PhoenixHired', isLogo: true },
-    { href: '/jobs', label: 'RiseBoard™' }
+    { href: '/jobs', label: 'RiseBoard™' },
+    { href: '/contact', label: 'Contact' }
   ],
   EMPLOYER: [
     { href: '/employer', label: 'PhoenixHireDesk™' },
