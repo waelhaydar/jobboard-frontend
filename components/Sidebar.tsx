@@ -58,7 +58,7 @@ export default function Sidebar({ widthClasses = 'w-full lg:w-80' }: SidebarProp
   const currentAd = newsItems[currentAdIndex]
 
   return (
-    <aside className={`${widthClasses} bg-card border-b border-border lg:border-b-0 lg:min-h-screen`}>
+    <aside className={`${widthClasses} bg-transparent border-b border-border lg:border-b-0 lg:min-h-screen`}>
       <div className="space-y-6 lg:sticky lg:top-24">
         {/* News Ads Section */}
         {isLoading ? (

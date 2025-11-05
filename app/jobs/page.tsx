@@ -2,6 +2,8 @@
 export const dynamic = 'force-dynamic'
 import { prisma } from '../../lib/prismaClient'
 import JobsPageClient from './JobsPageClient'
+import { JobCategory } from '@prisma/client'
+
 // In your types file
 export interface Job {
   id: string;
@@ -24,6 +26,28 @@ export interface Job {
     imageUrl: string | null;
     approved?: boolean;
   };
+}
+
+const CATEGORY_LABELS: Record<string, string> = {
+  FOOD_RETAIL: 'Food Retail',
+  FASHION_RETAIL: 'Fashion Retail',
+  AUTOMOTIVE_RETAIL: 'Automotive Retail',
+  RESTAURANTS: 'Restaurants',
+  HOTELS: 'Hotels',
+  ELECTRONICS: 'Electronics',
+  HOME_DIY: 'Home Diy',
+  SCHOOLS: 'Schools',
+}
+
+const CATEGORY_ICONS: Record<string, string> = {
+  FOOD_RETAIL: 'UtensilsCrossed',
+  FASHION_RETAIL: 'Shirt',
+  AUTOMOTIVE_RETAIL: 'Car',
+  RESTAURANTS: 'ChefHat',
+  HOTELS: 'Hotel',
+  ELECTRONICS: 'Monitor',
+  HOME_DIY: 'Hammer',
+  SCHOOLS: 'GraduationCap',
 }
 export default async function JobsPage() {
   try {
@@ -104,7 +128,8 @@ export default async function JobsPage() {
           name: 'Tech Company Inc.',
           companyName: 'Tech Company Inc.',
           companyDescription: null,
-          imageUrl: null
+          imageUrl: null,
+          approved: true
         }
       },
       {
@@ -117,7 +142,7 @@ export default async function JobsPage() {
         employmentType: 'Full-time',
         jobType: 'Full-time',
         experience: 'Mid Senior Level',
-        category: 'Electronics',
+        category: 'Food Retail',
         basicMonthlySalaryUSD: 10000,
         createdAt: new Date().toISOString(),
         employerId: '2',
@@ -127,15 +152,16 @@ export default async function JobsPage() {
           name: 'Startup XYZ',
           companyName: 'Startup XYZ',
           companyDescription: null,
-          imageUrl: null
+          imageUrl: null,
+          approved: true
         }
       }
     ]
 
     const sampleStats = [
-      { icon: 'Briefcase', label: 'Active Jobs', value: sampleJobs.length },
+      { icon: 'Briefcase', label: 'Active Jobs', value: 8 },
       { icon: 'Users', label: 'Companies', value: 2 },
-      { icon: 'TrendingUp', label: 'New This Week', value: sampleJobs.length },
+      { icon: 'TrendingUp', label: 'New This Week', value: 8 },
       { icon: 'Shield', label: 'PhoenixVerified™ Employers', value: '100%' }
     ]
 

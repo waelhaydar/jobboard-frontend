@@ -98,10 +98,10 @@ export default function HeroSection({
               <h1
                 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight"
               >
-                <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent block mb-4">
+                <span className="bg-gradient-to-r from-primary to-destructive-600 bg-clip-text text-transparent block mb-4">
                   Find Your
                 </span>
-                <span className="bg-gradient-to-r from-secondary to-accent bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-primary to-destructive-800 bg-clip-text text-transparent">
                   Dream Job
                 </span>
               </h1>

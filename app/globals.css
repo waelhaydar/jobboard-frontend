@@ -28,17 +28,17 @@
   --color-secondary-800: #854d0e;
   --color-secondary-900: #713f12;
 
-  --color-accent: #EAB308;
-  --color-accent-50: #fefce8;
-  --color-accent-100: #fef9c3;
-  --color-accent-200: #fef08a;
-  --color-accent-300: #fde047;
-  --color-accent-400: #facc15;
-  --color-accent-500: #EAB308;
-  --color-accent-600: #ca8a04;
-  --color-accent-700: #a16207;
-  --color-accent-800: #854d0e;
-  --color-accent-900: #713f12;
+  --color-accent: #7d5707;
+  --color-accent-50: #fdf9ed;
+  --color-accent-100: #fcf4d9;
+  --color-accent-200: #fae9b3;
+  --color-accent-300: #f7dd8c;
+  --color-accent-400: #f4d266;
+  --color-accent-500: #7d5707;
+  --color-accent-600: #644606;
+  --color-accent-700: #4b3404;
+  --color-accent-800: #322303;
+  --color-accent-900: #191101;
 
   --color-destructive: #DC2626;
   --color-destructive-50: #fef2f2;
@@ -59,6 +59,7 @@
   --color-card-foreground: #1f1a19;
   --color-input: #ffffff;
   --color-ring: #f70042;
+  --color-foreground: #1f1a19;
 
   /* Typography */
   --font-family-sans: 'Inter', 'system-ui', 'sans-serif';
@@ -501,4 +502,81 @@
   transform: translateX(-50%); /* Adjust for true horizontal centering */
   height: auto;
   z-index: -1;
+}
+/* === CATEGORY BUTTON BASE === */
+.ctbtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 45px;
+  border-radius: 40px;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  background: var(--card);
+  color: var(--color-foreground);
+  transition: max-width .25s ease, background-color .25s ease;
+  max-width: 48px; /* collapsed default */
+}
+
+/* ICON WRAPPER */
+.ctsign {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  min-width: 48px;
+}
+
+.ctsign svg {
+  width: 20px;
+  height: 20px;
+  stroke: var(--color-foreground);
+}
+
+/* TEXT */
+.cttext {
+  white-space: nowrap;
+  opacity: 0;
+  padding-right: 0;
+  font-size: .9rem;
+  font-weight: 600;
+  transition: opacity .25s ease, padding .25s ease;
+}
+
+/* ✅ DESKTOP HOVER ONLY */
+@media (min-width: 1024px) {
+  .ctbtn:hover {
+    max-width: 200px;
+  }
+
+  .ctbtn:hover .cttext {
+    opacity: 1;
+    padding-right: 12px;
+  }
+
+  .ctbtn:hover .ctsign {
+    padding-left: 6px;
+  }
+}
+
+/* ✅ SELECTED TAB */
+.ctbtn.selected {
+
+  color: var(--color-primary);
+}
+
+.ctbtn.selected svg {
+  stroke: var(--color-primary);
+}
+
+/* ✅ MOBILE: KEEP ROUND & NO HOVER */
+@media (max-width: 1023px) {
+  .ctbtn {
+    max-width: 48px !important;
+  }
+  .ctbtn:hover .cttext,
+  .ctbtn:active .cttext {
+    opacity: 0 !important;
+  }
 }

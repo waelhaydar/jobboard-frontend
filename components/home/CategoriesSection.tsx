@@ -16,14 +16,14 @@ interface CategoriesSectionProps {
 }
 
 const CATEGORY_LABELS: Record<string, string> = {
-  FOOD_RETAIL: 'Food & Retail',
-  FASHION_RETAIL: 'Fashion & Retail',
+  FOOD_RETAIL: 'Food Retail',
+  FASHION_RETAIL: 'Fashion Retail',
   AUTOMOTIVE_RETAIL: 'Automotive Retail',
-  RESTAURANTS: 'Restaurants & Dining',
-  HOTELS: 'Hotels & Hospitality',
-  ELECTRONICS: 'Electronics & Tech',
-  HOME_DIY: 'Home & DIY',
-  SCHOOLS: 'Education & Schools',
+  RESTAURANTS: 'Restaurants',
+  HOTELS: 'Hotels',
+  ELECTRONICS: 'Electronics',
+  HOME_DIY: 'Home Diy',
+  SCHOOLS: 'Schools',
 }
 
 function formatCategoryName(category: string) {

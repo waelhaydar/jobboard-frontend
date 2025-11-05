@@ -1,6 +1,5 @@
 'use client'
 
-import { motion } from 'framer-motion'
 import dynamic from 'next/dynamic'
 
 const NewsBanner = dynamic(() => import('../NewsBanner'), {
@@ -15,10 +14,10 @@ interface NewsSectionProps {
 
 export function NewsSection({ audience, motionProps }: NewsSectionProps) {
   return (
-    <motion.section className="relative z-0 py-8 bg-secondary-50" {...motionProps}>
+    <section className="relative z-0 py-8 bg-secondary-50" {...motionProps}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <NewsBanner audience={audience} />
       </div>
-    </motion.section>
+    </section>
   )
 }

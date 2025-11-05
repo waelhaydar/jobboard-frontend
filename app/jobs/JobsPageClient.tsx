@@ -1,10 +1,33 @@
 // app/jobs/JobsPageClient.tsx
 'use client'
 
-import { useMemo } from 'react'
-import { Briefcase, Users, TrendingUp, Shield } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Briefcase, Users, TrendingUp, Shield, UtensilsCrossed, Shirt, Car, ChefHat, Hotel, Monitor, Hammer, GraduationCap, ArrowRight } from 'lucide-react'
 import JobSearch from '../../components/JobSearch'
 import Sidebar from '../../components/Sidebar'
+import Link from 'next/link'
+
+const CATEGORY_LABELS: Record<string, string> = {
+  FOOD_RETAIL: 'Food Retail',
+  FASHION_RETAIL: 'Fashion Retail',
+  AUTOMOTIVE_RETAIL: 'Automotive Retail',
+  RESTAURANTS: 'Restaurants',
+  HOTELS: 'Hotels',
+  ELECTRONICS: 'Electronics',
+  HOME_DIY: 'Home Diy',
+  SCHOOLS: 'Schools',
+}
+
+const CATEGORY_ICONS: Record<string, string> = {
+  FOOD_RETAIL: 'UtensilsCrossed',
+  FASHION_RETAIL: 'Shirt',
+  AUTOMOTIVE_RETAIL: 'Car',
+  RESTAURANTS: 'ChefHat',
+  HOTELS: 'Hotel',
+  ELECTRONICS: 'Monitor',
+  HOME_DIY: 'Hammer',
+  SCHOOLS: 'GraduationCap',
+}
 
 // Update the interface to match your Prisma model
 interface Job {
@@ -37,12 +60,21 @@ interface Stat {
   value: string | number
 }
 
+interface CategoryData {
+  category: string
+  label: string
+  icon: string
+  jobs: Job[]
+  totalCount: number
+}
+
 interface JobsPageClientProps {
   jobs?: Job[]
+  jobsByCategory?: CategoryData[]
   stats?: Stat[]
 }
 
-export default function JobsPageClient({ jobs = [], stats = [] }: JobsPageClientProps) {
+export default function JobsPageClient({ jobs = [], jobsByCategory = [], stats = [] }: JobsPageClientProps) {
   const safeJobs = useMemo(() => {
     if (!Array.isArray(jobs)) return []
     return jobs.map(job => ({
@@ -77,7 +109,32 @@ export default function JobsPageClient({ jobs = [], stats = [] }: JobsPageClient
       case 'Users': return <Users {...iconProps} />
       case 'TrendingUp': return <TrendingUp {...iconProps} />
       case 'Shield': return <Shield {...iconProps} />
+      case 'UtensilsCrossed': return <UtensilsCrossed {...iconProps} />
+      case 'Shirt': return <Shirt {...iconProps} />
+      case 'Car': return <Car {...iconProps} />
+      case 'ChefHat': return <ChefHat {...iconProps} />
+      case 'Hotel': return <Hotel {...iconProps} />
+      case 'Monitor': return <Monitor {...iconProps} />
+      case 'Hammer': return <Hammer {...iconProps} />
+      case 'GraduationCap': return <GraduationCap {...iconProps} />
       default: return <Briefcase {...iconProps} />
+    }
+  }
+
+  const [activeTab, setActiveTab] = useState(0)
+  const [loadedJobs, setLoadedJobs] = useState<Record<string, Job[]>>({})
+
+  const currentCategory = jobsByCategory[activeTab]
+  const displayedJobs = loadedJobs[currentCategory?.category] || currentCategory?.jobs || []
+
+  const loadMoreJobs = async (category: string) => {
+    // This would be implemented with an API call to load more jobs
+    // For now, we'll just show all jobs from the category
+    if (currentCategory) {
+      setLoadedJobs(prev => ({
+        ...prev,
+        [category]: currentCategory.jobs
+      }))
     }
   }
 
@@ -90,8 +147,8 @@ export default function JobsPageClient({ jobs = [], stats = [] }: JobsPageClient
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
               Find Your Next <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Opportunity</span>
             </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Discover {safeJobs.length}+ opportunities on RiseBoard™ from PhoenixVerified™ employers
+          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Discover {jobsByCategory.reduce((total, cat) => total + cat.totalCount, 0)}+ opportunities on RiseBoard™ from PhoenixVerified™ employers
             </p>
           </div>
         </div>
