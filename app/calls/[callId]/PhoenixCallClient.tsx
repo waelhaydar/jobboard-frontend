@@ -68,15 +68,19 @@ export default function PhoenixCallClient({
 
   if (token && livekitUrl) {
     return (
-      <LiveKitRoom
-        token={token}
-        serverUrl={livekitUrl}
-        connect
-        data-lk-theme="default"
-        className="min-h-screen bg-background"
-      >
-        <VideoConference />
-      </LiveKitRoom>
+      <div className="min-h-screen bg-background">
+        <LiveKitRoom
+          token={token}
+          serverUrl={livekitUrl}
+          connect
+          data-lk-theme="default"
+          className="h-screen"
+        >
+          <div className="h-screen">
+            <VideoConference />
+          </div>
+        </LiveKitRoom>
+      </div>
     )
   }
 
