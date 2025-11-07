@@ -19,6 +19,7 @@ export interface Job extends PrismaJob {
 export interface Employer extends PrismaEmployer {
   jobs?: Job[];
   applications?: Application[];
+  phoenixFlames: number;
 }
 
 export interface Candidate extends PrismaCandidate {

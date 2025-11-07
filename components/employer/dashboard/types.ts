@@ -26,6 +26,7 @@ export interface DashboardApplication {
     title: string
   }
   candidate: DashboardCandidate | null
+  interview?: DashboardInterview | null
 }
 
 export interface DashboardEmployer {
@@ -33,4 +34,14 @@ export interface DashboardEmployer {
   companyName: string
   email: string
   approved: boolean
+}
+
+export interface DashboardInterview {
+  id: number
+  scheduledFor: string
+  durationMinutes: number | null
+  meetingType: 'TEAMS' | 'PHOENIX_CALL'
+  meetingLink: string
+  agenda: string | null
+  status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'
 }

@@ -38,14 +38,27 @@ export default async function EmployerDashboard() {
     include: {
       job: { select: { title: true } },
       candidate: { select: { id: true, name: true, email: true, mobileNumber: true } },
+      interview: true,
     },
   })
+
+  const serializedApplications = applications.map((application) => ({
+    ...application,
+    interview: application.interview
+      ? {
+          ...application.interview,
+          scheduledFor: application.interview.scheduledFor.toISOString(),
+          createdAt: application.interview.createdAt.toISOString(),
+          updatedAt: application.interview.updatedAt.toISOString(),
+        }
+      : null,
+  }))
 
   return (
     <EmployerDashboardClient
       employer={entity.employer}
       jobs={jobs}
-      applications={applications}
+      applications={serializedApplications}
     />
   )
 }

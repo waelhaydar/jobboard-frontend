@@ -1,7 +1,7 @@
 import { Mail, Phone, Linkedin, MapPin, Briefcase, GraduationCap, Target, Sparkles, Star, BarChart3, CheckCircle2, AlertCircle, Info, BookOpen, Loader2, User } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import type { ReactNode } from 'react'
-import { BackendJobFitDebugPanel, type BackendJobFitMeta, type BackendJobFitMetaEntry } from './BackendJobFitDebugPanel'
+
 
 export const ATS_API_DEFAULT_BASE = 'https://jobboard-backend-ht5v.onrender.com'
 
@@ -26,7 +26,7 @@ export interface CvJobFit {
     job_title_match?: boolean | null
     jobTitleMatch?: boolean | null
   } | null
-  meta?: BackendJobFitMeta | null
+  meta?: Record<string, any> | null
   semantic_score?: number | null
   semantic_notes?: string | null
   accomplishment_score?: number | null
@@ -123,6 +123,22 @@ export interface AtsSummaryJobFitComponent {
   value: number | null
 }
 
+export interface BackendJobFitMetaEntry {
+  label?: string
+  value: number | null
+  weight?: number | null
+  status?: string | null
+  highlight?: string | null
+  note?: string | null
+  bucket?: string | null
+  severity?: 'low' | 'medium' | 'high' | string | null
+  candidate?: string | number | null
+  candidateLabel?: string | null
+  required?: string | number | null
+  requiredLabel?: string | null
+  [key: string]: unknown
+}
+
 export interface AtsSummaryJobFitMetaEntry extends BackendJobFitMetaEntry {}
 
 export interface RoleAlignmentMatch {
@@ -147,7 +163,7 @@ export interface AtsSummaryJobFit {
   missingSkills?: string[]
   notes?: string | null
   meta?: Record<string, AtsSummaryJobFitMetaEntry>
-  rawBackendMeta?: BackendJobFitMeta | null
+  rawBackendMeta?: Record<string, BackendJobFitMetaEntry> | null
   semanticScore?: number | null
   semanticNotes?: string | null
   accomplishmentScore?: number | null
@@ -563,6 +579,7 @@ export function createSummaryFromApplication(
     skillsValue = Math.round((matchingSkillsList.length / totalTargetSkills) * 100)
   }
   const skillsMeta: AtsSummaryJobFitMetaEntry = {
+    label: 'Skills alignment',
     value: skillsValue,
     candidate: totalTargetSkills ? `${matchingSkillsList.length}` : null,
     candidateLabel: 'Matched skills',
@@ -614,6 +631,7 @@ export function createSummaryFromApplication(
     experienceNote = 'No experience information detected in CV or job description.'
   }
   const experienceMeta: AtsSummaryJobFitMetaEntry = {
+    label: 'Experience alignment',
     value: experienceValue,
     candidate: formatYears(candidateExperienceYears),
     candidateLabel: 'CV',
@@ -643,6 +661,7 @@ export function createSummaryFromApplication(
     educationNote = 'No education information detected in CV or job description.'
   }
   const educationMeta: AtsSummaryJobFitMetaEntry = {
+    label: 'Education alignment',
     value: educationValue,
     candidate: candidateEducation ? formatEducationLevel(candidateEducation) : null,
     candidateLabel: 'CV',
@@ -674,6 +693,7 @@ export function createSummaryFromApplication(
     careerNote = 'No career level information detected in CV or job description.'
   }
   const careerMeta: AtsSummaryJobFitMetaEntry = {
+    label: 'Career level alignment',
     value: careerValue,
     candidate: candidateCareerDisplay,
     candidateLabel: 'CV',
@@ -1383,8 +1403,6 @@ export default function AtsAnalysisSummary({
             recommendations={recommendations}
             roleAlignment={jobFit?.roleAlignment ?? null}
           />
-
-          <BackendJobFitDebugPanel meta={data.jobFit?.rawBackendMeta} />
 
           {experience?.keywords && experience.keywords.length > 0 && (
             <div className="card p-6 space-y-4">

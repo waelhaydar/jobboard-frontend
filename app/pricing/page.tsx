@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import PhoenixFlamesPricing from '@components/PhoenixFlamesPricing';
 import PaymentForm from '@components/PaymentForm';
 import { Flame, ArrowLeft } from 'lucide-react';
@@ -18,34 +17,29 @@ interface PricingPackage {
   features: string[];
 }
 
-export default function EmployerPricingPage() {
+export default function PricingPage() {
   const [selectedPackage, setSelectedPackage] = useState<PricingPackage | null>(null);
   const [currentFlames, setCurrentFlames] = useState(0);
   const [showPayment, setShowPayment] = useState(false);
-  const { data: session, status } = useSession();
+  const [isEmployer, setIsEmployer] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
-    if (status === 'loading') return;
-
-    if (!session || session.user?.role !== 'employer') {
-      router.push('/auth/login');
-      return;
-    }
-
     // Fetch current phoenix flames count
     fetchCurrentFlames();
-  }, [session, status, router]);
+  }, []);
 
   const fetchCurrentFlames = async () => {
     try {
       const response = await fetch('/api/employer/flames');
+      setIsEmployer(response.ok);
       if (response.ok) {
         const data = await response.json();
         setCurrentFlames(data.phoenixFlames || 0);
       }
     } catch (error) {
       console.error('Failed to fetch flames:', error);
+      setIsEmployer(false);
     }
   };
 
@@ -85,7 +79,7 @@ export default function EmployerPricingPage() {
       }
     } catch (error) {
       console.error('Payment recording failed:', error);
-      alert('Payment was successful, but there was an issue updating your account. Please contact support.');
+      alert('Payment failed. Please try again.');
     }
   };
 
@@ -94,48 +88,38 @@ export default function EmployerPricingPage() {
     alert('Payment failed. Please try again.');
   };
 
-  if (status === 'loading') {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  if (!session || session.user?.role !== 'employer') {
-    return null; // Will redirect in useEffect
-  }
-
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="bg-card border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <Link
-                href="/employer"
-                className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Dashboard
-              </Link>
-              <div className="h-6 w-px bg-border"></div>
-              <div className="flex items-center gap-2">
-                <Flame className="w-5 h-5 text-orange-500" />
-                <span className="font-medium">Phoenix Flames Pricing</span>
+      {isEmployer && (
+        <div className="bg-card border-b border-border">
+          <div className="max-w-7xl mx-auto px-4 py-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <Link
+                  href="/employer"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Dashboard
+                </Link>
+                <div className="h-6 w-px bg-border"></div>
+                <div className="flex items-center gap-2">
+                  <Flame className="w-5 h-5 text-orange-500" />
+                  <span className="font-medium">Phoenix Flames Pricing</span>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-2">
-              <div className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-3 py-1 rounded-full text-sm">
-                <Flame className="w-4 h-4 text-orange-500" />
-                {currentFlames} Flames Available
+              <div className="flex items-center gap-2">
+                <div className="inline-flex items-center gap-2 bg-secondary text-secondary-foreground px-3 py-1 rounded-full text-sm">
+                  <Flame className="w-4 h-4 text-orange-500" />
+                  {currentFlames} Flames Available
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 py-8">

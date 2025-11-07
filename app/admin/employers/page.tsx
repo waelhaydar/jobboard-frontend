@@ -41,6 +41,7 @@ export default async function AdminEmployersPage() {
                   <th className="px-4 py-3 text-left font-semibold">Company</th>
                   <th className="px-4 py-3 text-left font-semibold">Industry</th>
                   <th className="px-4 py-3 text-left font-semibold">Email</th>
+                  <th className="px-4 py-3 text-left font-semibold">Phoenix Flames</th>
                   <th className="px-4 py-3 text-left font-semibold">Status</th>
                 </tr>
               </thead>
@@ -81,6 +82,7 @@ export default async function AdminEmployersPage() {
                       {employer.industry ?? '—'}
                     </td>
                     <td className="px-4 py-4 text-sm text-muted-foreground">{employer.email}</td>
+                    <td className="px-4 py-4 text-sm text-muted-foreground">{employer.phoenixFlames}</td>
                     <td className="px-4 py-4">
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getEntityFromToken } from '../../lib/auth'
 
@@ -8,6 +8,8 @@ export const dynamic = 'force-dynamic'
 export default async function EmployerLayout({ children }: { children: ReactNode }) {
   const token = cookies().get('token')?.value
   const entity = await getEntityFromToken(token)
+  const headersList = headers();
+  const pathname = headersList.get('x-invoke-path');
 
   if (!entity || (entity.type !== 'employer' && entity.type !== 'employer_pending')) {
     redirect('/auth/login')

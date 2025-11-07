@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { ApplicationStatus } from '@prisma/client'
 import { Calendar, Download, MapPin, Building, CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react'
 import EmployerPageHero from '../../../../../components/EmployerPageHero'
-import AtsAnalysisSummary, {
-  ATS_API_DEFAULT_BASE,
-  createSummaryFromApplication,
-  type ApplicationJobFitDetails,
-} from '../../../../../components/ats/AtsAnalysisSummary'
+import AtsAnalysisSummary, {ATS_API_DEFAULT_BASE, createSummaryFromApplication, type ApplicationJobFitDetails} from '../../../../../components/ats/AtsAnalysisSummary'
 
 interface ApplicationDetailClientPageProps {
   application: any
@@ -227,6 +223,8 @@ export default function ApplicationDetailClientPage({
         />
 
         <AtsAnalysisSummary data={summaryData} jobFitLoading={jobFitLoading} jobFitError={jobFitError} />
+
+        {/* Removed BackendJobFitDebugPanel usage */}
       </div>
     </div>
   )

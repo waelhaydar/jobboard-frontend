@@ -1,9 +1,26 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { Search, Download, Eye, Mail, Phone, Building, Users, CheckCircle, Clock, XCircle } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  Search,
+  Download,
+  Eye,
+  Mail,
+  Phone,
+  Building,
+  Users,
+  CheckCircle,
+  Clock,
+  XCircle,
+  CalendarDays,
+  Link2,
+  Copy,
+} from 'lucide-react'
 import Link from 'next/link'
 import EmployerPageHero from '../../../components/EmployerPageHero'
+import { InterviewSchedulerModal } from '@/components/employer/InterviewSchedulerModal'
+import { toast } from 'sonner'
+import type { InterviewRecord } from '../../../types/interview'
 
 // Types matching Prisma schema
 interface Job {
@@ -21,6 +38,8 @@ interface Candidate {
   mobileNumber: string | null
 }
 
+type Interview = InterviewRecord
+
 interface Application {
   id: number
   status: string
@@ -34,6 +53,7 @@ interface Application {
     title: string
   }
   candidate: Candidate | null
+  interview?: Interview | null
 }
 
 interface Employer {
@@ -77,6 +97,37 @@ const getStatusColor = (status: string) => {
   }
 }
 
+const isShortlistedStatus = (status: string) => {
+  const normalized = normaliseStatus(status)
+  return normalized === 'accepted' || normalized === 'approved'
+}
+
+const formatInterviewDate = (value: string) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date)
+}
+
+const meetingTypeBadge: Record<'TEAMS' | 'PHOENIX_CALL', string> = {
+  TEAMS: 'Teams link',
+  PHOENIX_CALL: 'Phoenix call',
+}
+
+const buildInterviewState = (applications: Application[]) => {
+  return applications.reduce<Record<number, Interview>>((acc, application) => {
+    if (application.interview) {
+      acc[application.id] = application.interview
+    }
+    return acc
+  }, {})
+}
+
 interface EmployerApplicationsPageProps {
   employer: Employer
   jobs: Job[]
@@ -84,10 +135,20 @@ interface EmployerApplicationsPageProps {
 }
 
 // Sub-components
-const ApplicationCard = ({ application, onView }: { application: Application, onView: (app: Application) => void }) => {
+interface ApplicationCardProps {
+  application: Application
+  interview?: Interview | null
+  canSchedule: boolean
+  onView: (app: Application) => void
+  onSchedule: (app: Application) => void
+  onCopyLink: (link: string) => void
+}
+
+const ApplicationCard = ({ application, interview, canSchedule, onView, onSchedule, onCopyLink }: ApplicationCardProps) => {
   const candidateName = application.candidate?.name || application.extractedName || 'Unknown Candidate'
   const candidateEmail = application.candidate?.email || application.extractedEmail || 'No email'
   const candidatePhone = application.candidate?.mobileNumber || application.extractedPhone || 'No phone'
+  const activeInterview = interview ?? null
 
   return (
     <div className="card p-6 transition-colors duration-200 hover:border-primary/40 hover:bg-primary/5">
@@ -127,7 +188,43 @@ const ApplicationCard = ({ application, onView }: { application: Application, on
         )}
       </div>
 
-      <div className="flex gap-2">
+      {activeInterview && (
+        <div className="mt-4 space-y-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 font-semibold text-foreground">
+              <CalendarDays className="h-4 w-4 text-primary" />
+              {formatInterviewDate(activeInterview.scheduledFor)}
+            </div>
+            <span className="badge border-primary/30 bg-white/50 text-xs uppercase tracking-wide text-primary">
+              {meetingTypeBadge[activeInterview.meetingType]}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:text-sm">
+            <Link2 className="h-4 w-4" />
+            <a
+              href={activeInterview.meetingLink}
+              target="_blank"
+              rel="noreferrer"
+              className="truncate font-medium text-primary hover:underline"
+            >
+              Join link
+            </a>
+            <button
+              type="button"
+              onClick={() => onCopyLink(activeInterview.meetingLink)}
+              className="btn btn-ghost btn-xs gap-1"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy
+            </button>
+          </div>
+          {activeInterview.agenda && (
+            <p className="text-xs leading-relaxed text-muted-foreground">{activeInterview.agenda}</p>
+          )}
+        </div>
+      )}
+
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <button
           onClick={() => onView(application)}
           className="btn btn-outline btn-sm flex-1"
@@ -135,9 +232,20 @@ const ApplicationCard = ({ application, onView }: { application: Application, on
           <Eye className="w-4 h-4" />
           View Details
         </button>
-        <button className="btn btn-outline btn-sm">
+        <button className="btn btn-outline btn-sm flex-1">
           <Mail className="w-4 h-4" />
+          Contact
         </button>
+        {canSchedule && (
+          <button
+            type="button"
+            onClick={() => onSchedule(application)}
+            className="btn btn-primary btn-sm flex-1"
+          >
+            <CalendarDays className="w-4 h-4" />
+            {activeInterview ? 'Reschedule' : 'Schedule Interview'}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -168,6 +276,51 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedJob, setSelectedJob] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [selectedApplication, setSelectedApplication] = useState<Application | null>(null)
+  const [scheduledInterviews, setScheduledInterviews] = useState<Record<number, Interview>>(() =>
+    buildInterviewState(applications)
+  )
+
+  const openScheduler = (application: Application) => {
+    if (!isShortlistedStatus(application.status)) {
+      toast.error('Only shortlisted candidates can be scheduled for interviews')
+      return
+    }
+    setSelectedApplication(application)
+  }
+
+  const closeScheduler = () => setSelectedApplication(null)
+
+  const handleInterviewSaved = (interview: Interview) => {
+    setScheduledInterviews((prev) => ({
+      ...prev,
+      [interview.applicationId]: interview,
+    }))
+  }
+
+  const handleCopyLink = async (link: string) => {
+    try {
+      if (!(navigator && navigator.clipboard)) {
+        throw new Error('Clipboard is not available')
+      }
+      await navigator.clipboard.writeText(link)
+      toast.success('Interview link copied')
+    } catch (error: any) {
+      toast.error(error.message || 'Unable to copy link')
+    }
+  }
+
+  useEffect(() => {
+    setScheduledInterviews((prev) => {
+      const next = { ...prev }
+      applications.forEach((application) => {
+        if (application.interview) {
+          next[application.id] = application.interview
+        }
+      })
+      return next
+    })
+  }, [applications])
 
   // Filter applications based on search, job, and status
   const filteredApplications = useMemo(() => {
@@ -197,6 +350,14 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
       const candidateName = encodeURIComponent(application.candidate?.name || application.extractedName || 'Unknown')
       window.location.href = `/employer/applications/${jobTitle}/${candidateName}`
   }
+
+  const modalInterview =
+    selectedApplication
+      ? scheduledInterviews[selectedApplication.id] ?? selectedApplication.interview ?? null
+      : null
+  const schedulerCandidateName =
+    selectedApplication?.candidate?.name || selectedApplication?.extractedName || 'Candidate'
+  const schedulerJobTitle = selectedApplication?.job.title || 'Role'
 
   return (
     <div className="space-y-8">
@@ -270,14 +431,21 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
       </div>
 
       {/* Applications Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-        {filteredApplications.map((application) => (
-          <ApplicationCard
-            key={application.id}
-            application={application}
-            onView={handleViewApplication}
-          />
-        ))}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+        {filteredApplications.map((application) => {
+          const interview = scheduledInterviews[application.id] ?? application.interview ?? null
+          return (
+            <ApplicationCard
+              key={application.id}
+              application={application}
+              interview={interview}
+              canSchedule={isShortlistedStatus(application.status)}
+              onView={handleViewApplication}
+              onSchedule={openScheduler}
+              onCopyLink={handleCopyLink}
+            />
+          )
+        })}
       </div>
 
       {/* Empty State */}
@@ -297,6 +465,16 @@ export default function EmployerApplicationsPage({ employer, jobs, applications 
           )}
         </div>
       )}
+
+      <InterviewSchedulerModal
+        open={Boolean(selectedApplication)}
+        applicationId={selectedApplication?.id ?? null}
+        candidateName={schedulerCandidateName}
+        jobTitle={schedulerJobTitle}
+        interview={modalInterview}
+        onClose={closeScheduler}
+        onSaved={handleInterviewSaved}
+      />
     </div>
   )
 }

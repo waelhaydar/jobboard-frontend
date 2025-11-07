@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { Prisma } from '@prisma/client'
 import { prisma } from '../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { AuthResult } from '../../../../lib/types'
@@ -25,7 +24,7 @@ export async function GET(req: Request) {
     const cursorParam = url.searchParams.get('cursor')
     const cursor = cursorParam ? Number(cursorParam) : undefined
 
-    const queryArgs: Prisma.NotificationFindManyArgs = {
+    const queryArgs: Parameters<typeof prisma.notification.findMany>[0] = {
       orderBy: { createdAt: 'desc' },
       take
     }

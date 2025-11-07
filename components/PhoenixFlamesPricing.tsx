@@ -26,9 +26,7 @@ const packages: PricingPackage[] = [
     features: [
       '5 Phoenix Flames',
       'Post 5 job listings',
-      '30 days validity',
-      'Basic support',
-      'Email notifications'
+
     ]
   },
   {
@@ -41,10 +39,6 @@ const packages: PricingPackage[] = [
     features: [
       '10 Phoenix Flames',
       'Post 10 job listings',
-      '60 days validity',
-      'Priority support',
-      'Featured listings',
-      'Analytics dashboard'
     ]
   },
   {
@@ -56,11 +50,6 @@ const packages: PricingPackage[] = [
     features: [
       '20 Phoenix Flames',
       'Post 20 job listings',
-      '90 days validity',
-      'Premium support',
-      'Top featured listings',
-      'Advanced analytics',
-      'Custom branding'
     ]
   },
   {
@@ -72,12 +61,6 @@ const packages: PricingPackage[] = [
     features: [
       '25 Phoenix Flames',
       'Post 25 job listings',
-      '120 days validity',
-      'Dedicated account manager',
-      'Premium featured listings',
-      'Full analytics suite',
-      'Custom branding',
-      'API access'
     ]
   }
 ];

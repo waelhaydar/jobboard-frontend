@@ -46,6 +46,8 @@ export default async function Home() {
     }),
   ])
 
+ 
+
   const normalizeJob = (job: (typeof jobs)[number]) => ({
     ...job,
     employer: job.employer

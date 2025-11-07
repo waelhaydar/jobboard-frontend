@@ -27,6 +27,7 @@ interface Employer {
   hrEmail?: string | null
   hrTitle?: string | null
   hrWhatsPhone?: string | null
+  phoenixFlames?: number
 }
 
 interface Job {
@@ -60,8 +61,8 @@ export default function EmployerProfileClient({
   approvalStatus?: string
   rejectionReason?: string | null
   rejectedAt?: string | null
+  phoenixFlames?: number
 }) {
-
   const [requiresCompletion, setRequiresCompletion] = useState(needsCompletion)
   const [isEditing, setIsEditing] = useState(needsCompletion)
   const [companyName, setCompanyName] = useState(employer?.companyName || '')
@@ -392,23 +393,32 @@ export default function EmployerProfileClient({
               )}
 
               {/* Stats */}
-              {employer?.jobs && employer.jobs.length > 0 && (
-                <div className="pt-4 border-t border-border">
-                  <h4 className="font-semibold text-foreground mb-3">Company Stats</h4>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="text-center p-3 bg-muted rounded-lg">
-                      <div className="text-2xl font-bold text-foreground">{employer.jobs.length}</div>
-                      <div className="text-sm text-muted-foreground">Active Jobs</div>
-                    </div>
-                    <div className="text-center p-3 bg-muted rounded-lg">
-                      <div className="text-2xl font-bold text-foreground">
-                        {employer.jobs.reduce((acc, job) => acc + (job._count?.applications || 0), 0)}
-                      </div>
-                      <div className="text-sm text-muted-foreground">Total Applications</div>
-                    </div>
+              <div className="pt-4 border-t border-border">
+                <h4 className="font-semibold text-foreground mb-3">Company Stats</h4>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="text-center p-3 bg-muted rounded-lg">
+                    <div className="text-2xl font-bold text-foreground">{employer.jobs?.length || 0}</div>
+                    <div className="text-sm text-muted-foreground">Active Jobs</div>
                   </div>
+                  <div className="text-center p-3 bg-muted rounded-lg">
+                    <div className="text-2xl font-bold text-foreground">
+                      {(employer.jobs || []).reduce((acc, job) => acc + (job._count?.applications || 0), 0)}
+                    </div>
+                    <div className="text-sm text-muted-foreground">Total Applications</div>
+                  </div>
+                  <div className="text-center p-3 bg-muted rounded-lg">
+                    <div className="text-2xl font-bold text-foreground">{employer.phoenixFlames}</div>
+                    <div className="text-sm text-muted-foreground">Phoenix Flames</div>
+                  </div>
+                  {employer.phoenixFlames === 0 && (
+                    <div className="text-center p-3 bg-red-100 text-red-700 rounded-lg col-span-2">
+                      <p className="font-semibold">Out of Flames!</p>
+                      <p className="text-sm">Purchase more to post new jobs.</p>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+
             </div>
           </div>
         </div>

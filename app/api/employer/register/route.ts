@@ -26,6 +26,7 @@ export async function POST(req: Request){
         email,
         password: hashed,
         type: EmployerType[normalizedType],
+        phoenixFlames: 5, // Grant 5 free flames on signup
       }
     })
     await prisma.notification.createMany({

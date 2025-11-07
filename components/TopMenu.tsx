@@ -1,13 +1,13 @@
 'use client'
 
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { Menu, X } from 'lucide-react'
 import { useApplicationForm } from './ApplicationFormContext'
 import { NavigationItem } from './NavigationItem'
 import { MENU_ITEMS, UserType } from '../app/constants/menuConfig'
-import { FaPhoenixFramework } from 'react-icons/fa'
+import { FaPhoenixFramework, FaFire } from 'react-icons/fa'
 
 const NotificationPoller = dynamic(() => import('./NotificationPoller'), { ssr: false })
 
@@ -20,6 +20,7 @@ interface TopMenuProps {
   isInApplicationForm?: boolean
   isPending?: boolean
   isSolid?: boolean
+  phoenixFlames?: number
 }
 
 const TopMenu: React.FC<TopMenuProps> = ({
@@ -31,11 +32,21 @@ const TopMenu: React.FC<TopMenuProps> = ({
   isInApplicationForm = false,
   isPending = false,
   isSolid = false,
+  phoenixFlames,
 }) => {
   const router = useRouter()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isScrolled, setIsScrolled] = useState(false)
   const { showAccessDenied } = useApplicationForm()
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50)
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
   const variant: 'default' | 'application' | 'pending' =
     userType === 'candidate' && isInApplicationForm
       ? 'application'
@@ -97,20 +108,26 @@ const TopMenu: React.FC<TopMenuProps> = ({
     return (
       <div className="max-w-7xl mx-auto w-full flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4">
         <div className="inline-flex items-center gap-2 text-2xl font-semibold text-foreground">
-          <FaPhoenixFramework className="h-8 w-8 text-primary" aria-hidden="true" />
-          <span>PhoenixHired</span>
+          <FaPhoenixFramework className="h-10 w-10 text-primary" aria-hidden="true" />
+          <span className='tracking-wide'>PhoenixHired</span>
         </div>
         <div className="flex items-center gap-4">
-          {variant === 'pending' && (
-            <span className="text-sm font-medium px-3 py-1.5 rounded-full bg-warning/10 text-warning border border-warning/20">
-              Complete Registration Required
-            </span>
-          )}
-          <NotificationPoller />
-          <button onClick={handleLogout} disabled={isLoggingOut} className="btn btn-md btn-destructive w-full">
-            {isLoggingOut ? 'Logging out...' : 'Logout'}
-          </button>
-        </div>
+        {variant === 'pending' && (
+          <span className="text-sm font-medium px-3 py-1.5 rounded-full bg-warning/10 text-warning border border-warning/20">
+            Complete Registration Required
+          </span>
+        )}
+        {userType === 'employer' && typeof phoenixFlames === 'number' && (
+          <div className="flex items-center gap-1 text-orange-500">
+            <FaFire className="h-5 w-5" />
+            <span className="font-semibold">{phoenixFlames}</span>
+          </div>
+        )}
+        <NotificationPoller />
+        <button onClick={handleLogout} disabled={isLoggingOut} className="btn btn-md btn-destructive w-full">
+          {isLoggingOut ? 'Logging out...' : 'Logout'}
+        </button>
+      </div>
       </div>
     )
   }
@@ -118,7 +135,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
   return (
     <>
       <div
-        className="relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4 z-50"
+        className={`relative max-w-7xl mx-auto w-full top-0 left-0 right-0 transition-all duration-500 flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4 z-50`}
       >
         {/* Navigation Items - Desktop */}
         <div className="hidden md:flex items-center gap-6">
@@ -131,8 +148,8 @@ const TopMenu: React.FC<TopMenuProps> = ({
               onAccessDenied={showAccessDenied}
               icon={
                 item.isLogo ? (
-                  <span className="inline-flex items-center gap-2">
-                    <FaPhoenixFramework className="h-8 w-8 text-primary" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1">
+                     <FaPhoenixFramework className="h-10 w-10 text-primary" aria-hidden="true" />
                   </span>
                 ) : undefined
               }
@@ -154,28 +171,34 @@ const TopMenu: React.FC<TopMenuProps> = ({
 
         {/* User Actions */}
         <div className="flex items-center gap-4">
-          {isSignedIn ? (
-            <>
-              <NotificationPoller />
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                className="btn btn-md btn-destructive w-full"
-              >
-                {isLoggingOut ? 'Logging out...' : 'Logout'}
-              </button>
-            </>
-          ) : (
+        {isSignedIn ? (
+          <>
+            {userType === 'employer' && typeof phoenixFlames === 'number' && (
+              <div className="flex items-center gap-1 text-orange-500">
+                <FaFire className="h-5 w-5" />
+                <span className="font-semibold">{phoenixFlames}</span>
+              </div>
+            )}
+            <NotificationPoller />
             <button
               type="button"
-              onClick={() => onOpenModal()}
-              className="btn btn-md btn-primary w-full"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="btn btn-md btn-destructive w-full"
             >
-              Sign In
+              {isLoggingOut ? 'Logging out...' : 'Logout'}
             </button>
-          )}
-        </div>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onOpenModal()}
+            className="btn btn-md btn-primary w-full"
+          >
+            Sign In
+          </button>
+        )}
+      </div>
       </div>
 
       {/* Mobile Menu Overlay */}

@@ -12,6 +12,7 @@ interface HeaderProps {
   userType: UserType
   employerApproved: boolean | null
   isPending?: boolean
+  phoenixFlames?: number
 }
 
 export default function Header({
@@ -19,6 +20,7 @@ export default function Header({
   userType,
   employerApproved,
   isPending = false,
+  phoenixFlames,
 }: HeaderProps) {
   const { openModal } = useAuthModal()
   const pathname = usePathname()
@@ -63,15 +65,16 @@ export default function Header({
       {/* Removed isLoading check as it's no longer relevant */}
 
       <TopMenu
-        isSignedIn={isSignedIn}
-        userType={userType}
-        employerApproved={employerApproved}
-        onOpenModal={openModal}
-        isFixed={false}
-        isInApplicationForm={isInApplicationForm}
-        isPending={isPending}
-        isSolid={isHome ? scrolled : true}
-      />
+          isSignedIn={isSignedIn}
+          userType={userType}
+          employerApproved={employerApproved}
+          onOpenModal={openModal}
+          isFixed={false}
+          isInApplicationForm={isInApplicationForm}
+          isPending={isPending}
+          isSolid={isHome ? scrolled : true}
+          phoenixFlames={phoenixFlames}
+        />
     </header>
   )
 }

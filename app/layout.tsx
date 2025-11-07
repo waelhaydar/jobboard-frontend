@@ -12,6 +12,7 @@ import Footer from '../components/Footer'
 import GlobalLoadingBar from '../components/GlobalLoadingBar'
 import { getServerAuthContext } from '../lib/serverAuth'
 import PhoenixImage from '../components/PhoenixImage'
+import { getEmployer } from '../lib/employer'
 
 export const dynamic = 'force-dynamic'
 
@@ -76,6 +77,12 @@ export const viewport: Viewport = {
 // --- Root Layout ---
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const { isSignedIn, userType, employerApproved, isPending } = await getServerAuthContext()
+  let phoenixFlames: number | undefined
+
+  if (isSignedIn && userType === 'employer') {
+    const employer = await getEmployer()
+    phoenixFlames = employer?.phoenixFlames
+  }
 
   return (
 
@@ -102,6 +109,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   userType={userType}
                   employerApproved={employerApproved}
                   isPending={isPending}
+                  phoenixFlames={phoenixFlames}
                 />
 
                 {/* Main Content - NO padding here, let the header handle it */}

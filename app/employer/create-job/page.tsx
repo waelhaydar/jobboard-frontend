@@ -20,7 +20,13 @@ export default async function CreateJobPage() {
     }
 
     const employer = await prisma.employer.findUnique({
-      where: { id: entity.employer.id }
+      where: { id: entity.employer.id },
+      select: {
+        id: true,
+        type: true,
+        approved: true,
+        phoenixFlames: true,
+      },
     })
 
     if (!employer) {
@@ -43,7 +49,7 @@ export default async function CreateJobPage() {
           subtitle="Fill out the form below to publish a new opportunity for candidates."
         />
 
-        <JobPostForm employerId={employer.id} employerType={employer.type} />
+        <JobPostForm employerId={employer.id} employerType={employer.type} phoenixFlames={employer.phoenixFlames} />
       </div>
     )
   } catch (error) {

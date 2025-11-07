@@ -3,6 +3,7 @@
 export const dynamic = 'force-dynamic'
 
 import { useEffect, useState } from 'react'
+import PhoenixFlamesData from '../../../components/PhoenixFlamesData'
 
 interface Application {
   id: string
@@ -124,6 +125,8 @@ export default function DataPage() {
           </table>
         </div>
       </section>
+
+      <PhoenixFlamesData />
     </div>
   )
 }

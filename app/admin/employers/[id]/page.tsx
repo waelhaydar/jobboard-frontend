@@ -4,6 +4,7 @@ import AdminSidebar from '../../../../components/AdminSidebar'
 import { getEntityFromToken } from '../../../../lib/auth'
 import { prisma } from '../../../../lib/prismaClient'
 import { cookies } from 'next/headers'
+import PhoenixFlamesManager from '../../../../components/PhoenixFlamesManager'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,6 +47,7 @@ export default async function AdminEmployerDetailPage({
 
   const stats = [
     { label: 'Status', value: employer.approved ? 'Approved' : 'Pending approval' },
+    { label: 'Phoenix Flames', value: employer.phoenixFlames.toString() },
     { label: 'Industry', value: employer.industry ?? 'Not provided' },
     { label: 'Company size', value: employer.companySize ?? 'Not provided' },
     { label: 'Jobs posted', value: employer.jobs.length.toString() },
@@ -151,6 +153,13 @@ export default async function AdminEmployerDetailPage({
               </p>
             </div>
           )}
+        </section>
+
+        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+          <h2 className="text-xl font-semibold text-foreground mb-4">Phoenix Flames Management</h2>
+          <div className="flex items-center gap-4">
+            <PhoenixFlamesManager employerId={employer.id} currentFlames={employer.phoenixFlames} />
+          </div>
         </section>
 
         <section className="rounded-xl border border-border bg-card p-6 shadow-sm">

@@ -29,6 +29,7 @@
 "@components/*": ["./components/*"],
 "@/lib/*": ["./lib/*"],
 "@/components/*": ["./components/*"],
+"@/types/*": ["./types/*"],
 "*": ["./*"] // Optional catch-all replacement for baseUrl
 },
     "target": "ES2017"

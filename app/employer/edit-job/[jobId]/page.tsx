@@ -21,6 +21,21 @@ export default async function EditJobPage({ params }: EditJobPageProps) {
     redirect('/employer/join?status=pending')
   }
 
+  const employer = await prisma.employer.findUnique({
+    where: { id: entity.employer.id },
+    select: {
+      id: true,
+      type: true,
+      approved: true,
+      phoenixFlames: true,
+    },
+  })
+
+  if (!employer) {
+    console.error('Employer not found in database')
+    redirect('/auth/login')
+  }
+
   const job = await prisma.job.findUnique({
     where: { id: params.jobId },
   })
@@ -41,7 +56,7 @@ export default async function EditJobPage({ params }: EditJobPageProps) {
         subtitle={`Update details for ${job.title}`}
       />
 
-      <JobPostForm employerId={job.employerId} job={job} employerType={entity.employer.type} />
+      <JobPostForm employerId={job.employerId} job={job} employerType={entity.employer.type} phoenixFlames={employer.phoenixFlames} />
     </div>
   )
 }

@@ -43,6 +43,7 @@ export default async function EmployerProfile() {
       hrEmail: true,
       hrTitle: true,
       hrWhatsPhone: true,
+      phoenixFlames: true,
     }
   })
 
@@ -95,6 +96,8 @@ export default async function EmployerProfile() {
 
   const awaitingApproval = employer.approvalStatus !== 'approved'
 
+  console.log('Employer Approval Status:', employer.approvalStatus, 'Approved:', employer.approved)
+
   return (
     <div className="container mx-auto px-4 py-8">
       <EmployerProfileClient
@@ -104,6 +107,7 @@ export default async function EmployerProfile() {
         approvalStatus={employer.approvalStatus}
         rejectionReason={employer.rejectionReason}
         rejectedAt={employer.rejectedAt ? employer.rejectedAt.toISOString() : null}
+        phoenixFlames={employer.phoenixFlames}
       />
     </div>
   )

@@ -46,6 +46,7 @@ interface JobPostFormProps {
   job?: Job;
   onSuccess?: () => void;
   onCancel?: () => void;
+  phoenixFlames: number;
 }
 
 const EDUCATION_LABELS: Record<string, string> = {
@@ -72,7 +73,7 @@ const formatRequiredYears = (value: string) => {
   return `${years} year${years === 1 ? '' : 's'}`
 }
 
-export default function JobPostForm({ employerId, employerType, job, onSuccess }: JobPostFormProps) {
+export default function JobPostForm({ employerId, employerType, job, onSuccess, phoenixFlames }: JobPostFormProps) {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [formData, setFormData] = useState({
@@ -255,6 +256,10 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess }
   }
 
   const handleSubmit = async () => {
+    if (job === undefined && phoenixFlames <= 0) {
+      setMessage('You have no Phoenix Flames left to post a new job. Please purchase more to continue.');
+      return;
+    }
     setIsSubmitting(true)
     try {
       const descriptionParts = []

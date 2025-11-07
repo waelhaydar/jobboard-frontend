@@ -1,8 +1,7 @@
 // components/Footer.tsx
 'use client'
 
-import { FaFacebook, FaLinkedin, FaInstagram, FaGithub } from 'react-icons/fa'
-import { BsTwitterX } from 'react-icons/bs'
+
 import Link from 'next/link'
 import { FaPhoenixFramework } from 'react-icons/fa'
 
@@ -19,7 +18,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
         {/* GRID */}
-    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-8">
+    <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-8">
 
           {/* Brand */}
           <div className="col-span-2 sm:col-span-2 lg:col-span-2">
@@ -28,26 +27,30 @@ export default function Footer() {
               <span className="text-2xl font-semibold tracking-wide text-foreground">PhoenixHired</span>
             </div>
             <p className="text-muted-foreground mb-6 max-w-md">
-              Empowering teams to hire smarter and helping candidates land their next opportunity across the globe.
+              Empowering teams to hire smarter and helping Lebanese candidates land their next opportunity across the world.
             </p>
+          </div>
 
-            <div className="flex space-x-4">
-              {[ 
-                { Icon: FaFacebook, color: 'hover:text-primary' },
-                { Icon: BsTwitterX, color: 'hover:text-secondary' },
-                { Icon: FaLinkedin, color: 'hover:text-accent' },
-                { Icon: FaInstagram, color: 'hover:text-primary' },
-                { Icon: FaGithub, color: 'hover:text-secondary' }
-              ].map(({ Icon, color }, index) => (
-                <a
-                  key={index}
-                  href="#"
-                  className={`w-10 h-10 bg-muted rounded-lg flex items-center justify-center text-muted-foreground ${color} hover:scale-110 transition-all duration-300`}
-                >
-                  <Icon size={18} />
-                </a>
+          {/* Company */}
+          <div>
+            <h4 className="text-foreground font-semibold mb-4">Company</h4>
+            <ul className="space-y-1">
+              {[
+                { label: 'Privacy Policy', href: '/privacy-policy' },
+                { label: 'Terms & Conditions', href: '/terms' },
+                { label: 'Cookie Policy', href: '/cookie-policy' },
+                { label: 'Refund & Payment Policy', href: '/refund-policy' }
+              ].map(({ label, href }) => (
+                <li key={label}>
+                  <Link 
+                    href={href} 
+                    className="text-muted-foreground hover:text-secondary transition-colors duration-200"
+                  >
+                    {label}
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
           {/* For Job Seekers */}
@@ -71,13 +74,18 @@ export default function Footer() {
           <div>
             <h4 className="text-foreground font-semibold mb-4">For Employers</h4>
             <ul className="space-y-1">
-              {['Post a Job', 'Browse Candidates', 'Pricing', 'Resources'].map((link) => (
-                <li key={link}>
+              {[
+                { label: 'Post a Job', href: '/post-a-job' },
+                { label: 'Browse Candidates', href: '/browse-candidates' },
+                { label: 'Pricing', href: '/pricing' },
+                { label: 'Resources', href: '/resources' }
+              ].map(({ label, href }) => (
+                <li key={label}>
                   <Link 
-                    href={`/${link.toLowerCase().replace(' ', '-')}`} 
+                    href={href} 
                     className="text-muted-foreground hover:text-secondary transition-colors duration-200"
                   >
-                    {link}
+                    {label}
                   </Link>
                 </li>
               ))}
@@ -89,7 +97,7 @@ export default function Footer() {
         {/* Bottom */}
         <div className="border-t border-border mt-8 pt-8 text-center">
           <p className="text-muted-foreground text-sm">
-            © {new Date().getFullYear()} PhoenixHired. All rights reserved. Built with modern technology.
+            © {new Date().getFullYear()} PhoenixHired. All rights reserved.
           </p>
         </div>
 
