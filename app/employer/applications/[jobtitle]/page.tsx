@@ -58,6 +58,7 @@ export default async function JobApplicationsPage({
           location: true,
         },
       },
+      interview: true,
     },
     orderBy: {
       score: 'desc',
@@ -68,6 +69,14 @@ export default async function JobApplicationsPage({
   const transformedApplications = applications.map(app => ({
     ...app,
     createdAt: app.createdAt.toISOString(),
+    interview: app.interview
+      ? {
+          ...app.interview,
+          scheduledFor: app.interview.scheduledFor.toISOString(),
+          createdAt: app.interview.createdAt.toISOString(),
+          updatedAt: app.interview.updatedAt.toISOString(),
+        }
+      : null,
   }))
 
   return (

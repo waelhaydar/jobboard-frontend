@@ -17,14 +17,19 @@ import {
   Square,
   Briefcase,
   Calendar,
+  CalendarDays,
   GraduationCap,
   Target,
   Star,
   Heart,
   Code,
+  Link2,
+  Copy,
 } from 'lucide-react'
 import { ApplicationStatus } from '@prisma/client'
 import EmployerPageHero from '../../../../components/EmployerPageHero'
+import { toast } from 'sonner'
+import type { InterviewRecord } from '@/types/interview'
 
 interface Application {
   id: number
@@ -53,6 +58,7 @@ interface Application {
     title: string
     location: string
   }
+  interview?: InterviewRecord | null
 }
 
 interface Job {
@@ -113,6 +119,23 @@ const formatStatusLabel = (status: ApplicationStatus) => {
     return 'Shortlisted'
   }
   return status.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
+}
+
+const meetingTypeBadge: Record<'TEAMS' | 'PHOENIX_CALL', string> = {
+  TEAMS: 'Teams link',
+  PHOENIX_CALL: 'Phoenix call',
+}
+
+const formatInterviewDate = (value: string) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date)
 }
 
 const EDUCATION_LABELS: Record<string, string> = {
@@ -194,6 +217,18 @@ export default function JobApplicationsClientPage({ applications, job, employer 
     [applications, selected]
   )
 
+  const handleCopyLink = async (link: string) => {
+    try {
+      if (!navigator.clipboard) {
+        throw new Error('Clipboard not available')
+      }
+      await navigator.clipboard.writeText(link)
+      toast.success('Interview link copied')
+    } catch (error: any) {
+      toast.error(error.message || 'Unable to copy link')
+    }
+  }
+
   return (
     <div className="space-y-6">
       <EmployerPageHero
@@ -269,6 +304,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
           const topKeywords = parseSkills(application.topKeywords)
           const isSelected = selected.includes(application.id)
           const selectionDisabled = !isSelected && selected.length >= maxSelections
+          const interview = application.interview ?? null
 
           return (
             <div
@@ -311,6 +347,42 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                     </span>
                   </div>
                 </div>
+
+                {interview && (
+                  <div className="space-y-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 font-semibold text-foreground">
+                        <CalendarDays className="h-4 w-4 text-primary" />
+                        {formatInterviewDate(interview.scheduledFor)}
+                      </div>
+                      <span className="badge border-primary/30 bg-white/50 text-xs uppercase tracking-wide text-primary">
+                        {meetingTypeBadge[interview.meetingType]}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:text-sm">
+                      <Link2 className="h-4 w-4" />
+                      <a
+                        href={interview.meetingLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="truncate font-medium text-primary hover:underline"
+                      >
+                        Join link
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyLink(interview.meetingLink)}
+                        className="btn btn-ghost btn-xs gap-1"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </button>
+                    </div>
+                    {interview.agenda && (
+                      <p className="text-xs leading-relaxed text-muted-foreground">{interview.agenda}</p>
+                    )}
+                  </div>
+                )}
 
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
