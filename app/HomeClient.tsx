@@ -10,6 +10,7 @@ import { NewsSection } from '../components/home/NewsSection'
 import { LatestJobsSection } from '../components/home/LatestJobsSection'
 import { CategoriesSection } from '../components/home/CategoriesSection'
 import { EmployerCTASection } from '../components/home/EmployerCTASection'
+import { EmployerShowcaseSection } from '../components/home/EmployerShowcaseSection'
 
 interface HomeClientProps {
   jobs: any[]
@@ -29,6 +30,12 @@ interface HomeClientProps {
     count: number
     jobs: any[]
   }>
+  featuredEmployers?: Array<{
+    id: number
+    companyName: string
+    imageUrl: string | null
+    website?: string | null
+  }>
 }
 
 export default function HomeClient({
@@ -40,6 +47,7 @@ export default function HomeClient({
   isSignedIn = false,
   paidAds = [],
   jobsByCategory = [],
+  featuredEmployers = [],
 }: HomeClientProps) {
   const [isJoinEmployerModalOpen, setIsJoinEmployerModalOpen] = useState(false)
   const prefersReducedMotion = useReducedMotion()
@@ -142,6 +150,8 @@ export default function HomeClient({
           isEmployer={isEmployer}
           onOpenJoinEmployerModal={() => setIsJoinEmployerModalOpen(true)}
         />
+
+        <EmployerShowcaseSection employers={featuredEmployers} />
       </div>
 
       {isJoinEmployerModalOpen && (

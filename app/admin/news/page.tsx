@@ -342,7 +342,7 @@ export default function AdminNewsPage() {
           </div>
         )}
 
-        <section className="mb-8 rounded-xl border border-border bg-card p-6 shadow-sm">
+        <section className="mb-8 rounded-xl border border-border bg-card/80 p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground mb-4">
             {isEditing ? 'Edit news item' : 'Publish new news item'}
           </h2>
@@ -528,7 +528,7 @@ export default function AdminNewsPage() {
           </form>
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-foreground">Existing news items</h2>
             <span className="text-xs text-muted-foreground">
@@ -554,7 +554,7 @@ export default function AdminNewsPage() {
                     <th className="px-6 py-3 text-right font-semibold">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border bg-card">
+                <tbody className="divide-y divide-border bg-card/80">
                   {newsItems.map((item) => (
                     <tr key={item.id} className="hover:bg-muted/60 transition-colors">
                       <td className="px-6 py-4 text-sm font-medium text-foreground">{item.title}</td>

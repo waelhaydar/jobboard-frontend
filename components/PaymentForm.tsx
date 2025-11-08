@@ -71,7 +71,7 @@ export default function PaymentForm({ onSuccess, onError }: PaymentFormProps) {
   };
 
   return (
-    <div className="w-full max-w-md mx-auto bg-card border border-border rounded-xl shadow-lg p-6">
+    <div className="w-full max-w-md mx-auto bg-card/80 border border-border rounded-xl shadow-lg p-6">
       <div className="text-center mb-6">
         <h2 className="text-2xl font-bold text-foreground">Create Payment Request</h2>
         <p className="text-muted-foreground mt-2">Fill in the details to create a payment request</p>

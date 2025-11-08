@@ -147,7 +147,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
               What happens next?
             </h2>
             <div className="grid md:grid-cols-3 gap-4 text-sm">
-              <div className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border">
+              <div className="flex items-start gap-3 p-3 bg-card/80 rounded-lg border border-border">
                 <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
                   <User className="w-4 h-4 text-primary" />
                 </div>
@@ -156,7 +156,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
                   <div className="text-muted-foreground">We'll review your profile and experience</div>
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border">
+              <div className="flex items-start gap-3 p-3 bg-card/80 rounded-lg border border-border">
                 <div className="w-8 h-8 bg-secondary/10 rounded-full flex items-center justify-center flex-shrink-0">
                   <FileText className="w-4 h-4 text-secondary" />
                 </div>
@@ -165,7 +165,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
                   <div className="text-muted-foreground">Our team will carefully review your application</div>
                 </div>
               </div>
-              <div className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border">
+              <div className="flex items-start gap-3 p-3 bg-card/80 rounded-lg border border-border">
                 <div className="w-8 h-8 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
                   <Bell className="w-4 h-4 text-accent" />
                 </div>

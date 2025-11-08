@@ -92,7 +92,7 @@ export default function ResetPassword() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
-      <div className="w-full max-w-md p-8 space-y-6 bg-card rounded-lg shadow-lg border border-border">
+      <div className="w-full max-w-md p-8 space-y-6 bg-card/80 rounded-lg shadow-lg border border-border">
         <h2 className="text-2xl font-bold text-center text-foreground">Reset Password</h2>
         {error ? (
           <p className="text-destructive text-center">{error}</p>

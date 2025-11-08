@@ -99,7 +99,7 @@ export default function JobSearch({ jobs, sidebar }: JobSearchProps) {
 
       {/* Search */}
       <div className="relative max-w-7xl mx-auto">
-        <div className="bg-card border border-border rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-end">
+        <div className="bg-card/80 border border-border rounded-xl p-4 flex flex-col sm:flex-row gap-4 items-end">
           <div className="relative flex-1 w-full">
             <Search className={`absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 ${query ? 'text-primary' : 'text-muted-foreground'}`} />
             <input
@@ -120,7 +120,7 @@ export default function JobSearch({ jobs, sidebar }: JobSearchProps) {
         <div className="flex-1 space-y-6">
 
           {/* Category Pills */}
-          <div className="bg-card border border-border rounded-xl p-6">
+          <div className="bg-card/80 border border-border rounded-xl p-6">
             <div className="flex gap-2 mb-6 border-b border-border pb-2 overflow-x-auto">
 
               {/* All Jobs */}

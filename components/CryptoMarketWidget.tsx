@@ -54,7 +54,7 @@ export default function CryptoMarketWidget() {
 
   if (loading) {
     return (
-      <div className="p-4 bg-card border border-border rounded-lg">
+      <div className="p-4 bg-card/80 border border-border rounded-lg">
         <div className="flex space-x-4 overflow-hidden">
           {Array.from({ length: 5 }).map((_, index) => (
             <div key={index} className="flex-shrink-0 bg-muted rounded-lg p-3 animate-pulse">
@@ -78,7 +78,7 @@ export default function CryptoMarketWidget() {
   }
 
   return (
-    <div className="p-4 bg-card border border-border rounded-lg overflow-hidden">
+    <div className="p-4 bg-card/80 border border-border rounded-lg overflow-hidden">
       <div className="flex space-x-6 whitespace-nowrap animate-[marquee_30s_linear_infinite]">
         {cryptoData.map((crypto) => {
           const isPositive = crypto.price_change_percentage_24h >= 0

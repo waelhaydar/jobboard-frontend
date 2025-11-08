@@ -70,7 +70,7 @@ export function isBackgroundDark(backgroundColor: string): boolean {
     backgroundColor = tailwindColorMap[colorMatch[1]];
   }
 
-  // Handle rgba colors and Tailwind opacity modifiers (like bg-white/30)
+  // Handle rgba colors and Tailwind opacity modifiers (like bg-card/80/30)
   if (backgroundColor.includes('rgba') || backgroundColor.includes('/')) {
     // For semi-transparent colors, we need to consider the backdrop
     // Extract the base color and assume white backdrop for overlays

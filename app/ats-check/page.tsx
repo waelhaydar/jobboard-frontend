@@ -47,7 +47,7 @@ export default function AtsCheckPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
         <AtsCheckClient />
 
-        <section className="rounded-3xl border border-border bg-card shadow-sm">
+        <section className="rounded-3xl border border-border bg-card/80 shadow-sm">
           <div className="px-4 sm:px-6 lg:px-10 py-10">
             <GoogleAdSlot slot="7106561910" />
           </div>
@@ -76,7 +76,7 @@ export default function AtsCheckPage() {
                     'Keep your story compelling and easy to skim once a recruiter reads it. Blend metrics with impact statements.',
                 },
               ].map(({ icon: Icon, title, description }) => (
-                <div key={title} className="rounded-2xl border border-border bg-card p-8 shadow-sm space-y-4">
+                <div key={title} className="rounded-2xl border border-border bg-card/80 p-8 shadow-sm space-y-4">
                   <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </div>

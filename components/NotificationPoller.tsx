@@ -132,7 +132,7 @@ export default function NotificationPoller(){
         <div
           role="menu"
           aria-label="Notifications"
-          className="absolute right-0 mt-2 w-80 bg-card border border-border rounded-lg shadow-lg z-50 max-h-96 flex flex-col overflow-hidden"
+          className="absolute right-0 mt-2 w-80 bg-card/80 border border-border rounded-lg shadow-lg z-50 max-h-96 flex flex-col overflow-hidden"
         >
           <div className="p-4 border-b border-border">
             <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
@@ -150,7 +150,7 @@ export default function NotificationPoller(){
                 const baseClasses =
                   'block border-b border-border transition-colors duration-200 focus:outline-none p-4'
                 const stateClasses = notification.read
-                  ? 'bg-card hover:bg-muted'
+                  ? 'bg-card/80 hover:bg-muted'
                   : 'bg-primary/10 hover:bg-primary/20 border-l-4 border-l-primary shadow-sm'
                 const containerClasses = `${baseClasses} ${stateClasses}`
 

@@ -18,7 +18,7 @@ const NAV_ITEMS = [
 
 export default function AdminSidebar({ currentPath = '/admin' }: AdminSidebarProps) {
   return (
-    <aside className="w-full lg:w-64 bg-card border-b border-border lg:border-b-0 lg:border-r">
+    <aside className="w-full lg:w-64 bg-card/80 border-b border-border lg:border-b-0 lg:border-r">
       <div className="p-4 space-y-4 lg:sticky lg:top-0 lg:min-h-screen">
         <div>
           <h2 className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">

@@ -36,7 +36,7 @@ export default function PreloaderDemo() {
   }
 
   return (
-    <div className="bg-card text-card-foreground p-6 rounded-lg shadow-lg">
+    <div className="bg-card/80 text-card-foreground p-6 rounded-lg shadow-lg">
       <h3 className="text-lg font-semibold mb-4 text-foreground">Preloader Demo</h3>
       <p className="text-muted-foreground mb-4">
         Click the buttons below to see the preloader in action:

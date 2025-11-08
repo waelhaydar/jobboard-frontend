@@ -103,7 +103,7 @@ export default function HeroSection({
             <div className="text-left lg:max-w-3xl space-y-8 py-4 sm:py-8 lg:py-4 xl:py-0">
 
               {/* 🟢 Main Heading */}
-              <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight"> 
+              <h1 className="text-5xl uncialantiquaregular md:text-7xl lg:text-8xl font-bold leading-tight"> 
               <span className="text-foreground"> Find Your <br />  </span> 
               <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Dream Job </span>
               </h1>

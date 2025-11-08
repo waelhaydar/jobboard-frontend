@@ -23,7 +23,7 @@ export default function LoadingSpinner({ size = 'md', text, className = '' }: Lo
 
 export function LoadingCard({ className = '' }: { className?: string }) {
   return (
-    <div className={`bg-card border border-border rounded-xl p-6 ${className}`}>
+    <div className={`bg-card/80 border border-border rounded-xl p-6 ${className}`}>
       <div className="space-y-4">
         <div className="h-6 bg-muted rounded w-3/4"></div>
         <div className="h-4 bg-muted rounded w-1/2"></div>

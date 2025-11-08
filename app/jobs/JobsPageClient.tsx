@@ -159,7 +159,7 @@ export default function JobsPageClient({ jobs = [], jobsByCategory = [], stats =
           <div className="-mt-8 mb-12">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
               {safeStats.map((stat, index) => (
-                <div key={index} className="bg-card border border-border rounded-2xl p-6 text-center shadow-sm">
+                <div key={index} className="bg-card/80 border border-border rounded-2xl p-6 text-center shadow-sm">
                   <div className="flex justify-center mb-3">
                     <div className="bg-primary/10 p-3 rounded-2xl">
                       {getIconComponent(stat.icon)}

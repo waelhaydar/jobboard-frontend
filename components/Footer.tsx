@@ -98,6 +98,8 @@ export default function Footer() {
         <div className="border-t border-border mt-8 pt-8 text-center">
           <p className="text-muted-foreground text-sm">
             © {new Date().getFullYear()} PhoenixHired. All rights reserved.
+            <span className="ml-2 NotoSansPhoenician text-accent">
+𐤌𐤕𐤍𐤅𐤋𐤃 𐤄𐤐𐤍𐤉𐤊𐤎            </span>
           </p>
         </div>
 

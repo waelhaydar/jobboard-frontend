@@ -37,7 +37,7 @@ const StatCard = ({
   return (
     <motion.div
       variants={prefersReducedMotion ? undefined : itemVariants}
-      className="bg-card border border-border rounded-2xl p-8 text-center transition-transform duration-500"
+      className="bg-card/80 border border-border rounded-2xl p-8 text-center transition-transform duration-500"
       animate={prefersReducedMotion ? undefined : { y: 0, opacity: 1 }}
       initial={prefersReducedMotion ? undefined : { y: 12, opacity: 0 }}
       whileHover={prefersReducedMotion ? undefined : { y: -6 }}

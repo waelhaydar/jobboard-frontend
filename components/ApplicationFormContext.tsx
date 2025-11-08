@@ -25,7 +25,7 @@ export function ApplicationFormProvider({ children }: ApplicationFormProviderPro
     const modal = document.createElement('div')
     modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm'
     modal.innerHTML = `
-      <div class="bg-card border border-border max-w-sm mx-4 p-6 rounded-xl text-center shadow-lg">
+      <div class="bg-card/80 border border-border max-w-sm mx-4 p-6 rounded-xl text-center shadow-lg">
         <div class="w-12 h-12 bg-destructive/20 rounded-full flex items-center justify-center mx-auto mb-4">
           <span class="text-2xl">⚠️</span>
         </div>
@@ -51,7 +51,7 @@ export function ApplicationFormProvider({ children }: ApplicationFormProviderPro
       const modal = document.createElement('div')
       modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm'
       modal.innerHTML = `
-        <div class="bg-card border border-border max-w-sm mx-4 p-6 rounded-xl text-center shadow-lg">
+        <div class="bg-card/80 border border-border max-w-sm mx-4 p-6 rounded-xl text-center shadow-lg">
           <div class="w-12 h-12 bg-destructive/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <span class="text-2xl">🚫</span>
           </div>

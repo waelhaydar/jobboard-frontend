@@ -59,13 +59,13 @@ export default async function AdminEmployerDetailPage({
       <main className="flex-1 px-6 py-8 space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 overflow-hidden rounded-xl border border-border bg-muted/60 flex items-center justify-center text-xl font-semibold text-muted-foreground">
+            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-border bg-background shadow-sm p-2 text-xl font-semibold text-primary">
               {employer.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={employer.imageUrl}
                   alt={`${employer.companyName} logo`}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full rounded-lg object-contain"
                   loading="lazy"
                 />
               ) : (
@@ -84,7 +84,7 @@ export default async function AdminEmployerDetailPage({
           </Link>
         </div>
 
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground mb-4">Company overview</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat) => (
@@ -155,14 +155,14 @@ export default async function AdminEmployerDetailPage({
           )}
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground mb-4">Phoenix Flames Management</h2>
           <div className="flex items-center gap-4">
             <PhoenixFlamesManager employerId={employer.id} currentFlames={employer.phoenixFlames} />
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-foreground">Recent job posts</h2>
             <span className="text-xs text-muted-foreground">
@@ -188,7 +188,7 @@ export default async function AdminEmployerDetailPage({
           )}
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-foreground">Recent applications</h2>
             <span className="text-xs text-muted-foreground">

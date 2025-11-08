@@ -88,6 +88,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
     <html lang="en" suppressHydrationWarning>
       <head>
+      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Phoenician&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&display=swap" rel="stylesheet" />
         <script
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4743085730966739"

@@ -19,7 +19,7 @@ export default async function Home() {
   // Parallel data fetching
   const now = new Date()
 
-  const [jobs, totalJobs, totalEmployers, totalCandidates, paidAds, activeCategories] = await Promise.all([
+  const [jobs, totalJobs, totalEmployers, totalCandidates, paidAds, activeCategories, featuredEmployers] = await Promise.all([
     prisma.job.findMany({
       take: 5,
       orderBy: { createdAt: 'desc' },
@@ -44,6 +44,20 @@ export default async function Home() {
       where: { status: JobStatus.ACTIVE },
       select: { category: true },
     }),
+    prisma.employer.findMany({
+      where: {
+        featured: true,
+        approved: true,
+      },
+      select: {
+        id: true,
+        companyName: true,
+        imageUrl: true,
+        website: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 12,
+    }),
   ])
 
  
@@ -67,6 +81,13 @@ export default async function Home() {
     title: ad.title,
     content: ad.content,
     imageUrl: ad.imageUrl ?? undefined,
+  }))
+
+  const showcaseEmployers = featuredEmployers.map((employer) => ({
+    id: employer.id,
+    companyName: employer.companyName,
+    imageUrl: employer.imageUrl ?? null,
+    website: employer.website ?? undefined,
   }))
 
   const categoryCountMap = new Map<JobCategory, number>()
@@ -107,6 +128,7 @@ export default async function Home() {
       isSignedIn={isSignedIn}
       paidAds={preparedPaidAds}
       jobsByCategory={jobsByCategory}
+      featuredEmployers={showcaseEmployers}
     />
   )
 }

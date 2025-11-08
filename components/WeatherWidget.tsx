@@ -65,7 +65,7 @@ const WeatherWidget: FC = () => {
   const isDay = weather.weather[0].icon.endsWith('d')
 
   return (
-    <div className="relative w-48 h-48 mx-auto bg-card backdrop-blur-md border border-border overflow-hidden flex items-center justify-center text-foreground">
+    <div className="relative w-48 h-48 mx-auto bg-card/80 backdrop-blur-md border border-border overflow-hidden flex items-center justify-center text-foreground">
       {/* Earth texture effect */}
       {/* Removed green gradient overlay for black glass effect */}
       {/* <div className="absolute inset-0 bg-gradient-to-t from-green-600/20 to-transparent"></div> */}

@@ -134,7 +134,7 @@ export default function AtsCheckClient() {
           </ul>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-3xl border border-border bg-card p-8 shadow-sm space-y-6">
+        <form onSubmit={handleSubmit} className="rounded-3xl border border-border bg-card/80 p-8 shadow-sm space-y-6">
           <div className="space-y-3">
             <label htmlFor="resume-upload" className="text-sm font-medium text-foreground">
               Resume file

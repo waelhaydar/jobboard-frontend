@@ -89,7 +89,7 @@ export default function AdminDatabaseClientPage({
         )}
 
         {/* Candidates Section */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm mb-8">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Candidates</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
@@ -101,7 +101,7 @@ export default function AdminDatabaseClientPage({
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-card divide-y divide-border">
+              <tbody className="bg-card/80 divide-y divide-border">
                 {candidates.map(candidate => (
                   <tr key={candidate.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{candidate.id}</td>
@@ -123,7 +123,7 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Employers Section */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm mb-8">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Employers</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
@@ -135,7 +135,7 @@ export default function AdminDatabaseClientPage({
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-card divide-y divide-border">
+              <tbody className="bg-card/80 divide-y divide-border">
                 {employers.map(employer => (
                   <tr key={employer.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{employer.id}</td>
@@ -157,7 +157,7 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Jobs Section */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm mb-8">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Jobs</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
@@ -169,7 +169,7 @@ export default function AdminDatabaseClientPage({
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-card divide-y divide-border">
+              <tbody className="bg-card/80 divide-y divide-border">
                 {jobs.map(job => (
                   <tr key={job.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{job.id}</td>
@@ -191,7 +191,7 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Admins Section */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm mb-8">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Admins</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
@@ -203,7 +203,7 @@ export default function AdminDatabaseClientPage({
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-card divide-y divide-border">
+              <tbody className="bg-card/80 divide-y divide-border">
                 {admins.map(admin => (
                   <tr key={admin.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{admin.id}</td>
@@ -225,7 +225,7 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Applications Section */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm mb-8">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Applications</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
@@ -237,7 +237,7 @@ export default function AdminDatabaseClientPage({
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-card divide-y divide-border">
+              <tbody className="bg-card/80 divide-y divide-border">
                 {applications.map(application => (
                   <tr key={application.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{application.id}</td>
@@ -259,7 +259,7 @@ export default function AdminDatabaseClientPage({
         </section>
 
         {/* Notifications Section */}
-        <section className="rounded-xl border border-border bg-card p-6 shadow-sm mb-8">
+        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm mb-8">
           <h2 className="text-2xl font-semibold text-foreground mb-4">Notifications</h2>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-border">
@@ -274,7 +274,7 @@ export default function AdminDatabaseClientPage({
                   <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="bg-card divide-y divide-border">
+              <tbody className="bg-card/80 divide-y divide-border">
                 {notifications.map(notification => (
                   <tr key={notification.id}>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">{notification.id}</td>

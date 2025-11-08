@@ -58,11 +58,11 @@ export function CategoriesSection({ jobsByCategory, prefersReducedMotion, itemVa
         })}
       >
         <motion.div
-          className="text-center mb-16"
+          className="text-center  mb-16"
           variants={prefersReducedMotion ? undefined : itemVariants}
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Explore <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Jobs by Category</span>
+          <h2 className="text-3xl md:text-4xl uncialantiquaregular font-bold mb-4">
+            Explore <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent ">Jobs by Category</span>
           </h2>
           <p className="text-lg text-muted-foreground">Find openings tailored to your industry or passion.</p>
         </motion.div>
@@ -76,7 +76,7 @@ export function CategoriesSection({ jobsByCategory, prefersReducedMotion, itemVa
               <motion.div
                 key={categoryBlock.category}
                 variants={prefersReducedMotion ? undefined : itemVariants}
-                className="flex h-full flex-col rounded-2xl border border-border bg-card/95 p-6 backdrop-blur"
+                className="flex h-full flex-col rounded-2xl border border-border bg-card/80 p-6 backdrop-blur"
                 {...(!prefersReducedMotion && {
                   whileHover: { y: -8 },
                 })}

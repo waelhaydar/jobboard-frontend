@@ -23,7 +23,7 @@ export default function ErrorBoundary({
 }: ErrorBoundaryProps) {
   return (
     <div className={`flex items-center justify-center min-h-[400px] ${className}`}>
-      <div className="bg-card border border-border text-center max-w-md mx-auto p-8 rounded-xl shadow-lg">
+      <div className="bg-card/80 border border-border text-center max-w-md mx-auto p-8 rounded-xl shadow-lg">
         <div className="w-16 h-16 bg-destructive rounded-full flex items-center justify-center mx-auto mb-4">
           <AlertTriangle className="w-8 h-8 text-white" />
         </div>

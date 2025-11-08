@@ -29,7 +29,7 @@ export default function EmployerProfileCard({
   const hasMoreContent = paragraphs.length > 1
 
   return (
-    <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
+    <div className="bg-card/80 border border-border rounded-xl p-6 shadow-sm">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-foreground">
           Company overview{' '}
@@ -41,8 +41,8 @@ export default function EmployerProfileCard({
           <span
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide shadow-sm ${
               employer.type === 'AGENCY'
-                ? 'border border-accent/60 bg-white text-accent'
-                : 'border border-primary/60 bg-white text-primary'
+                ? 'border border-accent/60 bg-card/80 text-accent'
+                : 'border border-primary/60 bg-card/80 text-primary'
             }`}
           >
             {employer.type === 'AGENCY' ? 'Recruitment agency' : 'Direct employer'}
@@ -51,27 +51,19 @@ export default function EmployerProfileCard({
       </div>
 
       <div className="flex items-start gap-6 mb-6">
-        <div className="relative w-24 h-24 flex-shrink-0">
-          {employer.imageUrl && !employer.imageUrl.includes('loremflickr') ? (
-            <Image
-              src={employer.imageUrl}
-              alt={`${employer.companyName} logo`}
-              width={96}
-              height={96}
-              className="object-cover rounded-xl border-2 border-border shadow-sm aspect-square"
-              onError={(e) => {
-                e.currentTarget.src = '/default-company-logo.png'
-              }}
-            />
-          ) : (
-            <Image
-              src="/default-company-logo.png"
-              alt={`${employer.companyName} logo`}
-              width={96}
-              height={96}
-              className="object-cover rounded-xl border-2 border-border shadow-sm"
-            />
-          )}
+        <div className="relative w-24 h-24 flex-shrink-0 rounded-xl border border-border bg-background shadow-sm flex items-center justify-center p-2">
+          <Image
+            src={employer.imageUrl && !employer.imageUrl.includes('loremflickr')
+              ? employer.imageUrl
+              : '/default-company-logo.png'}
+            alt={`${employer.companyName} logo`}
+            width={96}
+            height={96}
+            className="h-full w-full rounded-lg object-contain"
+            onError={(e) => {
+              e.currentTarget.src = '/default-company-logo.png'
+            }}
+          />
         </div>
 
         <div className="flex-1 min-w-0 space-y-2">

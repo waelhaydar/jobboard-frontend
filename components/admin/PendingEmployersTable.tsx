@@ -177,7 +177,7 @@ export default function PendingEmployersTable({ employers }: PendingEmployersTab
 
   return (
     <>
-      <div className="rounded-xl border border-border bg-card shadow-sm">
+      <div className="rounded-xl border border-border bg-card/80 shadow-sm">
         <div className="flex flex-col gap-3 p-4 border-b border-border md:flex-row md:items-center md:justify-between">
           <div className="flex flex-1 items-center gap-2">
             <label htmlFor="pending-employers-search" className="sr-only">
@@ -308,7 +308,7 @@ export default function PendingEmployersTable({ employers }: PendingEmployersTab
           aria-labelledby="reject-employer-title"
           aria-describedby="reject-employer-description"
         >
-          <div className="w-full max-w-lg rounded-xl border border-border bg-card shadow-xl">
+          <div className="w-full max-w-lg rounded-xl border border-border bg-card/80 shadow-xl">
             <div className="border-b border-border px-5 py-4">
               <h3 id="reject-employer-title" className="text-lg font-semibold text-foreground">
                 Reject {pendingRejection.companyName}

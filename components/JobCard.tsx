@@ -38,7 +38,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) =>
 
   return (
     <Link href={`/jobs/${job.slug}`} className="block">
-      <article data-job-card className="relative p-6 rounded-xl bg-card border border-border shadow-sm hover:shadow-md transition-all duration-300 group">
+      <article data-job-card className="relative p-6 rounded-xl bg-card/80 border border-border shadow-sm hover:shadow-md transition-all duration-300 group">
         {job.category && (
           <span className="absolute top-0 right-4 px-3 py-1 rounded-lg text-xs font-bold bg-secondary text-secondary-foreground uppercase tracking-wide transform -translate-y-1/2 z-20">
             {job.category.replace('_', ' ')}
@@ -77,13 +77,13 @@ const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) =>
 
             <div className="flex flex-col items-end ml-4">
               {job.employer?.imageUrl && !imageError && (
-                <div className="relative mb-3">
+                <div className="relative mb-3 flex h-16 w-16 items-center justify-center rounded-xl border border-border bg-background p-2 shadow-sm">
                   <Image
                     src={job.employer.imageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : job.employer.imageUrl}
                     alt={job.employer?.companyName || 'Company logo'}
-                    width={48}
-                    height={48}
-                    className="object-cover rounded-xl border-2 border-border shadow-sm aspect-square"
+                    width={64}
+                    height={64}
+                    className="h-full w-full rounded-lg object-contain"
                     onError={(e) => {
                       e.currentTarget.src = "/default-company-logo.png";
                     }}

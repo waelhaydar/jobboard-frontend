@@ -63,7 +63,7 @@ const PaidAdCard: React.FC<PaidAdCardProps> = ({ ads }) => {
           Sponsored Ad
         </span>
         <article
-          className="relative overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-all duration-300 hover:shadow-lg"
+          className="relative overflow-hidden rounded-xl border border-border bg-card/80 shadow-sm transition-all duration-300 hover:shadow-lg"
           style={{ minHeight: `${cardHeight}px` }}
         >
           {currentAd?.imageUrl ? (

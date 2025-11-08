@@ -41,7 +41,7 @@ export default async function Mailbox(){
         </div>
 
         {/* Notifications List */}
-        <div className="bg-card border border-border rounded-xl shadow-sm">
+        <div className="bg-card/80 border border-border rounded-xl shadow-sm">
           {notes.length === 0 ? (
             <div className="p-8 text-center">
               <div className="text-muted-foreground text-lg">No notifications found</div>

@@ -111,7 +111,7 @@ const handleDelete = async (type: string, id: number) => {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Users ({users.length})</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white border border-gray-300">
+            <table className="min-w-full bg-card/80 border border-gray-300">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border px-4 py-2">ID</th>
@@ -148,7 +148,7 @@ const handleDelete = async (type: string, id: number) => {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Employers ({employers.length})</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white border border-gray-300">
+            <table className="min-w-full bg-card/80 border border-gray-300">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border px-4 py-2">ID</th>
@@ -185,7 +185,7 @@ const handleDelete = async (type: string, id: number) => {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Jobs ({jobs.length})</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white border border-gray-300">
+            <table className="min-w-full bg-card/80 border border-gray-300">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border px-4 py-2">ID</th>
@@ -224,7 +224,7 @@ const handleDelete = async (type: string, id: number) => {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Applications ({applications.length})</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white border border-gray-300">
+            <table className="min-w-full bg-card/80 border border-gray-300">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border px-4 py-2">ID</th>
@@ -263,7 +263,7 @@ const handleDelete = async (type: string, id: number) => {
         <section className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Notifications ({notifications.length})</h2>
           <div className="overflow-x-auto">
-            <table className="min-w-full bg-white border border-gray-300">
+            <table className="min-w-full bg-card/80 border border-gray-300">
               <thead>
                 <tr className="bg-gray-100">
                   <th className="border px-4 py-2">ID</th>

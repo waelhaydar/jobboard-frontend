@@ -355,7 +355,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                         <CalendarDays className="h-4 w-4 text-primary" />
                         {formatInterviewDate(interview.scheduledFor)}
                       </div>
-                      <span className="badge border-primary/30 bg-white/50 text-xs uppercase tracking-wide text-primary">
+                      <span className="badge border-primary/30 bg-card/80/50 text-xs uppercase tracking-wide text-primary">
                         {meetingTypeBadge[interview.meetingType]}
                       </span>
                     </div>

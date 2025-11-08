@@ -29,7 +29,7 @@ export default async function AdminCandidatesPage() {
           </p>
         </div>
 
-        <section className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+        <section className="rounded-xl border border-border bg-card/80 shadow-sm overflow-hidden">
           <div className="border-b border-border px-6 py-4">
             <h2 className="text-lg font-semibold text-foreground">All candidates</h2>
             <p className="text-xs text-muted-foreground mt-1">
@@ -49,7 +49,7 @@ export default async function AdminCandidatesPage() {
                     <th className="px-6 py-3 text-left font-semibold">Resume</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border bg-card">
+                <tbody className="divide-y divide-border bg-card/80">
                   {candidates.map((candidate) => (
                     <tr key={candidate.id} className="hover:bg-muted/60 transition-colors">
                       <td className="px-6 py-4 text-sm font-medium text-foreground">{candidate.id}</td>

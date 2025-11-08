@@ -11,7 +11,7 @@ export default function GlobalPreloader() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-card border border-border p-8 rounded-xl shadow-lg text-center">
+      <div className="bg-card/80 border border-border p-8 rounded-xl shadow-lg text-center">
         <Preloader
           isLoading={isLoading}
           text={loadingText}

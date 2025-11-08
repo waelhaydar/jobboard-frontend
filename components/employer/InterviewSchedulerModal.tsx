@@ -145,7 +145,7 @@ export function InterviewSchedulerModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-2xl"
+        className="w-full max-w-2xl rounded-2xl border border-border bg-card/80 shadow-2xl"
       >
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>

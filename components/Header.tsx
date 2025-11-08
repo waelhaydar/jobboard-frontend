@@ -59,7 +59,7 @@ export default function Header({
           ? 'bg-card border-b border-border shadow-sm'
           : mounted && isHome
           ? 'bg-transparent border-b border-transparent'
-          : 'bg-white border-b border-border/60'
+          : 'bg-card border-b border-border/60'
       }`}
     >
       {/* Removed isLoading check as it's no longer relevant */}

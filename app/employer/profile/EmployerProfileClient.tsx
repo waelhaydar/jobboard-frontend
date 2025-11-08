@@ -97,7 +97,9 @@ export default function EmployerProfileClient({
   ]
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const normalizedStatus = (approvalStatus ?? employer?.approvalStatus ?? (awaitingApproval ? 'pending' : 'approved'))?.toLowerCase()
+  const normalizedStatus = employer?.approved
+    ? 'approved'
+    : (approvalStatus ?? employer?.approvalStatus ?? (awaitingApproval ? 'pending' : 'approved'))?.toLowerCase()
   const rejectionCopy = rejectionReason ?? employer?.rejectionReason ?? null
   const rejectedTimestamp = rejectedAt ?? employer?.rejectedAt ?? null
   const showPendingBanner = normalizedStatus === 'pending' && !rejectionCopy
@@ -285,18 +287,18 @@ export default function EmployerProfileClient({
             {/* Company Logo */}
             <div className="flex-shrink-0">
               <div className="relative">
-                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-border bg-background shadow-sm p-2">
                   {currentImageUrl ? (
                     <img
                       src={currentImageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : currentImageUrl}
                       alt="Company Logo"
-                      className="w-24 h-24 rounded-xl object-cover"
+                      className="h-full w-full rounded-lg object-contain"
                       onError={(e) => {
                         e.currentTarget.src = '/default-company-logo.png'
                       }}
                     />
                   ) : (
-                    <Building className="w-12 h-12 text-white" />
+                    <Building className="w-12 h-12 text-primary" />
                   )}
                 </div>
               </div>
@@ -430,18 +432,18 @@ export default function EmployerProfileClient({
             <h3 className="text-lg font-semibold text-foreground mb-4">Company Logo</h3>
             <div className="flex items-center gap-6">
               <div className="relative">
-                <div className="w-24 h-24 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center">
+                <div className="flex h-24 w-24 items-center justify-center rounded-xl border border-border bg-background shadow-sm p-2">
                   {currentImageUrl ? (
                     <img
                       src={currentImageUrl.includes('loremflickr.com') ? '/default-company-logo.png' : currentImageUrl}
                       alt="Company Logo"
-                      className="w-24 h-24 rounded-xl object-cover"
+                      className="h-full w-full rounded-lg object-contain"
                       onError={(e) => {
                         e.currentTarget.src = '/default-company-logo.png'
                       }}
                     />
                   ) : (
-                    <Building className="w-12 h-12 text-white" />
+                    <Building className="w-12 h-12 text-primary" />
                   )}
                 </div>
                 <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-primary rounded-full flex items-center justify-center">

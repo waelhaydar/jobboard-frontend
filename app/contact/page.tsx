@@ -51,7 +51,7 @@ export default function ContactPage() {
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="max-w-2xl mx-auto">
-        <div className="card">
+        <div className="rounded-xl border border-border bg-card/80 shadow-sm overflow-hidden">
           <div className="card-header">
             <h1 className="heading-lg gradient-text text-center">Contact PhoenixHired</h1>
             <p className="card-description text-center">

@@ -92,7 +92,7 @@ export default function PricingPage() {
     <div className="min-h-screen bg-background">
       {/* Header */}
       {isEmployer && (
-        <div className="bg-card border-b border-border">
+        <div className="bg-card/80 border-b border-border">
           <div className="max-w-7xl mx-auto px-4 py-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
@@ -139,7 +139,7 @@ export default function PricingPage() {
                 Back to Pricing
               </button>
 
-              <div className="bg-card border border-border rounded-xl shadow-lg p-6">
+              <div className="bg-card/80 border border-border rounded-xl shadow-lg p-6">
                 <div className="text-center mb-6">
                   <div className="w-16 h-16 bg-gradient-to-r from-primary to-secondary rounded-full flex items-center justify-center mx-auto mb-4">
                     <Flame className="w-8 h-8 text-white" />

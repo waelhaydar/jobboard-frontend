@@ -273,7 +273,7 @@ export default function CandidateProfile() {
 
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-card rounded-lg shadow-sm p-6 border border-border">
+      <div className="max-w-4xl mx-auto bg-card/80 rounded-lg shadow-sm p-6 border border-border">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center">
             <div className="p-3 rounded-full bg-gradient-to-br from-primary to-secondary mr-4">

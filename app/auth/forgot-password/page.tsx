@@ -37,7 +37,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
-      <div className="w-full max-w-md p-8 space-y-6 bg-card rounded-lg shadow-lg border border-border">
+      <div className="w-full max-w-md p-8 space-y-6 bg-card/80 rounded-lg shadow-lg border border-border">
         <h2 className="text-2xl font-bold text-center text-foreground">Forgot Password</h2>
         <p className="text-center text-muted-foreground">Enter your email address and we'll send you a link to reset your password.</p>
         <form onSubmit={handleSubmit} className="space-y-4">

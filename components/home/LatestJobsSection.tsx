@@ -8,7 +8,7 @@ import { ArrowRight } from 'lucide-react'
 
 const JobCard = dynamic(() => import('../JobCard'), {
   loading: () => (
-    <div className="bg-card rounded-lg p-6 h-48 animate-pulse">
+    <div className="bg-card/80 rounded-lg p-6 h-48 animate-pulse">
       <div className="bg-muted rounded h-4 w-3/4 mb-4" />
       <div className="bg-muted rounded h-3 w-1/2 mb-2" />
       <div className="bg-muted rounded h-3 w-2/3" />
@@ -44,7 +44,7 @@ export function LatestJobsSection({
           className="text-center mb-16"
           variants={prefersReducedMotion ? undefined : sectionVariants}
         >
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+          <h2 className="text-3xl uncialantiquaregular md:text-4xl font-bold mb-4">
             Latest <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Job Opportunities</span>
           </h2>
           <p className="text-lg text-muted-foreground">Fresh opportunities added daily by top companies</p>

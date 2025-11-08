@@ -124,7 +124,7 @@ const ChessPage = () => {
     const piece = game.get(square as Square)
     const isLightSquare =
       (file.charCodeAt(0) - 'a'.charCodeAt(0) + rank) % 2 === 0
-    let bgColorClass = isLightSquare ? 'bg-white' : 'bg-black'
+    let bgColorClass = isLightSquare ? 'bg-card/80' : 'bg-black'
     const isSelected = selectedSquare === square
 
     if (isSelected) bgColorClass = 'bg-yellow-300'

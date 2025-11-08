@@ -112,7 +112,7 @@ export default async function AdminPage() {
 
           <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {overviewCards.map((card) => (
-              <div key={card.label} className="bg-card p-6 rounded-xl shadow-sm border border-border">
+              <div key={card.label} className="bg-card/80 p-6 rounded-xl shadow-sm border border-border">
                 <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">{card.label}</h3>
                 <p className="text-4xl font-bold text-foreground mt-3">{card.value.toLocaleString()}</p>
                 <p className="text-xs text-muted-foreground mt-2">{card.trend}</p>
@@ -121,7 +121,7 @@ export default async function AdminPage() {
           </section>
 
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-card rounded-xl border border-border p-6 shadow-sm">
+            <div className="bg-card/80 rounded-xl border border-border p-6 shadow-sm">
               <h2 className="text-xl font-semibold text-foreground mb-4">Talent momentum</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="rounded-lg bg-muted border border-border p-4">
@@ -153,7 +153,7 @@ export default async function AdminPage() {
               </div>
             </div>
 
-            <div className="bg-card rounded-xl border border-border p-6 shadow-sm">
+            <div className="bg-card/80 rounded-xl border border-border p-6 shadow-sm">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold text-foreground">Applications awaiting review</h2>
                 <span className="text-xs text-muted-foreground">

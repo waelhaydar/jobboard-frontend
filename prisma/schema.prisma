@@ -64,6 +64,7 @@ model Employer {
   rejectionReason  String?
   rejectedAt       DateTime?
   phoenixFlames    Int            @default(0)
+  featured         Boolean        @default(false)
   applications     Application[]
   jobs             Job[]
   notifications    Notification[]

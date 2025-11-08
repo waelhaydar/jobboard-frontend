@@ -580,3 +580,16 @@
     opacity: 0 !important;
   }
 }
+
+
+.NotoSansPhoenician {
+  font-family: "Noto Sans Phoenician", sans-serif;
+  font-weight: 400;
+  font-style: static;
+}
+
+.uncialantiquaregular {
+  font-family: "Uncial Antiqua", system-ui;
+  font-weight: 400;
+  font-style: normal;
+}

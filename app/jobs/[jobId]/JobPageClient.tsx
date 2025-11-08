@@ -114,7 +114,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
           <div className="lg:flex-1 space-y-6">
             {/* Job Header - Hide when editing */}
             {!isEditing && (
-              <div className="bg-card border border-border rounded-xl p-6">
+              <div className="bg-card/80 border border-border rounded-xl p-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h1 className="text-3xl font-bold text-foreground mb-2">{job.title}</h1>
@@ -201,7 +201,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
             {/* Edit Mode */}
             {isEmployer && isEditing && (
-              <div className="bg-card border border-border rounded-xl p-6">
+              <div className="bg-card/80 border border-border rounded-xl p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-xl font-semibold text-foreground">Edit Job</h3>
                   <button
@@ -226,7 +226,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
             {/* Candidate Requirements - Hide when editing */}
             {!isEditing && (
-              <div className="bg-card border border-border rounded-xl p-6">
+              <div className="bg-card/80 border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Candidate Requirements</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {requirementDetails.map((detail, index) => (
@@ -244,7 +244,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
             {/* Job Description - Hide when editing */}
             {!isEditing && (
-              <div className="bg-card border border-border rounded-xl p-6">
+              <div className="bg-card/80 border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Job Description</h2>
                 <div className="prose max-w-none">
                   {job.jobIntro && (
@@ -274,7 +274,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
             {/* Benefits - Hide when editing */}
             {!isEditing && (job.transportation || job.accommodation || job.freeMeals || job.bonuses || job.companyCar) && (
-              <div className="bg-card border border-border rounded-xl p-6">
+              <div className="bg-card/80 border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Benefits & Perks</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                   {job.transportation && (
@@ -348,7 +348,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
             )}
 
             {/* Job Stats */}
-            <div className="bg-card border border-border rounded-xl p-6">
+            <div className="bg-card/80 border border-border rounded-xl p-6">
               <h3 className="text-lg font-semibold text-foreground mb-4">Job Statistics</h3>
               <div className="space-y-3">
                 <div className="flex justify-between items-center">

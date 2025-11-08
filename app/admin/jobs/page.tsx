@@ -31,11 +31,11 @@ export default async function AdminJobsPage() {
         </div>
 
         {jobs.length === 0 ? (
-          <p className="rounded-xl border border-border bg-card px-4 py-6 text-sm text-muted-foreground shadow-sm">
+          <p className="rounded-xl border border-border bg-card/80 px-4 py-6 text-sm text-muted-foreground shadow-sm">
             No job posts found.
           </p>
         ) : (
-          <div className="rounded-xl border border-border bg-card shadow-sm">
+          <div className="rounded-xl border border-border bg-card/80 shadow-sm">
             <ul className="divide-y divide-border">
               {jobs.map((job) => (
                 <li key={job.id} className="p-6 hover:bg-muted/60 transition-colors">
