@@ -66,7 +66,7 @@ export default function HeroSection({
     <div className="relative" aria-label="Hero section">
       {/* 🔹 Foreground (clickable content) */}
       <section
-        className="fixed inset-x-0 z-0 flex w-full  items-end pb-16 justify-center overflow-hidden "
+        className="fixed inset-x-0 z-0 flex w-full  items-end pb-16 justify-center overflow-hidden"
         aria-label="Hero section"
         style={{
           top: '0',
