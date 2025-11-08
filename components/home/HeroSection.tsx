@@ -66,7 +66,7 @@ export default function HeroSection({
     <div className="relative" aria-label="Hero section">
       {/* 🔹 Foreground (clickable content) */}
       <section
-        className="fixed inset-x-0 z-0 flex w-full items-center justify-center overflow-hidden"
+        className="fixed inset-x-0 z-0 flex w-full  items-end pb-16 justify-center overflow-hidden "
         aria-label="Hero section"
         style={{
           top: '0',
@@ -94,12 +94,12 @@ export default function HeroSection({
           {...(!prefersReducedMotion ? contentAnimation : {})}
         >
           <div className="flex justify-start">
-            <div className="text-left lg:max-w-3xl space-y-8 py-4 sm:py-8 lg:py-4 xl:py-0">
+            <div className="text-left lg:max-w-3xl space-y-10">
 
               {/* 🟢 Main Heading */}
-              <h1 className="text-5xl uncialantiquaregular md:text-7xl lg:text-8xl font-bold leading-tight"> 
-              <span className="text-foreground"> Find Your <br />  </span> 
-              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Dream Job </span>
+              <h1 className="uncialantiquaregular font-bold "> 
+              <span className="text-foreground  leading-[2] text-5xl md:text-6xl lg:text-7xl xl:text-8xl "> Find Your <br/> </span> 
+              <span className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">Dream Job </span>
               </h1>
 
               {/* Subtitle */}

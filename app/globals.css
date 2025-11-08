@@ -130,6 +130,14 @@
     -ms-overflow-style: none;
   }
 
+h1 {
+  line-height: 2; 
+  overflow: visible;       /* prevents letters like y/g/j from being cut */
+  white-space: pre-line;   /* allows \n breaks but keeps inline flow */
+  letter-spacing: 0.5px;   /* slight breathing space for decorative fonts */
+  line-break: normal;
+}
+
   /* Improved focus styles */
   :focus-visible {
     outline: 2px solid var(--color-ring);
@@ -588,6 +596,37 @@
   }
 }
 
+.category-pills {
+  justify-content: center;
+}
+
+@media (min-width: 640px) {
+  .category-pills {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .ctbtn {
+    height: 40px;
+  }
+  .ctsign {
+    width: 40px;
+    min-width: 40px;
+  }
+}
+
+.hero-spacer {
+  height: 90vh;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .hero-spacer {
+    height: 0;
+    min-height: 0;
+  }
+}
 
 .NotoSansPhoenician {
   font-family: "Noto Sans Phoenician", sans-serif;

@@ -121,7 +121,7 @@ export default function JobSearch({ jobs, sidebar }: JobSearchProps) {
 
           {/* Category Pills */}
           <div className="bg-card/80 border border-border rounded-xl p-6">
-            <div className="flex gap-2 mb-6 border-b border-border pb-2 overflow-x-auto">
+            <div className="flex flex-wrap sm:flex-nowrap gap-2 mb-6 border-b border-border pb-2 category-pills sm:overflow-x-auto">
 
               {/* All Jobs */}
               <button

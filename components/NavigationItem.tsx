@@ -12,6 +12,13 @@ interface NavigationItemProps {
   onClick?: () => void
 }
 
+const LogoText = () => (
+  <span className="uncialantiquaregular text-xl tracking-wide font-semibold flex items-baseline gap-1">
+    <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Phoenix</span>
+    <span className="text-accent-700">Hired</span>
+  </span>
+)
+
 export const NavigationItem: React.FC<NavigationItemProps> = ({
   href,
   label,
@@ -29,13 +36,13 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
     className={`
       transition-all duration-200 cursor-pointer flex items-center gap-2
       ${isLogo
-        ? 'text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent'
+        ? 'text-foreground'
         : `text-foreground hover:text-primary ${isActive ? 'text-primary font-medium' : 'text-muted-foreground hover:text-foreground'}`
       }
       ${className}
     `}
   >
     {icon && <span className="flex-shrink-0">{icon}</span>}
-    {label}
+    {isLogo ? <LogoText /> : label}
   </LinkGuard>
 )

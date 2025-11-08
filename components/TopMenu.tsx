@@ -11,6 +11,13 @@ import { FaPhoenixFramework, FaFire } from 'react-icons/fa'
 
 const NotificationPoller = dynamic(() => import('./NotificationPoller'), { ssr: false })
 
+const PhoenixWordmark = () => (
+  <span className="uncialantiquaregular text-2xl tracking-wide font-semibold flex items-baseline gap-1">
+    <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Phoenix</span>
+    <span className="text-accent-700">Hired</span>
+  </span>
+)
+
 interface TopMenuProps {
   isSignedIn: boolean
   userType: UserType
@@ -109,7 +116,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
       <div className="max-w-7xl mx-auto w-full flex items-center justify-between px-4 sm:px-6 lg:px-8 py-3 md:py-4">
         <div className="inline-flex items-center gap-2 text-2xl font-semibold text-foreground">
           <FaPhoenixFramework className="h-10 w-10 text-primary" aria-hidden="true" />
-          <span className='tracking-wide'>PhoenixHired</span>
+          <PhoenixWordmark />
         </div>
         <div className="flex items-center gap-4">
         {variant === 'pending' && (

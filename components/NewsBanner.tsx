@@ -89,7 +89,7 @@ export default function NewsBanner({ audience = 'ALL' }: NewsBannerProps) {
   return (
     <div className="relative py-3 z-2 bg-secondary-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-center sm:gap-4 sm:text-left">
           {/* News Badge */}
           <div className="flex items-center gap-2 bg-primary/10 px-3 py-1 rounded-full border border-primary/20">
             <span className="text-primary text-sm font-semibold">📢</span>
@@ -100,13 +100,17 @@ export default function NewsBanner({ audience = 'ALL' }: NewsBannerProps) {
 
           {/* Content */}
           {newsItems.length > 0 && currentNews ? (
-            <div className="flex items-center gap-4 flex-1 justify-center">
-              <p className="text-sm font-medium text-foreground line-clamp-1" role="status" aria-live="polite">
+            <div className="flex flex-col items-center gap-3 w-full sm:flex-row sm:items-center sm:gap-4 sm:flex-1">
+              <p
+                className="text-sm font-medium text-foreground w-full line-clamp-3 sm:line-clamp-1"
+                role="status"
+                aria-live="polite"
+              >
                 {currentNews.title}: {currentNews.content}
               </p>
 
               {/* Progress Dots */}
-              <div className="flex gap-1.5 flex-shrink-0">
+              <div className="flex gap-1.5 flex-shrink-0 justify-center sm:justify-start">
                 {newsItems.map((_, index) => (
                   <button
                     key={index}

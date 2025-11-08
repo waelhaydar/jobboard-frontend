@@ -22,9 +22,11 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="col-span-2 sm:col-span-2 lg:col-span-2">
-            <div className="inline-flex items-center gap-2 mb-4">
-              <FaPhoenixFramework className="h-10 w-10 text-primary" aria-hidden="true" />
-              <span className="text-2xl font-semibold tracking-wide text-foreground">PhoenixHired</span>
+            <div className="text-foreground inline-flex items-center gap-2 mb-4">
+              <FaPhoenixFramework className="h-10 w-10 " aria-hidden="true" />
+                <span className="uncialantiquaregular text-xl tracking-wide font-semibold flex items-baseline gap-1">
+    PhoenixHired
+  </span>
             </div>
             <p className="text-muted-foreground mb-6 max-w-md">
               Empowering teams to hire smarter and helping Lebanese candidates land their next opportunity across the world.
@@ -98,8 +100,7 @@ export default function Footer() {
         <div className="border-t border-border mt-8 pt-8 text-center">
           <p className="text-muted-foreground text-sm">
             © {new Date().getFullYear()} PhoenixHired. All rights reserved.
-            <span className="ml-2 NotoSansPhoenician text-accent">
-𐤌𐤕𐤍𐤅𐤋𐤃 𐤄𐤐𐤍𐤉𐤊𐤎            </span>
+            <span className="ml-2 NotoSansPhoenician text-accent whitespace-nowrap">𐤌𐤕𐤍𐤅𐤋𐤃 𐤄𐤐𐤍𐤉𐤊𐤎</span>
           </p>
         </div>
 
