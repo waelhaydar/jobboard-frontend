@@ -7,7 +7,7 @@ export default function NotFound() {
   const pathname = usePathname()
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+    <div className="min-h-[90vh] flex items-center justify-center bg-background p-4">
       <div className="bg-card/80 border border-border text-center max-w-md w-full mx-auto p-8 rounded-xl shadow-lg">
         {/* 404 Icon */}
         <div className="w-24 h-24 bg-gradient-to-r from-primary to-secondary rounded-full flex items-center justify-center mx-auto mb-6">

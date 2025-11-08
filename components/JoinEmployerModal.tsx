@@ -90,12 +90,15 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
 
   return (
     <Portal>
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9998]" onClick={closeModal}></div>
       <div
-        ref={modalRef}
-        className="fixed left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[9999] bg-card/80 border border-border rounded-xl shadow-lg w-full max-w-md p-6"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 backdrop-grayscale-100 z-[9998] flex items-center justify-center px-4"
+        onClick={closeModal}
       >
+        <div
+          ref={modalRef}
+          className="bg-card border border-border rounded-xl shadow-md w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto scroll-primary relative"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Close Button */}
         <button
           onClick={closeModal}
@@ -186,6 +189,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
             )}
           </button>
         </form>
+        </div>
       </div>
     </Portal>
   )

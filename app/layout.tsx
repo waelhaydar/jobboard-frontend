@@ -15,9 +15,6 @@ import { getEmployer } from '../lib/employer'
 
 export const dynamic = 'force-dynamic'
 
-
-
-
 // Lazy load client-side components
 const BrowserCloseHandler = nextDynamic(
   () => import('../components/BrowserCloseHandler'),
@@ -44,11 +41,20 @@ export const metadata: Metadata = {
     siteName: 'PhoenixHired',
     title: 'PhoenixHired - Find Your Dream Job',
     description: 'Discover opportunities from verified employers',
+    images: [
+      {
+        url: '/Hero-emp.png',
+        width: 1200,
+        height: 630,
+        alt: 'PhoenixHired - Find Your Dream Job',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'PhoenixHired - Find Your Dream Job',
     description: 'Discover opportunities from verified employers',
+    images: ['/Hero-emp.png'],
   },
   icons: { 
     icon: [
@@ -98,9 +104,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="antialiased bg-background text-foreground">
         <PreloaderProvider>
           <ClientWrapper isSignedIn={isSignedIn}>
-
-            <GlobalLoadingBar />
-
             <ApplicationFormProvider>
               {/* Main Layout Structure */}
               <div className="min-h-dvh flex flex-col">
@@ -127,9 +130,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 <Footer />
               </div>
             </ApplicationFormProvider>
-
-
-
 
             {/* Global Components */}
             <GlobalPreloader />

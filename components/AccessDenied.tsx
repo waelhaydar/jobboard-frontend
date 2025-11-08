@@ -14,7 +14,7 @@ export default function AccessDenied({
   const router = useRouter()
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
+    <div className="min-h-[90vh] flex items-center justify-center bg-background">
       <div className="bg-card/80 border border-border max-w-md w-full mx-auto p-8 rounded-2xl shadow-lg text-center">
         {/* Icon */}
         <div className="w-20 h-20 bg-destructive rounded-full flex items-center justify-center mx-auto mb-6">
@@ -32,13 +32,11 @@ export default function AccessDenied({
           {message}
         </p>
 
-        {requiredRole && (
-          <div className="bg-muted rounded-lg p-3 mb-6">
-            <p className="text-sm text-muted-foreground">
-              This page requires <span className="font-semibold text-destructive">{requiredRole}</span> privileges
-            </p>
-          </div>
-        )}
+        <div className="bg-muted rounded-lg p-3 mb-6">
+          <p className="text-sm text-muted-foreground">
+            You don&apos;t have the required privileges to view this page.
+          </p>
+        </div>
 
         {/* Action Buttons */}
         <div className="space-y-3">
