@@ -10,20 +10,26 @@ export async function POST(request: Request) {
     }
 
     // Create transporter with SMTP
+    const host = process.env.SMTP_HOST ?? 'mail.spacemail.com';
+    const port = Number(process.env.SMTP_PORT ?? 465);
+    const user = process.env.SMTP_USER ?? 'contact@phoenixhired.com';
+    const pass = process.env.SMTP_PASS ?? 'Myname@124578';
+    const recipient = process.env.CONTACT_RECIPIENT ?? 'contact@phoenixhired.com';
+
     const transporter = nodemailer.createTransport({
-      host: 'autoconfig.spacemail.com',
-      port: 443,
-      secure: true, // true for 465, false for other ports
+      host,
+      port,
+      secure: port === 465,
       auth: {
-        user: 'contact@Phoanixhired.com',
-        pass: 'Myname@124578',
+        user,
+        pass,
       },
     });
 
     // Send email
     await transporter.sendMail({
-      from: `"${name}" <contact@Phoanixhired.com>`,
-      to: 'contact@Phoanixhired.com',
+      from: `"${name}" <${user}>`,
+      to: recipient,
       replyTo: email,
       subject: `Contact Form: ${subject}`,
       html: `

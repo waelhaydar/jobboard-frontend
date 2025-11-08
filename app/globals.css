@@ -54,7 +54,7 @@
 
   --color-muted: #fff2e8;
   --color-muted-foreground: #6b7280;
-  --color-border: #f3ddce;
+  --color-border: #e9ecff;
   --color-card: #ffffff;
   --color-card-foreground: #1f1a19;
   --color-input: #ffffff;
@@ -494,15 +494,22 @@
   100% { background-position: 0% 50%; }
 }
 
-.main-content-bg-image {
-  position: absolute;
-  bottom: 0;
-  width: 100%; /* Ensure image fills the width */
-  left: 50%; /* Center horizontally */
-  transform: translateX(-50%); /* Adjust for true horizontal centering */
-  height: auto;
-  z-index: -1;
+.main-content-phoenix-bg {
+  background-image: url('/Phoenix.png');
+  background-repeat: no-repeat;
+  background-position: bottom right;
+  background-size: clamp(240px, 45vw, 640px);
+  position: relative;
+  z-index: 0;
 }
+
+.mobile-menu-panel {
+  background-image: url('/Phoenix.png');
+  background-repeat: no-repeat;
+  background-position: right 12px bottom 110px;
+  background-size: clamp(160px, 55%, 260px);
+}
+
 /* === CATEGORY BUTTON BASE === */
 .ctbtn {
   display: flex;

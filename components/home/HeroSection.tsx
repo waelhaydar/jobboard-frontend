@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 interface HeroSectionProps {
   totalJobs: number
@@ -24,10 +24,6 @@ export default function HeroSection({
   const prefersReducedMotion = useReducedMotion()
   const defaultEase: [number, number, number, number] = [0.16, 1, 0.3, 1]
   
-  const { scrollY } = useScroll()
-  const imageX = useTransform(scrollY, [0, 800], [0, -150]) // Increased scroll range and distance
-  const imageY = useTransform(scrollY, [0, 800], [0, -80])  // Increased scroll range and distance
-
   const heroBackgroundAnimation = prefersReducedMotion
     ? {}
     : {
@@ -87,8 +83,6 @@ export default function HeroSection({
                 backgroundImage: 'url("/Phoenix.png")',
                 backgroundSize: '60%',
                 backgroundPosition: 'top right',
-                x: imageX,
-                y: imageY,
               }}
               {...(!prefersReducedMotion ? imageAnimation : {})}
             />
