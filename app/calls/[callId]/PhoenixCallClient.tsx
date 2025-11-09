@@ -68,24 +68,26 @@ export default function PhoenixCallClient({
 
   if (token && livekitUrl) {
     return (
-      <div className="min-h-screen bg-background">
-        <LiveKitRoom
-          token={token}
-          serverUrl={livekitUrl}
-          connect
-          data-lk-theme="default"
-          className="h-screen"
-        >
-          <div className="h-screen">
-            <VideoConference />
-          </div>
-        </LiveKitRoom>
+      <div className="min-h-[90vh] bg-background flex items-center justify-center px-4">
+        <div className="mx-auto max-w-6xl h-[80vh] w-full rounded-2xl border border-border bg-card shadow-lg">
+          <LiveKitRoom
+            token={token}
+            serverUrl={livekitUrl}
+            connect
+            data-lk-theme="default"
+            className="h-full rounded-2xl overflow-hidden"
+          >
+            <div className="h-full bg-background">
+              <VideoConference />
+            </div>
+          </LiveKitRoom>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-10">
+    <div className="min-h-[90vh] bg-background px-4 py-10">
       <div className="mx-auto max-w-3xl">
         <div className="card p-6 space-y-6">
           <div className="space-y-2">
@@ -145,7 +147,7 @@ export default function PhoenixCallClient({
             type="button"
             onClick={handleJoin}
             disabled={connecting || !livekitUrl}
-            className="btn btn-primary w-full flex items-center justify-center gap-2"
+            className="btn btn-lg btn-primary w-full flex items-center justify-center gap-2"
           >
             {connecting ? (
               <>

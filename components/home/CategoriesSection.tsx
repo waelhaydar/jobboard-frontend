@@ -84,7 +84,9 @@ export function CategoriesSection({ jobsByCategory, prefersReducedMotion, itemVa
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-lg font-semibold text-secondary">{categoryName}</h3>
+                    <h3 className="text-lg font-semibold bg-gradient-to-br from-secondary to-accent bg-clip-text text-transparent">
+                      {categoryName}
+                    </h3>
                     <p className="text-sm text-muted-foreground">{categoryBlock.count} open roles</p>
                   </div>
                   <span className="badge badge-outline text-xs">{categoryBlock.count}</span>

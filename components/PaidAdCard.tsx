@@ -59,7 +59,7 @@ const PaidAdCard: React.FC<PaidAdCardProps> = ({ ads }) => {
   return (
     <Link href="/jobs" className="block h-full group">
       <div className="relative h-full">
-        <span className="absolute -top-3 right-4 z-20 rounded-full bg-destructive text-primary-foreground px-3 py-1 text-xs font-semibold uppercase tracking-wide shadow-lg">
+        <span className="absolute -top-3 right-4 z-20 rounded-full bg-gradient-to-r from-destructive-600 to-destructive-500 text-primary-foreground text-shadow-sm text-shadow-destructive-500 px-3 py-1 text-xs font-semibold uppercase tracking-wide shadow-lg">
           Sponsored Ad
         </span>
         <article

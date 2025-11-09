@@ -1,9 +1,12 @@
 'use client'
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import SignInSignUpModal from '../../../components/SignInSignUpModal'
 
 export default function Login() {
   const [isModalOpen, setIsModalOpen] = useState(true)
+  const searchParams = useSearchParams()
+  const redirectParam = searchParams.get('redirect')
 
   const openModal = () => {
     setIsModalOpen(true)
@@ -23,7 +26,14 @@ export default function Login() {
       >
         Open Login Modal
       </button> 
-      {isModalOpen && <SignInSignUpModal isSignedIn={false} isModalOpen={isModalOpen} setIsModalOpen={setIsModalOpen} />}
+      {isModalOpen && (
+        <SignInSignUpModal
+          isSignedIn={false}
+          isModalOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          redirectPath={redirectParam}
+        />
+      )}
     </div>
   )
 }

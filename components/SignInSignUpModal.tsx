@@ -10,9 +10,16 @@ interface SignInSignUpModalProps {
   setIsModalOpen: (open: boolean) => void;
   jobId?: string;
   initialUserType?: 'candidate' | 'employer';
+  redirectPath?: string | null;
 }
 
-const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({ isSignedIn, isModalOpen, setIsModalOpen, jobId }) => {
+const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
+  isSignedIn,
+  isModalOpen,
+  setIsModalOpen,
+  jobId,
+  redirectPath,
+}) => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -91,7 +98,11 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({ isSignedIn, isMod
       if (res.ok) {
         if (isSignIn) {
           closeModal()
-          router.refresh()
+          if (redirectPath) {
+            router.push(redirectPath)
+          } else {
+            router.refresh()
+          }
         } else {
           const validJobId = typeof jobId === 'string' && jobId.trim() ? jobId.trim() : null
           const redirectPath = validJobId

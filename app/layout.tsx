@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: '%s | PhoenixHired'
   },
   description: 'Discover opportunities from verified employers — local-first, private hiring with modern technology.',
-  keywords: ['jobs', 'careers', 'hiring', 'employment', 'recruitment'],
+  keywords: ['jobs', 'careers', 'hiring', 'employment', 'recruitment', 'Lebanon', 'Hire Lebanese','Lebanese jobs'],
   authors: [{ name: 'PhoenixHired Team' }],
   creator: 'PhoenixHired',
   publisher: 'PhoenixHired',
