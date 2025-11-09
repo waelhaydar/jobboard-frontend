@@ -82,10 +82,7 @@ const TopMenu: React.FC<TopMenuProps> = ({
     
     // Add role-specific links
     if (userType === 'employer' && employerApproved !== false) {
-      items.push(
-        { href: '/employer', label: 'Dashboard' },
-        { href: '/employer/applications', label: 'Applications' }
-      )
+      items.push({ href: '/employer', label: 'Dashboard' })
     } else if (userType === 'admin') {
       items.push({ href: '/admin', label: 'Admin' })
     }

@@ -11,6 +11,9 @@ import {
   Target,
   Briefcase,
   Search,
+  BarChart3,
+  Download,
+  Building,
 } from 'lucide-react';
 import EmployerPageHero from '../../../components/EmployerPageHero';
 import type { InterviewRecord } from '@/types/interview';
@@ -147,30 +150,50 @@ export default function EmployerApplicationsPage({
   return (
     <div className="space-y-10">
       <EmployerPageHero
-        breadcrumbs={[
-          { label: 'Dashboard', href: '/employer' },
-          { label: 'Applications' },
-        ]}
         title={
           <span>
-            Manage{' '}
+            Welcome back,{' '}
             <span className="gradient-text">
-              Job Applications
+              {employer?.companyName || 'Company'}
             </span>
           </span>
         }
-        subtitle="Review every role’s pipeline at a glance, then dive deep into the details."
+        subtitle="Manage your job postings and review applications"
         actions={
-          <Link href="/employer/create-job" className="btn btn-primary btn-md flex items-center gap-2">
-            <Briefcase className="h-4 w-4" />
-            Post New Job
-          </Link>
+          <>
+            <button className="btn btn-outline btn-md">
+              <Download className="w-4 h-4" />
+              Export
+            </button>
+            <Link href="/employer/create-job" className="btn btn-primary btn-md">
+              <Building className="w-4 h-4" />
+              Post New Job
+            </Link>
+          </>
         }
-        meta={
-          <span className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Users className="h-4 w-4" />
-            {overallStats.total} total applications
-          </span>
+        bottomSlot={
+          <div className="flex border-b border-border">
+            <Link
+              href="/employer"
+              className="px-4 py-2 font-medium border-b-2 border-transparent text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <BarChart3 className="w-4 h-4 inline mr-2" />
+              Overview
+            </Link>
+            <Link
+              href="/employer/applications"
+              aria-current="page"
+              className="px-4 py-2 font-medium border-b-2 border-primary text-primary flex items-center gap-2"
+            >
+              <Users className="w-4 h-4" />
+              Applications
+              {overallStats.total > 0 && (
+                <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                  {overallStats.total}
+                </span>
+              )}
+            </Link>
+          </div>
         }
       />
 

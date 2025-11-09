@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Created with Inkscape (http://www.inkscape.org/) -->
-
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Uncial+Antiqua&display=swap');
+  text { font-family: 'Uncial Antiqua', cursive; }
+</style>
 <svg
    version="1.1"
    id="svg1"
