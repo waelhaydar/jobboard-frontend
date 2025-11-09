@@ -3,7 +3,7 @@
 
 
 import Link from 'next/link'
-import { FaPhoenixFramework } from 'react-icons/fa'
+import { PhoenixLogo } from './PhoenixLogo'
 
 export default function Footer() {
   const jobSeekerLinks = [
@@ -22,11 +22,9 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="col-span-2 sm:col-span-2 lg:col-span-2">
-            <div className="text-foreground inline-flex items-center gap-2 mb-4">
-              <FaPhoenixFramework className="h-10 w-10 " aria-hidden="true" />
-                <span className="uncialantiquaregular text-xl tracking-wide font-semibold flex items-baseline gap-1">
-    PhoenixHired
-  </span>
+            <div className="text-foreground inline-flex items-center gap-3 mb-4">
+              <PhoenixLogo className="h-16" alt="PhoenixHired logo" />
+              <span className="sr-only">PhoenixHired</span>
             </div>
             <p className="text-muted-foreground mb-6 max-w-md">
               Empowering teams to hire smarter and helping Lebanese candidates land their next opportunity across the world.

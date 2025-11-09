@@ -1,5 +1,6 @@
 import React from 'react'
 import LinkGuard from './LinkGuard'
+import { PhoenixLogo } from './PhoenixLogo'
 
 interface NavigationItemProps {
   href: string
@@ -11,13 +12,6 @@ interface NavigationItemProps {
   isActive?: boolean
   onClick?: () => void
 }
-
-const LogoText = () => (
-  <span className="uncialantiquaregular text-xl tracking-wide font-semibold flex items-baseline gap-1">
-    <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Phoenix</span>
-    <span className="text-accent-700">Hired</span>
-  </span>
-)
 
 export const NavigationItem: React.FC<NavigationItemProps> = ({
   href,
@@ -43,6 +37,14 @@ export const NavigationItem: React.FC<NavigationItemProps> = ({
     `}
   >
     {icon && <span className="flex-shrink-0">{icon}</span>}
-    {isLogo ? <LogoText /> : label}
+    {isLogo ? (
+      <PhoenixLogo
+        className="h-16"
+        priority
+        alt={`${label} logo`}
+      />
+    ) : (
+      label
+    )}
   </LinkGuard>
 )
