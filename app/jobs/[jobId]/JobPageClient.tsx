@@ -44,56 +44,108 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
   const showOwnerBanner = isEmployer && (jobIsHidden || jobIsArchived)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://phoenixhired.com'
 
+  const allowedEmploymentTypes = new Set([
+    'FULL_TIME',
+    'PART_TIME',
+    'CONTRACT',
+    'TEMPORARY',
+    'INTERN',
+    'VOLUNTEER',
+    'PER_DIEM',
+  ])
+
   const jobPostingJsonLd = useMemo(() => {
     if (!job) return null
 
-    const employmentType = job.jobType
-      ? job.jobType.replace(/_/g, ' ')
+    const employmentType = job.jobType && allowedEmploymentTypes.has(job.jobType)
+      ? job.jobType
       : 'FULL_TIME'
 
     const salaryValue =
       job.basicMonthlySalaryUSD ??
       (typeof job.salary === 'number' ? job.salary : undefined)
 
-    const baseSalary = salaryValue
+    const salaryAmount = salaryValue ? Number(salaryValue) : undefined
+
+    const baseSalary = salaryAmount
       ? {
           '@type': 'MonetaryAmount',
           currency: 'USD',
           value: {
             '@type': 'QuantitativeValue',
-            value: Number(salaryValue),
+            value: salaryAmount,
             unitText: 'MONTH',
           },
         }
       : undefined
 
-    const jobLocation = job.location
+    const locationParts = job.location?.split(',').map((part: string) => part.trim()).filter(Boolean) ?? []
+    const addressLocality = locationParts[0]
+    const addressCountry = locationParts.length > 1 ? locationParts[locationParts.length - 1] : undefined
+    const addressRegion = locationParts.length > 2 ? locationParts[1] : undefined
+
+    const jobLocation = addressLocality || addressRegion || addressCountry
       ? {
           '@type': 'Place',
           address: {
             '@type': 'PostalAddress',
-            addressLocality: job.location,
+            ...(addressLocality && { addressLocality }),
+            ...(addressRegion && { addressRegion }),
+            ...(addressCountry && { addressCountry }),
           },
         }
       : undefined
+
+    const employerWebsite = job?.employer?.website?.trim()
+    const employerLogo = job?.employer?.imageUrl
+      ? job.employer.imageUrl.startsWith('http')
+        ? job.employer.imageUrl
+        : `${siteUrl}${job.employer.imageUrl.startsWith('/') ? job.employer.imageUrl : `/${job.employer.imageUrl}`}`
+      : `${siteUrl}/PhoenixHired.svg`
+
+    const benefitLabels: string[] = []
+    if (job.transportation) benefitLabels.push('Transportation allowance')
+    if (job.accommodation) benefitLabels.push('Housing or accommodation provided')
+    if (job.freeMeals) benefitLabels.push('Free meals')
+    if (job.companyCar) benefitLabels.push('Company car')
+    if (job.visaProvided) benefitLabels.push('Visa sponsorship')
+    if (job.annualTicket) benefitLabels.push('Annual flight ticket')
+
+    const incentiveCompensation = job.bonuses ? 'Performance bonuses available' : undefined
+    const jobBenefits = benefitLabels.length ? benefitLabels.join(', ') : undefined
+
+    const cleanedDescriptionSections = [job.jobIntro, job.keyResponsibilities, job.requirements, job.description]
+      .filter(Boolean)
+      .map((section) =>
+        section!
+          .replace(/(Key Responsibilities:|Requirements:|Job Intro:)/gi, '')
+          .replace(/\r?\n+/g, '\n')
+          .trim(),
+      )
+      .filter(Boolean)
+
+    const description = cleanedDescriptionSections.join('\n\n') || job.description || ''
 
     return {
       '@context': 'https://schema.org',
       '@type': 'JobPosting',
       title: job.title,
-      description: job.description,
+      description,
       datePosted: job.createdAt ? new Date(job.createdAt).toISOString() : undefined,
       validThrough: job.endDate ? new Date(job.endDate).toISOString() : undefined,
       employmentType,
       hiringOrganization: {
         '@type': 'Organization',
         name: job?.employer?.companyName || 'PhoenixHired Employer',
-        sameAs: siteUrl,
+        sameAs: employerWebsite || siteUrl,
+        ...(employerLogo && { logo: employerLogo }),
       },
       jobLocation,
       baseSalary,
       applicantLocationRequirements: job.location || undefined,
       directApply: true,
+      incentiveCompensation,
+      jobBenefits,
       identifier: {
         '@type': 'PropertyValue',
         name: 'PhoenixHired',

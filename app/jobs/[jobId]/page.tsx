@@ -56,6 +56,7 @@ export default async function JobPage({ params }: JobPageProps) {
           companyName: true,
           email: true,
           imageUrl: true,
+          website: true,
           companyDescription: true,
           approved: true,
           type: true,
