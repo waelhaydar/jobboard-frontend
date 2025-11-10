@@ -134,32 +134,6 @@ export async function POST(req) {
     }
 
     let resumePath = null;
-    let extractedText = '';
-    let extractedName = null;
-    let extractedEmail = null;
-    let extractedPhone = null;
-    let extractedLinkedIn = null;
-    let extractedSkills = null;
-    let yearsExperience = null;
-    let careerLevel = null;
-    let experienceRelatedToJob = null;
-    let last3Positions = null;
-    let educationLevel = null;
-    let totalSkills = null;
-    let hardSkills = null;
-    let softSkills = null;
-    let topKeywords = null;
-    let textPreview = null;
-    let finalMatchScore: number | null = null;
-    let semanticMatch: any = null;
-    let semanticScore: number | null = null;
-    let semanticNotes: string | null = null;
-    let accomplishmentScore: number | null = null;
-    let accomplishmentsData: any = null;
-    let taxonomyHits: any = null;
-    let taxonomyAlignment: any = null;
-    let recommendationsData: any = null;
-    let roleAlignment: any = null;
 
     let fileBuffer, filename;
 
@@ -222,148 +196,74 @@ export async function POST(req) {
       filename = path.basename(resumePath);
     }
 
-    // Parse the CV
-    let parsed = null;
-    try {
-      parsed = await parseCV(fileBuffer, filename, {
-        jobDescription: job.description,
-        requiredYearsExperience: job.requiredYearsExperience,
-        requiredEducationLevel: job.requiredEducationLevel,
-        requiredCareerLevel: job.requiredCareerLevel,
-        jobTitle: job.title,
-      });
-    } catch (parseError) {
-      console.error('CV parsing error:', parseError);
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'We could not reach the resume analyzer. Please try again shortly or contact support if the issue persists.',
-        },
-        { status: 503 },
-      );
-    }
-
-    if (!parsed) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: 'We could not reach the resume analyzer. Please try again shortly or contact support if the issue persists.',
-        },
-        { status: 503 },
-      );
-    }
-
-    extractedName = parsed.basic_info.name || null;
-    extractedEmail = parsed.basic_info.email || null;
-    extractedPhone = parsed.basic_info.phone || null;
-    extractedLinkedIn = parsed.basic_info.linkedin || null;
-    const hardSkillsArray = Array.isArray(parsed.analysis.hard_skills) ? parsed.analysis.hard_skills : []
-    const softSkillsArray = Array.isArray(parsed.analysis.soft_skills) ? parsed.analysis.soft_skills : []
-
-    extractedSkills = JSON.stringify([...hardSkillsArray, ...softSkillsArray]) || null;
-    extractedText = parsed.text_preview || '';
-    yearsExperience = parsed.analysis.years_experience || null;
-    careerLevel = parsed.analysis.career_level || null;
-    experienceRelatedToJob = parsed.analysis.job_fit?.overall_score || null;
-    last3Positions = JSON.stringify(parsed.analysis.last_3_positions) || null;
-    educationLevel = parsed.analysis.education_level || null;
-    totalSkills = parsed.analysis.total_skills || null;
-    hardSkills = JSON.stringify(hardSkillsArray) || null;
-    softSkills = JSON.stringify(softSkillsArray) || null;
-    topKeywords = JSON.stringify(parsed.analysis.top_keywords) || null;
-    textPreview = parsed.text_preview || null;
-    semanticMatch = parsed.analysis.semantic_match ?? null;
-    semanticScore = parsed.analysis.job_fit?.semantic_score ?? null;
-    semanticNotes = parsed.analysis.job_fit?.semantic_notes ?? null;
-    accomplishmentScore = parsed.analysis.job_fit?.accomplishment_score ?? null;
-    accomplishmentsData = parsed.analysis.accomplishments ?? null;
-    taxonomyHits = parsed.analysis.taxonomy_hits ?? null;
-    taxonomyAlignment = parsed.analysis.job_fit?.taxonomy_alignment ?? null;
-    recommendationsData = parsed.analysis.recommendations ?? null;
-    roleAlignment = parsed.analysis.job_fit?.role_alignment ?? null;
-
-    const atsMatchScore = parsed.analysis.job_fit?.overall_score ?? null;
-    let keywordMatchScore: number | null = null;
-
-    // Calculate keyword score only as a fallback when ATS scoring is unavailable
-    if (!atsMatchScore && extractedText && job.description) {
-      const resumeText = extractedText.toLowerCase();
-      const jobDescription = job.description.toLowerCase();
-
-      const keywords = jobDescription
-        .split(/\W+/)
-        .filter((word) => word.length > 2)
-        .map((word) => word.toLowerCase());
-
-      if (keywords.length > 0) {
-        const uniqueKeywords = [...new Set(keywords)];
-        const matchedKeywords = uniqueKeywords.reduce(
-          (count, keyword) => (resumeText.includes(keyword) ? count + 1 : count),
-          0,
-        );
-
-        keywordMatchScore = (matchedKeywords / uniqueKeywords.length) * 100;
-      }
-    }
-
-    finalMatchScore = atsMatchScore ?? keywordMatchScore;
-
-    // Create application record
-    const roundedMatchScore = finalMatchScore !== null ? Math.round(finalMatchScore) : null;
-
-    const applicationData: any = {
+    const baseApplicationData: any = {
       jobId,
       employerId,
       candidateId: userId,
       resumePath,
       status: 'PENDING',
-      score: roundedMatchScore,
-      extractedText: extractedText ? extractedText.substring(0, 1000) : null,
-      extractedName: extractedName,
-      extractedEmail: extractedEmail,
-      extractedPhone: extractedPhone,
-      extractedLinkedIn: extractedLinkedIn,
-      extractedSkills: extractedSkills,
-      yearsExperience: yearsExperience,
-      careerLevel: careerLevel,
-      experienceRelatedToJob: experienceRelatedToJob,
-      last3Positions: last3Positions,
-      educationLevel: educationLevel,
-      totalSkills: totalSkills,
-      hardSkills: hardSkills,
-      softSkills: softSkills,
-      topKeywords: topKeywords,
-      textPreview: textPreview,
-      semanticMatch,
-      semanticScore,
-      semanticNotes,
-      accomplishmentScore,
-      accomplishmentsData,
-      taxonomyHits,
-      taxonomyAlignment,
-      recommendationsData,
-      roleAlignment,
+      score: null,
+      extractedText: null,
+      extractedName: null,
+      extractedEmail: null,
+      extractedPhone: null,
+      extractedLinkedIn: null,
+      extractedSkills: null,
+      yearsExperience: null,
+      careerLevel: null,
+      experienceRelatedToJob: null,
+      last3Positions: null,
+      educationLevel: null,
+      totalSkills: null,
+      hardSkills: null,
+      softSkills: null,
+      topKeywords: null,
+      textPreview: null,
+      semanticMatch: null,
+      semanticScore: null,
+      semanticNotes: null,
+      accomplishmentScore: null,
+      accomplishmentsData: null,
+      taxonomyHits: null,
+      taxonomyAlignment: null,
+      recommendationsData: null,
+      roleAlignment: null,
     };
 
     const application = await prisma.application.create({
-      data: applicationData,
+      data: baseApplicationData,
     });
 
-    // Return success response
+    const resumeArrayBuffer = fileBuffer
+      ? fileBuffer.buffer.slice(fileBuffer.byteOffset, fileBuffer.byteOffset + fileBuffer.byteLength)
+      : null
+
+    if (resumeArrayBuffer) {
+      const safeFilename = filename || (resumePath ? path.basename(resumePath) : 'resume.pdf')
+      processApplicationAnalysis({
+        applicationId: application.id,
+        job,
+        resumeArrayBuffer,
+        resumeFileName: safeFilename,
+      }).catch((err) => {
+        console.error('Background application analysis failed', err)
+      })
+    }
+
     return NextResponse.json({
       success: true,
       applicationId: application.id,
-      score: roundedMatchScore,
-      message: 'Application submitted successfully!',
+      score: null,
+      message: 'Application submitted successfully! We’ll process your resume in the background.',
       redirectUrl: '/thank-you',
       data: {
         id: application.id,
-        score: roundedMatchScore,
+        score: null,
         resumePath: resumePath,
-        analysis: parsed ? parsed.analysis : null,
-        basic_info: parsed ? parsed.basic_info : null,
-        text_preview: parsed ? parsed.text_preview : null,
-        role_alignment: roleAlignment,
+        analysis: null,
+        basic_info: null,
+        text_preview: null,
+        role_alignment: null,
       }
     });
 
@@ -376,5 +276,96 @@ export async function POST(req) {
       }, 
       { status: 500 }
     );
+  }
+}
+
+type BackgroundAnalysisJob = {
+  applicationId: number
+  job: {
+    id: string
+    title: string | null
+    description: string | null
+    requiredYearsExperience?: number | null
+    requiredEducationLevel?: string | null
+    requiredCareerLevel?: string | null
+  }
+  resumeArrayBuffer: ArrayBuffer
+  resumeFileName: string
+}
+
+async function processApplicationAnalysis({ applicationId, job, resumeArrayBuffer, resumeFileName }: BackgroundAnalysisJob) {
+  try {
+    const parsed = await parseCV(resumeArrayBuffer, resumeFileName, {
+      jobDescription: job.description,
+      requiredYearsExperience: job.requiredYearsExperience ?? undefined,
+      requiredEducationLevel: job.requiredEducationLevel ?? undefined,
+      requiredCareerLevel: job.requiredCareerLevel ?? undefined,
+      jobTitle: job.title ?? undefined,
+    })
+
+    if (!parsed) return
+
+    const hardSkillsArray = Array.isArray(parsed.analysis?.hard_skills) ? parsed.analysis.hard_skills : []
+    const softSkillsArray = Array.isArray(parsed.analysis?.soft_skills) ? parsed.analysis.soft_skills : []
+    const extractedText = parsed.text_preview || ''
+    const extractedSkills = JSON.stringify([...hardSkillsArray, ...softSkillsArray]) || null
+
+    const atsMatchScore = parsed.analysis?.job_fit?.overall_score ?? null
+    let keywordMatchScore: number | null = null
+
+    if (!atsMatchScore && extractedText && job.description) {
+      const resumeText = extractedText.toLowerCase()
+      const jobDescription = job.description.toLowerCase()
+      const keywords = jobDescription
+        .split(/\W+/)
+        .filter((word) => word.length > 2)
+        .map((word) => word.toLowerCase())
+
+      if (keywords.length > 0) {
+        const uniqueKeywords = [...new Set(keywords)]
+        const matched = uniqueKeywords.reduce(
+          (count, keyword) => (resumeText.includes(keyword) ? count + 1 : count),
+          0,
+        )
+        keywordMatchScore = (matched / uniqueKeywords.length) * 100
+      }
+    }
+
+    const finalScore = atsMatchScore ?? keywordMatchScore
+    const roundedScore = finalScore !== null ? Math.round(finalScore) : null
+
+    await prisma.application.update({
+      where: { id: applicationId },
+      data: {
+        score: roundedScore,
+        extractedText: extractedText ? extractedText.substring(0, 1000) : null,
+        extractedName: parsed.basic_info?.name || null,
+        extractedEmail: parsed.basic_info?.email || null,
+        extractedPhone: parsed.basic_info?.phone || null,
+        extractedLinkedIn: parsed.basic_info?.linkedin || null,
+        extractedSkills,
+        yearsExperience: parsed.analysis?.years_experience ?? null,
+        careerLevel: parsed.analysis?.career_level ?? null,
+        experienceRelatedToJob: parsed.analysis?.job_fit?.overall_score ?? null,
+        last3Positions: JSON.stringify(parsed.analysis?.last_3_positions ?? null),
+        educationLevel: parsed.analysis?.education_level ?? null,
+        totalSkills: parsed.analysis?.total_skills ?? null,
+        hardSkills: JSON.stringify(hardSkillsArray) || null,
+        softSkills: JSON.stringify(softSkillsArray) || null,
+        topKeywords: JSON.stringify(parsed.analysis?.top_keywords ?? null),
+        textPreview: parsed.text_preview || null,
+        semanticMatch: parsed.analysis?.semantic_match ?? null,
+        semanticScore: parsed.analysis?.job_fit?.semantic_score ?? null,
+        semanticNotes: parsed.analysis?.job_fit?.semantic_notes ?? null,
+        accomplishmentScore: parsed.analysis?.job_fit?.accomplishment_score ?? null,
+        accomplishmentsData: parsed.analysis?.accomplishments ?? null,
+        taxonomyHits: parsed.analysis?.taxonomy_hits ?? null,
+        taxonomyAlignment: parsed.analysis?.job_fit?.taxonomy_alignment ?? null,
+        recommendationsData: parsed.analysis?.recommendations ?? null,
+        roleAlignment: parsed.analysis?.job_fit?.role_alignment ?? null,
+      },
+    })
+  } catch (error) {
+    console.error(`Failed to process application ${applicationId}`, error)
   }
 }
