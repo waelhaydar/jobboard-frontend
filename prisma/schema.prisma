@@ -108,6 +108,8 @@ model Job {
   freeMeals             Boolean        @default(false)
   bonuses               Boolean        @default(false)
   companyCar            Boolean        @default(false)
+  visaProvided          Boolean        @default(false)
+  annualTicket          Boolean        @default(false)
   isHidden              Boolean        @default(false)
   hiddenAt              DateTime?
   isArchived            Boolean        @default(false)

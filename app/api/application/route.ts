@@ -43,11 +43,12 @@ async function parseCV(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 seconds timeout
 
-    const res = await fetch(`https://jobboard-backend-ht5v.onrender.com/${endpoint}`, {
+    const res = await fetch(`https://jobboard-backend-silz4a.fly.dev/${endpoint}`, {
       method: 'POST',
       body: formData,
       signal: controller.signal
     });
+    // Previous endpoint: https://jobboard-backend-ht5v.onrender.com/${endpoint}
 
     clearTimeout(timeoutId);
 

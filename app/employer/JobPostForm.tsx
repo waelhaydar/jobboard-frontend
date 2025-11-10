@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import { useState, useEffect, type ChangeEvent, type FocusEvent } from 'react'
 import { useRouter } from 'next/navigation'
@@ -37,6 +37,9 @@ interface Job {
   freeMeals?: boolean;
   bonuses?: boolean;
   companyCar?: boolean;
+  visaProvided?: boolean;
+  annualTicket?: boolean;
+  vacancies?: number;
   status?: string;
 }
 
@@ -91,12 +94,15 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
     hiringFrom: job?.hiringFrom || '',
     hiringForCompany: job?.hiringForCompany || '',
     basicMonthlySalaryUSD: job?.basicMonthlySalaryUSD || '',
+    vacancies: job?.vacancies?.toString() || '1',
     status: job?.status || 'ACTIVE',
     transportation: job?.transportation || false,
     accommodation: job?.accommodation || false,
     freeMeals: job?.freeMeals || false,
     bonuses: job?.bonuses || false,
-    companyCar: job?.companyCar || false
+    companyCar: job?.companyCar || false,
+    visaProvided: job?.visaProvided || false,
+    annualTicket: job?.annualTicket || false
   })
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -186,12 +192,15 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
         hiringFrom: job.hiringFrom || '',
         hiringForCompany: job.hiringForCompany || '',
         basicMonthlySalaryUSD: job.basicMonthlySalaryUSD || '',
+        vacancies: job.vacancies?.toString() || '1',
         status: job.status || 'ACTIVE',
         transportation: job.transportation || false,
         accommodation: job.accommodation || false,
         freeMeals: job.freeMeals || false,
         bonuses: job.bonuses || false,
-        companyCar: job.companyCar || false
+        companyCar: job.companyCar || false,
+        visaProvided: job.visaProvided || false,
+        annualTicket: job.annualTicket || false
       })
     }
   }, [job])
@@ -240,12 +249,16 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
           formData.requiredCareerLevel.trim() &&
           formData.requiredYearsExperience.trim()
         )
-      case 2:
+      case 2: {
+        const vacanciesValue = Number(formData.vacancies)
         return (
           Boolean(formData.location.trim()) &&
           Boolean(formData.jobType) &&
-          (!isAgency || Boolean(formData.hiringForCompany.trim()))
+          (!isAgency || Boolean(formData.hiringForCompany.trim())) &&
+          Number.isFinite(vacanciesValue) &&
+          vacanciesValue >= 1
         )
+      }
       case 3:
         return true // Benefits are optional
       case 4:
@@ -287,12 +300,15 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
       submitData.append('hiringFrom', formData.hiringFrom)
       submitData.append('hiringForCompany', isAgency ? formData.hiringForCompany : '')
       submitData.append('basicMonthlySalaryUSD', formData.basicMonthlySalaryUSD.toString())
+      submitData.append('vacancies', formData.vacancies.toString())
       submitData.append('status', formData.status)
       submitData.append('transportation', formData.transportation.toString())
       submitData.append('accommodation', formData.accommodation.toString())
       submitData.append('freeMeals', formData.freeMeals.toString())
       submitData.append('bonuses', formData.bonuses.toString())
       submitData.append('companyCar', formData.companyCar.toString())
+      submitData.append('visaProvided', formData.visaProvided.toString())
+      submitData.append('annualTicket', formData.annualTicket.toString())
       submitData.append('requiredYearsExperience', formData.requiredYearsExperience)
       submitData.append('requiredEducationLevel', formData.requiredEducationLevel)
       submitData.append('requiredCareerLevel', formData.requiredCareerLevel)
@@ -326,12 +342,15 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
             hiringFrom: '',
             hiringForCompany: '',
             basicMonthlySalaryUSD: '',
+            vacancies: '1',
             status: 'ACTIVE',
             transportation: false,
             accommodation: false,
             freeMeals: false,
             bonuses: false,
-            companyCar: false
+            companyCar: false,
+            visaProvided: false,
+            annualTicket: false
           })
         } else {
           onSuccess?.()
@@ -491,22 +510,6 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
                 </select>
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Experience Level
-                </label>
-                <select
-                  value={formData.experience}
-                  onChange={(e) => updateFormData('experience', e.target.value)}
-                  className="input"
-                >
-                  <option value="ENTRY_LEVEL">Entry Level</option>
-                  <option value="ASSOCIATE">Associate</option>
-                  <option value="MID_SENIOR_LEVEL">Mid Senior Level</option>
-                  <option value="DIRECTOR">Director</option>
-                  <option value="EXECUTIVE">Executive</option>
-                </select>
-              </div>
             </div>
           </div>
         )
@@ -560,12 +563,6 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
                   className="input"
                   placeholder="Country or region"
                 />
-                {formData.hiringFrom && formData.hiringFrom.toLowerCase() !== 'lebanon' && (
-                  <div className="flex items-center gap-2 mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                    <AlertCircle className="w-4 h-4 text-yellow-600" />
-                    <span className="text-sm text-yellow-800">Visa sponsorship may be required</span>
-                  </div>
-                )}
               </div>
 
               {isAgency && (
@@ -582,7 +579,7 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
                     required={isAgency}
                   />
                   <p className="text-xs text-muted-foreground mt-2">
-                    Displayed to candidates as “Hiring for {formData.hiringForCompany || 'Client company'}”.
+                    Displayed to candidates as â€œHiring for {formData.hiringForCompany || 'Client company'}â€.
                   </p>
                 </div>
               )}
@@ -603,22 +600,22 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
                   />
                 </div>
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Job Status
-              </label>
-              <select
-                value={formData.status}
-                onChange={(e) => updateFormData('status', e.target.value)}
-                className="input"
-              >
-                <option value="ACTIVE">Active</option>
-                <option value="CLOSED">Closed</option>
-                <option value="FILLED">Filled</option>
-                <option value="LIMIT_REACHED">Limit Reached</option>
-              </select>
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Number of vacancies *
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={formData.vacancies}
+                  onChange={(e) => updateFormData('vacancies', e.target.value)}
+                  className="input"
+                  placeholder="1"
+                  required
+                />
+              </div>
             </div>
           </div>
         )
@@ -635,8 +632,10 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
                   { key: 'transportation', label: 'Transportation Allowance', icon: '🚗' },
                   { key: 'accommodation', label: 'Housing/Accommodation', icon: '🏠' },
                   { key: 'freeMeals', label: 'Free Meals', icon: '🍽️' },
-                  { key: 'bonuses', label: 'Performance Bonuses', icon: '💰' },
-                  { key: 'companyCar', label: 'Company Car', icon: '🚙' }
+                  { key: 'bonuses', label: 'Performance Bonuses', icon: '🎯' },
+                  { key: 'companyCar', label: 'Company Car', icon: '🚙' },
+                  { key: 'visaProvided', label: 'Visa Provided', icon: '🛂' },
+                  { key: 'annualTicket', label: 'Annual Flight Ticket', icon: '✈️' },
                 ].map((benefit) => (
                   <label
                     key={benefit.key}
@@ -661,7 +660,18 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
           </div>
         )
 
-      case 4:
+      case 4: {
+        const benefitKeys = [
+          'transportation',
+          'accommodation',
+          'freeMeals',
+          'bonuses',
+          'companyCar',
+          'visaProvided',
+          'annualTicket',
+        ] as const
+        const hasBenefits = benefitKeys.some((key) => Boolean(formData[key as keyof typeof formData]))
+
         return (
           <div className="space-y-6">
             <div className="text-center mb-8">
@@ -681,10 +691,6 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Type:</span>
                     <span className="font-medium text-foreground">{formData.jobType.replace('_', ' ').toLowerCase().replace(/\b\w/g, l => l.toUpperCase())}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Experience:</span>
-                    <span className="font-medium text-foreground">{formData.experience.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Required experience:</span>
@@ -724,6 +730,10 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
                       {formData.basicMonthlySalaryUSD ? `$${formData.basicMonthlySalaryUSD}/month` : 'Not specified'}
                     </span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Vacancies:</span>
+                    <span className="font-medium text-foreground">{formData.vacancies || '1'}</span>
+                  </div>
                 </div>
               </div>
 
@@ -757,21 +767,16 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
               <div className="card p-6">
                 <h4 className="font-semibold text-foreground mb-3">Benefits</h4>
                 <div className="flex flex-wrap gap-2">
-                  {Object.entries(formData).map(([key, value]) => {
-                    if (key.includes('transportation') || key.includes('accommodation') ||
-                        key.includes('freeMeals') || key.includes('bonuses') || key.includes('companyCar')) {
-                      if (value) {
-                        const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())
-                        return (
-                          <span key={key} className="badge badge-primary">
-                            {label}
-                          </span>
-                        )
-                      }
-                    }
-                    return null
+                  {benefitKeys.map((key) => {
+                    if (!formData[key as keyof typeof formData]) return null
+                    const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, (char) => char.toUpperCase())
+                    return (
+                      <span key={key} className="badge badge-primary">
+                        {label}
+                      </span>
+                    )
                   })}
-                  {!(formData.transportation || formData.accommodation || formData.freeMeals || formData.bonuses || formData.companyCar) && (
+                  {!hasBenefits && (
                     <span className="text-muted-foreground text-sm">No benefits selected</span>
                   )}
                 </div>
@@ -779,6 +784,7 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
             </div>
           </div>
         )
+      }
 
       default:
         return null
@@ -877,4 +883,5 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
     </div>
   )
 }
+
 

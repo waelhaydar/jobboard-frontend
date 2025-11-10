@@ -56,7 +56,7 @@ export default async function ContractPage({ params }: { params: { contractId: s
   }
 
   return (
-    <div className="contract-print-root px-4 py-8 sm:px-8">
+    <div className="agreement-print-root px-4 py-8 sm:px-8">
       <ContractViewer contract={serializedContract} viewerRole={viewerRole} />
     </div>
   )

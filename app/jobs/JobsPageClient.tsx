@@ -154,7 +154,7 @@ export default function JobsPageClient({ jobs = [], jobsByCategory = [], stats =
               Find Your Next <span className="txtgrdnt">Opportunity</span>
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Discover {safeJobs.length}+ opportunities on RiseBoard?,? from PhoenixVerified?,? employers
+              Discover {safeJobs.length}+ opportunities on RiseBoard™ from PhoenixVerified™ employers
             </p>
           </div>
         </div>

@@ -482,10 +482,11 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       const formData = new FormData()
       formData.append('file', file)
 
-      const res = await fetch('https://jobboard-backend-ht5v.onrender.com/parse-cv', {
+      const res = await fetch('https://jobboard-backend-silz4a.fly.dev/parse-cv', {
         method: 'POST',
         body: formData,
       })
+      // Previous endpoint: https://jobboard-backend-ht5v.onrender.com/parse-cv
 
       if (!res.ok) {
         throw new Error(`CV parsing failed with status: ${res.status}`)

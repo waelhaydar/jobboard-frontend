@@ -39,6 +39,9 @@ export async function GET(req: Request) {
         freeMeals: true,
         bonuses: true,
         companyCar: true,
+        visaProvided: true,
+        annualTicket: true,
+        vacancies: true,
         status: true,
       }
     })
@@ -76,9 +79,12 @@ export async function POST(req: Request){
     const freeMeals = form.get('freeMeals')?.toString() === 'true'
     const bonuses = form.get('bonuses')?.toString() === 'true'
     const companyCar = form.get('companyCar')?.toString() === 'true'
+    const visaProvided = form.get('visaProvided')?.toString() === 'true'
+    const annualTicket = form.get('annualTicket')?.toString() === 'true'
     const requiredYearsExperienceRaw = form.get('requiredYearsExperience')?.toString().trim()
     const requiredEducationLevelRaw = form.get('requiredEducationLevel')?.toString()
     const requiredCareerLevelRaw = form.get('requiredCareerLevel')?.toString()
+    const vacanciesRaw = form.get('vacancies')?.toString()
 
     const validJobTypes = Object.values(JobType)
     const jobTypeValue = jobType && validJobTypes.includes(jobType as JobType) ? (jobType as JobType) : JobType.FULL_TIME
@@ -117,6 +123,12 @@ export async function POST(req: Request){
       ? (experienceRaw as Experience)
       : Experience.ENTRY_LEVEL
 
+    const parsedVacancies = vacanciesRaw ? Number(vacanciesRaw) : 1
+    if (!Number.isFinite(parsedVacancies) || parsedVacancies < 1) {
+      return NextResponse.json({ error: 'Number of vacancies must be at least 1' }, { status: 400 })
+    }
+    const normalizedVacancies = Math.floor(parsedVacancies)
+
     const createData: any = {
       title,
       slug: slug,
@@ -129,7 +141,7 @@ export async function POST(req: Request){
       salary: basicMonthlySalaryUSD ? parseInt(basicMonthlySalaryUSD) : 0,
       salaryType: 'MONTHLY',
       salaryRange: null,
-      vacancies: 1,
+      vacancies: normalizedVacancies,
       experience: experienceValue,
       applicantLimit: 100,
       applicationsCount: 0,
@@ -143,6 +155,8 @@ export async function POST(req: Request){
       freeMeals,
       bonuses,
       companyCar,
+      visaProvided,
+      annualTicket,
       category: validatedCategory,
       requiredYearsExperience: normalizedRequiredYears,
       requiredEducationLevel: requiredEducationLevelRaw as EducationLevel,

@@ -89,16 +89,16 @@ export function ContractViewer({ contract, viewerRole }: ContractViewerProps) {
       const response = await fetch(`/api/contracts/${currentContract.id}/sign`, { method: 'POST' })
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}))
-        throw new Error(payload?.error || 'Unable to sign contract right now.')
+        throw new Error(payload?.error || 'Unable to sign agreement right now.')
       }
       const payload = await response.json()
       setCurrentContract((prev) => ({
         ...prev,
         ...payload.contract,
       }))
-      toast.success('Contract signed successfully.')
+      toast.success('Agreement signed successfully.')
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unable to sign contract.'
+      const message = err instanceof Error ? err.message : 'Unable to sign agreement.'
       setError(message)
       toast.error(message)
     } finally {
@@ -119,7 +119,7 @@ export function ContractViewer({ contract, viewerRole }: ContractViewerProps) {
       <div className="rounded-3xl border border-border/60 bg-card/80 p-6 shadow-sm">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm text-muted-foreground">Digital contract</p>
+            <p className="text-sm text-muted-foreground">Digital agreement</p>
             <h1 className="text-3xl font-semibold text-foreground">
               {terms?.jobTitle || currentContract.job.title}
             </h1>
@@ -157,7 +157,7 @@ export function ContractViewer({ contract, viewerRole }: ContractViewerProps) {
               ) : (
                 <>
                   <CheckCircle className="mr-2 h-4 w-4" />
-                  Sign contract
+                  Sign agreement
                 </>
               )}
             </button>
@@ -176,7 +176,7 @@ export function ContractViewer({ contract, viewerRole }: ContractViewerProps) {
             ) : (
               <>
                 <Printer className="mr-2 h-4 w-4" />
-                Print contract
+                Print agreement
               </>
             )}
           </button>

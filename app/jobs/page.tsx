@@ -2,7 +2,7 @@
 export const dynamic = 'force-dynamic'
 import { prisma } from '../../lib/prismaClient'
 import JobsPageClient from './JobsPageClient'
-import { JobCategory } from '@prisma/client'
+import { JobCategory, JobStatus } from '@prisma/client'
 
 // In your types file
 export interface Job {
@@ -55,6 +55,7 @@ export default async function JobsPage() {
     
     const jobs = await prisma.job.findMany({
       where: {
+        status: JobStatus.ACTIVE,
         isHidden: false,
         isArchived: false,
       },

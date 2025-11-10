@@ -95,6 +95,8 @@ export interface NotificationWithJob extends Notification {
     freeMeals: boolean;
     bonuses: boolean;
     companyCar: boolean;
+    visaProvided: boolean;
+    annualTicket: boolean;
   } | null;
 }
 
@@ -126,5 +128,7 @@ export type NotificationWithJobPayload = Notification & {
     freeMeals: boolean;
     bonuses: boolean;
     companyCar: boolean;
+    visaProvided: boolean;
+    annualTicket: boolean;
   } | null;
 };

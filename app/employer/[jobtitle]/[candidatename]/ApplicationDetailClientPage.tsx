@@ -23,6 +23,8 @@ interface ContractSnapshot {
     freeMeals?: boolean
     bonuses?: boolean
     companyCar?: boolean
+    visaProvided?: boolean
+    annualTicket?: boolean
   }
 }
 
@@ -264,15 +266,15 @@ export default function ApplicationDetailClientPage({
       })
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}))
-        throw new Error(payload?.error || 'Unable to create contract right now.')
+        throw new Error(payload?.error || 'Unable to create agreement right now.')
       }
 
       const payload = await response.json()
       setContractState(payload.contract)
       setApplicationStatus(payload.application.status)
-      toast.success('Contract sent to candidate')
+      toast.success('Agreement sent to candidate')
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unable to create contract right now.'
+      const message = error instanceof Error ? error.message : 'Unable to create agreement right now.'
       setHireError(message)
       toast.error(message)
     } finally {
@@ -339,7 +341,7 @@ export default function ApplicationDetailClientPage({
                   className="btn btn-outline btn-sm flex items-center gap-2"
                 >
                   <FileText className="h-4 w-4" />
-                  View Contract
+                  View Agreement
                 </a>
               )}
             </div>
@@ -353,7 +355,7 @@ export default function ApplicationDetailClientPage({
         )}
         {!application.candidate?.id && applicationStatus === ApplicationStatus.ACCEPTED && (
           <div className="rounded-lg border border-border/60 bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-            The candidate needs a PhoenixHired profile to sign contracts. Ask them to complete registration before hiring.
+            The candidate needs a PhoenixHired profile to sign agreements. Ask them to complete registration before hiring.
           </div>
         )}
 

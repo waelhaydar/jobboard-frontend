@@ -73,6 +73,8 @@ export async function getApplicationData(jobtitle: string, candidatename: string
         freeMeals: true,
         bonuses: true,
         companyCar: true,
+        visaProvided: true,
+        annualTicket: true,
         status: true,
         requiredYearsExperience: true,
         requiredEducationLevel: true,

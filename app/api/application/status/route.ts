@@ -47,7 +47,7 @@ export async function PATCH(req: Request) {
       application.contract.candidateSignedAt
     ) {
       return NextResponse.json(
-        { error: 'Candidate already signed the contract. Status cannot be changed to shortlisted.' },
+        { error: 'Candidate already signed the agreement. Status cannot be changed to shortlisted.' },
         { status: 400 },
       )
     }

@@ -610,7 +610,7 @@ export default function CandidateProfile() {
                           className="mt-3 inline-flex items-center text-sm font-medium text-primary hover:text-primary/80"
                         >
                           <FileText className="h-4 w-4 mr-2" />
-                          View Contract
+                          View Agreement
                         </a>
                       )}
                     </div>

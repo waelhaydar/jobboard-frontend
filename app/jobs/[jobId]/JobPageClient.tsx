@@ -240,7 +240,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                             <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground">
                               <ShieldCheck className="h-4 w-4 text-primary" />
                               {hasActiveContract
-                                ? 'Editing locked while a contract is active'
+                                ? 'Editing locked while an agreement is active'
                                 : 'Unarchive this job to edit the posting'}
                             </div>
                           )}
@@ -351,7 +351,14 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
             )}
 
             {/* Benefits - Hide when editing */}
-            {!showEditForm && (job.transportation || job.accommodation || job.freeMeals || job.bonuses || job.companyCar) && (
+            {!showEditForm &&
+              (job.transportation ||
+                job.accommodation ||
+                job.freeMeals ||
+                job.bonuses ||
+                job.companyCar ||
+                job.visaProvided ||
+                job.annualTicket) && (
               <div className="bg-card/80 border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Benefits & Perks</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -383,6 +390,18 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                     <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
                       <CheckCircle className="w-4 h-4 text-green-500" />
                       <span className="text-sm text-foreground">Company Car</span>
+                    </div>
+                  )}
+                  {job.visaProvided && (
+                    <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-sm text-foreground">Visa Provided</span>
+                    </div>
+                  )}
+                  {job.annualTicket && (
+                    <div className="flex items-center gap-2 p-2 bg-muted rounded-lg">
+                      <CheckCircle className="w-4 h-4 text-green-500" />
+                      <span className="text-sm text-foreground">Annual Flight Ticket</span>
                     </div>
                   )}
                 </div>

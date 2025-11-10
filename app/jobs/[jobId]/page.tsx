@@ -25,6 +25,7 @@ export default async function JobPage({ params }: JobPageProps) {
       location: true,
       jobType: true,
       experience: true,
+      vacancies: true,
       category: true,
       requiredYearsExperience: true,
       requiredEducationLevel: true,
@@ -37,6 +38,8 @@ export default async function JobPage({ params }: JobPageProps) {
       freeMeals: true,
       bonuses: true,
       companyCar: true,
+      visaProvided: true,
+      annualTicket: true,
       status: true,
       slug: true,
       createdAt: true,
@@ -129,12 +132,15 @@ export default async function JobPage({ params }: JobPageProps) {
     }
 
     const isOwner = entity && entity.type === 'employer' && entity.employer?.id === updatedJob.employerId
+    const isAdmin = entity?.type === 'admin'
+    const canViewRestrictedJob = isOwner || isAdmin
 
-    if ((updatedJob.isHidden || updatedJob.isArchived) && !isOwner) {
+    if ((updatedJob.isHidden || updatedJob.isArchived) && !canViewRestrictedJob) {
       notFound()
     }
 
     const isEmployer = Boolean(isOwner)
+    const canViewApplications = isOwner || isAdmin
 
     // Always fetch application count for statistics
     const applicationCount = await prisma.application.count({
@@ -142,7 +148,7 @@ export default async function JobPage({ params }: JobPageProps) {
     })
 
     let applications = []
-    if (isEmployer) {
+    if (canViewApplications) {
       applications = await prisma.application.findMany({
         where: { jobId: updatedJob.id },
         include: {

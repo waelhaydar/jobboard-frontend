@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { ApplicationStatus, ContractStatus } from '@prisma/client'
+import { ApplicationStatus, ContractStatus, JobStatus } from '@prisma/client'
 import { prisma } from '../../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../../lib/authMiddleware'
 
@@ -42,7 +42,15 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
             freeMeals: true,
             bonuses: true,
             companyCar: true,
+            visaProvided: true,
+            annualTicket: true,
             employerId: true,
+            vacancies: true,
+            status: true,
+            isArchived: true,
+            archivedAt: true,
+            isHidden: true,
+            hiddenAt: true,
           },
         },
       },
@@ -64,6 +72,51 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
       return NextResponse.json({ error: 'Job details unavailable for this application.' }, { status: 400 })
     }
 
+    const maybeAutoArchiveJob = async () => {
+      if (!application.job) return null
+      const vacancyLimit = application.job.vacancies ?? 1
+      if (!vacancyLimit || vacancyLimit <= 0) return null
+
+      const hiredCount = await prisma.application.count({
+        where: { jobId: application.job.id, status: ApplicationStatus.HIRED },
+      })
+
+      if (hiredCount < vacancyLimit) {
+        return null
+      }
+
+      const now = new Date()
+      const updateData: Record<string, any> = {}
+
+      if (application.job.status !== JobStatus.FILLED) {
+        updateData.status = JobStatus.FILLED
+      }
+
+      if (!application.job.isArchived) {
+        updateData.isArchived = true
+        updateData.archivedAt = application.job.archivedAt ?? now
+      } else if (!application.job.archivedAt) {
+        updateData.archivedAt = now
+      }
+
+      if (!application.job.isHidden) {
+        updateData.isHidden = true
+        updateData.hiddenAt = application.job.hiddenAt ?? now
+      } else if (!application.job.hiddenAt) {
+        updateData.hiddenAt = now
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        return null
+      }
+
+      return prisma.job.update({
+        where: { id: application.job.id },
+        data: updateData,
+        select: { id: true, status: true, isArchived: true },
+      })
+    }
+
     if (application.contract) {
       if (application.status !== ApplicationStatus.HIRED) {
         await prisma.application.update({
@@ -71,9 +124,11 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
           data: { status: ApplicationStatus.HIRED },
         })
       }
+      const archivedJob = await maybeAutoArchiveJob()
       return NextResponse.json({
         contract: application.contract,
         application: { id: application.id, status: ApplicationStatus.HIRED },
+        jobAutoArchived: Boolean(archivedJob),
       })
     }
 
@@ -93,6 +148,8 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
         freeMeals: application.job.freeMeals,
         bonuses: application.job.bonuses,
         companyCar: application.job.companyCar,
+        visaProvided: application.job.visaProvided,
+        annualTicket: application.job.annualTicket,
       },
     }
 
@@ -115,7 +172,7 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
 
     const notificationsPayload = [
       {
-        title: 'Contract sent to candidate',
+        title: 'Agreement sent to candidate',
         body: `You initiated a hire for ${application.candidate.name || 'a candidate'} on ${application.job.title}.`,
         employerId: authResult.employer.id,
         jobId: application.job.id,
@@ -123,7 +180,7 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
       },
       {
         title: 'You have been hired!',
-        body: `${authResult.employer.companyName} would like to hire you for ${application.job.title}. Please review and sign the contract.`,
+        body: `${authResult.employer.companyName} would like to hire you for ${application.job.title}. Please review and sign the agreement.`,
         candidateId: application.candidateId,
         jobId: application.job.id,
         actionUrl: `/contracts/${contract.id}`,
@@ -134,12 +191,15 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
       await prisma.notification.createMany({ data: notificationsPayload })
     }
 
+    const archivedJob = await maybeAutoArchiveJob()
+
     return NextResponse.json({
       contract,
       application: { id: application.id, status: ApplicationStatus.HIRED },
+      jobAutoArchived: Boolean(archivedJob),
     })
   } catch (error) {
-    console.error('Failed to create hiring contract', error)
-    return NextResponse.json({ error: 'Unable to create contract' }, { status: 500 })
+    console.error('Failed to create hiring agreement', error)
+    return NextResponse.json({ error: 'Unable to create agreement' }, { status: 500 })
   }
 }

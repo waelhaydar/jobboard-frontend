@@ -35,7 +35,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
     if (job.contracts && job.contracts.length > 0) {
       return NextResponse.json(
-        { error: 'This job cannot be edited because a hiring contract is in progress.' },
+        { error: 'This job cannot be edited because a hiring agreement is in progress.' },
         { status: 400 },
       )
     }
@@ -57,11 +57,14 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const freeMeals = formData.get('freeMeals') as string === 'true'
     const bonuses = formData.get('bonuses') as string === 'true'
     const companyCar = formData.get('companyCar') as string === 'true'
+    const visaProvided = formData.get('visaProvided') as string === 'true'
+    const annualTicket = formData.get('annualTicket') as string === 'true'
     const experience = formData.get('experience') as string
     const requiredYearsExperience = formData.get('requiredYearsExperience') as string | null
     const requiredEducationLevel = formData.get('requiredEducationLevel') as string | null
     const requiredCareerLevel = formData.get('requiredCareerLevel') as string | null
     const reopen = formData.get('reopen') as string === 'true'
+    const vacanciesRaw = formData.get('vacancies') as string | null
 
     if (!title || !description) {
       return NextResponse.json({ error: 'Title and description are required' }, { status: 400 })
@@ -88,6 +91,8 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       freeMeals,
       bonuses,
       companyCar,
+      visaProvided,
+      annualTicket,
     }
 
     if (category) {
@@ -120,6 +125,15 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: 'Required career level is invalid' }, { status: 400 })
     }
     updateData.requiredCareerLevel = requiredCareerLevel as CareerLevel
+
+    if (!vacanciesRaw || !vacanciesRaw.toString().trim().length) {
+      return NextResponse.json({ error: 'Number of vacancies is required' }, { status: 400 })
+    }
+    const parsedVacancies = Number(vacanciesRaw)
+    if (!Number.isFinite(parsedVacancies) || parsedVacancies < 1) {
+      return NextResponse.json({ error: 'Number of vacancies must be at least 1' }, { status: 400 })
+    }
+    updateData.vacancies = Math.floor(parsedVacancies)
 
     if (reopen) {
       updateData.applicationsCount = 0;
@@ -172,7 +186,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
 
     if (job.contracts && job.contracts.length > 0) {
       return NextResponse.json(
-        { error: 'This job cannot be deleted because a hiring contract is in progress.' },
+        { error: 'This job cannot be deleted because a hiring agreement is in progress.' },
         { status: 400 },
       )
     }

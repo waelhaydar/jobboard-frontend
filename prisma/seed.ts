@@ -95,6 +95,8 @@ async function main(){
       freeMeals: boolean
       bonuses: boolean
       companyCar: boolean
+      visaProvided: boolean
+      annualTicket: boolean
       salaryRange: string
       employerId: number
       category: JobCategory
@@ -157,6 +159,8 @@ async function main(){
           freeMeals: i % 2 === 1,
           bonuses: true,
           companyCar: categoryIndex % 2 === 0 && i === 4,
+          visaProvided: i % 2 === 0,
+          annualTicket: i % 3 === 0,
           salaryRange: `$${(salary - 5000).toLocaleString()} - $${(salary + 8000).toLocaleString()} annual`,
           employerId: emp.id,
           category,
@@ -218,6 +222,8 @@ Compensation:
       freeMeals: false,
       bonuses: true,
       companyCar: false,
+      visaProvided: true,
+      annualTicket: true,
       salaryRange: '$70,000 - $85,000 annual',
       employerId: agency.id,
       category: JobCategory.FASHION_RETAIL,
@@ -266,6 +272,8 @@ Compensation:
       freeMeals: false,
       bonuses: true,
       companyCar: false,
+      visaProvided: true,
+      annualTicket: true,
       salaryRange: '$70,000 - $85,000 annual',
       employerId: agency.id,
       category: JobCategory.FASHION_RETAIL,

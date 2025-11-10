@@ -11,7 +11,7 @@ export async function POST(req: Request, { params }: { params: { contractId: str
 
   const contractId = Number(params.contractId)
   if (!contractId || Number.isNaN(contractId)) {
-    return NextResponse.json({ error: 'Invalid contract id' }, { status: 400 })
+    return NextResponse.json({ error: 'Invalid agreement id' }, { status: 400 })
   }
 
   const contract = await prisma.hiringContract.findUnique({
@@ -24,7 +24,7 @@ export async function POST(req: Request, { params }: { params: { contractId: str
   })
 
   if (!contract) {
-    return NextResponse.json({ error: 'Contract not found' }, { status: 404 })
+    return NextResponse.json({ error: 'Agreement not found' }, { status: 404 })
   }
 
   const isEmployer = authResult.type === 'employer' && authResult.employer?.id === contract.employerId
@@ -35,7 +35,7 @@ export async function POST(req: Request, { params }: { params: { contractId: str
   }
 
   if (contract.status === ContractStatus.FULLY_SIGNED) {
-    return NextResponse.json({ error: 'Contract already fully signed.' }, { status: 400 })
+    return NextResponse.json({ error: 'Agreement already fully signed.' }, { status: 400 })
   }
 
   const updateData: Record<string, any> = {}
@@ -43,13 +43,13 @@ export async function POST(req: Request, { params }: { params: { contractId: str
 
   if (isEmployer) {
     if (contract.employerSignedAt) {
-      return NextResponse.json({ error: 'Employer already signed this contract.' }, { status: 400 })
+      return NextResponse.json({ error: 'Employer already signed this agreement.' }, { status: 400 })
     }
     updateData.employerSignedAt = now
     updateData.status = contract.candidateSignedAt ? ContractStatus.FULLY_SIGNED : ContractStatus.PENDING_CANDIDATE
   } else if (isCandidate) {
     if (contract.candidateSignedAt) {
-      return NextResponse.json({ error: 'You already signed this contract.' }, { status: 400 })
+      return NextResponse.json({ error: 'You already signed this agreement.' }, { status: 400 })
     }
     updateData.candidateSignedAt = now
     updateData.status = contract.employerSignedAt ? ContractStatus.FULLY_SIGNED : ContractStatus.PENDING_EMPLOYER
@@ -64,15 +64,15 @@ export async function POST(req: Request, { params }: { params: { contractId: str
     await prisma.notification.createMany({
       data: [
         {
-          title: 'Contract fully signed',
-          body: `Both parties have signed the contract for ${contract.job?.title}.`,
+          title: 'Agreement fully signed',
+          body: `Both parties have signed the agreement for ${contract.job?.title}.`,
           employerId: contract.employerId,
           jobId: contract.jobId,
           actionUrl: `/contracts/${contract.id}`,
         },
         {
-          title: 'Contract fully signed',
-          body: `You and ${contract.employer.companyName} have signed the contract for ${contract.job?.title}.`,
+          title: 'Agreement fully signed',
+          body: `You and ${contract.employer.companyName} have signed the agreement for ${contract.job?.title}.`,
           candidateId: contract.candidateId,
           jobId: contract.jobId,
           actionUrl: `/contracts/${contract.id}`,

@@ -165,19 +165,19 @@ h1 {
       display: none !important;
     }
 
-    .contract-print-root {
+    .agreement-print-root {
       padding: 0 !important;
       background: #ffffff !important;
     }
 
-    .contract-print-root * {
+    .agreement-print-root * {
       box-shadow: none !important;
       background: #ffffff !important;
     }
 
-    .contract-print-root .card,
-    .contract-print-root .rounded-3xl,
-    .contract-print-root .rounded-xl {
+    .agreement-print-root .card,
+    .agreement-print-root .rounded-3xl,
+    .agreement-print-root .rounded-xl {
       border-color: #dfe3e8 !important;
     }
   }
