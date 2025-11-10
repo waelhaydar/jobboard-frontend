@@ -15,6 +15,9 @@ import { getEmployer } from '../lib/employer'
 
 export const dynamic = 'force-dynamic'
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://phoenixhired.com'
+const socialImagePath = '/Phoenix.png'
+
 // Lazy load client-side components
 const BrowserCloseHandler = nextDynamic(
   () => import('../components/BrowserCloseHandler'),
@@ -26,6 +29,7 @@ const BrowserCloseHandler = nextDynamic(
 
 // --- Metadata ---
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'PhoenixHired - Find Your Dream Job',
     template: '%s | PhoenixHired'
@@ -43,18 +47,20 @@ export const metadata: Metadata = {
     description: 'Discover opportunities from verified employers',
     images: [
       {
-        url: '/Hero-emp.png',
+        url: socialImagePath,
         width: 1200,
         height: 630,
         alt: 'PhoenixHired - Find Your Dream Job',
       },
     ],
+    url: siteUrl,
   },
   twitter: {
     card: 'summary_large_image',
     title: 'PhoenixHired - Find Your Dream Job',
     description: 'Discover opportunities from verified employers',
-    images: ['/Hero-emp.png'],
+    images: [socialImagePath],
+    site: siteUrl,
   },
   icons: { 
     icon: [

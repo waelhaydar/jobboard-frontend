@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { formatDistanceToNow } from 'date-fns'
 import ApplicationForm from './ApplicationForm'
@@ -42,6 +42,66 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
   const canEditJob = Boolean(isEmployer && !hasActiveContract && !jobIsArchived)
   const showEditForm = canEditJob && isEditing
   const showOwnerBanner = isEmployer && (jobIsHidden || jobIsArchived)
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://phoenixhired.com'
+
+  const jobPostingJsonLd = useMemo(() => {
+    if (!job) return null
+
+    const employmentType = job.jobType
+      ? job.jobType.replace(/_/g, ' ')
+      : 'FULL_TIME'
+
+    const salaryValue =
+      job.basicMonthlySalaryUSD ??
+      (typeof job.salary === 'number' ? job.salary : undefined)
+
+    const baseSalary = salaryValue
+      ? {
+          '@type': 'MonetaryAmount',
+          currency: 'USD',
+          value: {
+            '@type': 'QuantitativeValue',
+            value: Number(salaryValue),
+            unitText: 'MONTH',
+          },
+        }
+      : undefined
+
+    const jobLocation = job.location
+      ? {
+          '@type': 'Place',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: job.location,
+          },
+        }
+      : undefined
+
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'JobPosting',
+      title: job.title,
+      description: job.description,
+      datePosted: job.createdAt ? new Date(job.createdAt).toISOString() : undefined,
+      validThrough: job.endDate ? new Date(job.endDate).toISOString() : undefined,
+      employmentType,
+      hiringOrganization: {
+        '@type': 'Organization',
+        name: job?.employer?.companyName || 'PhoenixHired Employer',
+        sameAs: siteUrl,
+      },
+      jobLocation,
+      baseSalary,
+      applicantLocationRequirements: job.location || undefined,
+      directApply: true,
+      identifier: {
+        '@type': 'PropertyValue',
+        name: 'PhoenixHired',
+        value: job.id,
+      },
+      url: `${siteUrl}/jobs/${job.slug}`,
+    }
+  }, [job, siteUrl])
 
   const isThankYouPage = pathname.endsWith('/thank-you')
 
@@ -129,6 +189,12 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
   return (
     <div className="min-h-screen bg-background">
+      {jobPostingJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd) }}
+        />
+      )}
       {/* Header */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         

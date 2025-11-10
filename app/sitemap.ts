@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { prisma } from './../lib/prismaClient'  // adjust if needed
 
 const normalizeBaseUrl = (url?: string | null) =>
   url?.trim().replace(/\/$/, '')
@@ -10,47 +11,49 @@ const baseUrl =
     ? `https://${normalizeBaseUrl(process.env.VERCEL_URL)}`
     : 'http://localhost:3000')
 
-const staticRoutes = [
+// ✅ ONLY PUBLIC STATIC PAGES
+const staticPublicRoutes = [
   '/',
-  '/ats-check',
-  '/auth/forgot-password',
-  '/auth/login',
-  '/auth/reset-password',
-  '/candidate/profile',
-  '/chess',
+  '/jobs',
   '/contact',
-  '/cookie-policy',
-  '/data',
-  '/database',
-  '/employer',
-  '/employer/create-job',
-  '/employer/join',
-  '/employer/profile',
-  '/mailbox',
-  '/payment',
   '/pricing',
   '/privacy-policy',
-  '/refund-policy',
   '/terms',
-  '/jobs',
-  '/admin',
-  '/admin/candidates',
-  '/admin/data',
-  '/admin/database',
-  '/admin/employers',
-  '/admin/jobs',
-  '/admin/news',
+  '/refund-policy',
+  '/cookie-policy'
 ] as const
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date()
 
-  return staticRoutes
-    .filter(path => typeof path === 'string' && path.trim().length > 0)
-    .map(path => ({
-      url: `${baseUrl}${path}`,
-      lastModified,
-      changeFrequency: path === '/' ? 'daily' : 'weekly',
-      priority: path === '/' ? 1 : 0.7,
-    }))
+  // ✅ 1. STATIC ROUTES
+  const staticPages = staticPublicRoutes.map(path => ({
+    url: `${baseUrl}${path}`,
+    lastModified,
+    changeFrequency: path === '/' ? 'daily' : 'weekly',
+    priority: path === '/' ? 1.0 : 0.8,
+  }))
+
+  // ✅ 2. DYNAMIC JOB ROUTES
+  const jobs = await prisma.job.findMany({
+    select: { slug: true, createdAt: true }
+  })
+
+  const jobPages = jobs.map(job => ({
+    url: `${baseUrl}/jobs/${job.slug}`,
+    lastModified: job.createdAt ?? lastModified,
+    changeFrequency: 'weekly',
+    priority: 0.9,
+  }))
+
+return [
+  ...staticPages.map(page => ({
+    ...page,
+    changeFrequency: page.changeFrequency as 'daily' | 'weekly',
+  })),
+  ...jobPages.map(job => ({
+    ...job,
+    changeFrequency: 'weekly' as const,
+  })),
+]
 }
