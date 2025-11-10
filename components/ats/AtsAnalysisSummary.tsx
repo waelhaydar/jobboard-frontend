@@ -3,8 +3,8 @@ import { cn } from '../../lib/utils'
 import type { ReactNode } from 'react'
 
 
-export const ATS_API_DEFAULT_BASE = 'https://jobboard-backend-silz4a.fly.dev'
-// Previous Render URL: https://jobboard-backend-ht5v.onrender.com
+export const ATS_API_DEFAULT_BASE = 'https://jobboard-backend-ht5v.onrender.com'
+// Fly URL (rolled back): https://jobboard-backend-silz4a.fly.dev
 
 export interface CvBasicInfo {
   name?: string | null

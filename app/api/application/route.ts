@@ -43,12 +43,12 @@ async function parseCV(
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 seconds timeout
 
-    const res = await fetch(`https://jobboard-backend-silz4a.fly.dev/${endpoint}`, {
+    const res = await fetch(`https://jobboard-backend-ht5v.onrender.com/${endpoint}`, {
       method: 'POST',
       body: formData,
       signal: controller.signal
     });
-    // Previous endpoint: https://jobboard-backend-ht5v.onrender.com/${endpoint}
+    // Previous Fly endpoint: https://jobboard-backend-silz4a.fly.dev/${endpoint}
 
     clearTimeout(timeoutId);
 
@@ -237,7 +237,7 @@ export async function POST(req) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Our resume analyzer is starting up. Please wait 30 seconds and submit your application again.',
+          error: 'We could not reach the resume analyzer. Please try again shortly or contact support if the issue persists.',
         },
         { status: 503 },
       );
@@ -247,7 +247,7 @@ export async function POST(req) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Our resume analyzer is starting up. Please wait 30 seconds and submit your application again.',
+          error: 'We could not reach the resume analyzer. Please try again shortly or contact support if the issue persists.',
         },
         { status: 503 },
       );
