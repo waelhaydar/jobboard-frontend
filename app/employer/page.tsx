@@ -28,8 +28,15 @@ export default async function EmployerDashboard() {
       title: true,
       description: true,
       location: true,
-      slug: true
-    }
+      slug: true,
+      status: true,
+      createdAt: true,
+      isHidden: true,
+      hiddenAt: true,
+      isArchived: true,
+      archivedAt: true,
+      _count: { select: { applications: true } },
+    },
   })
 
   // Fetch employer's applications
@@ -44,6 +51,7 @@ export default async function EmployerDashboard() {
 
   const serializedApplications = applications.map((application) => ({
     ...application,
+    createdAt: application.createdAt.toISOString(),
     interview: application.interview
       ? {
           ...application.interview,
@@ -54,10 +62,22 @@ export default async function EmployerDashboard() {
       : null,
   }))
 
+  const dashboardJobs = jobs.map(({ _count, ...job }) => ({
+    ...job,
+    applicationsCount: _count.applications,
+  }))
+
+  const serializedJobs = dashboardJobs.map((job) => ({
+    ...job,
+    createdAt: job.createdAt?.toISOString?.() ?? job.createdAt,
+    hiddenAt: job.hiddenAt ? job.hiddenAt.toISOString() : null,
+    archivedAt: job.archivedAt ? job.archivedAt.toISOString() : null,
+  }))
+
   return (
     <EmployerDashboardClient
       employer={entity.employer}
-      jobs={jobs}
+      jobs={serializedJobs}
       applications={serializedApplications}
     />
   )

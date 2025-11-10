@@ -21,11 +21,20 @@ export default async function Home() {
 
   const [jobs, totalJobs, totalEmployers, totalCandidates, paidAds, activeCategories, featuredEmployers] = await Promise.all([
     prisma.job.findMany({
+      where: {
+        isHidden: false,
+        isArchived: false,
+      },
       take: 5,
       orderBy: { createdAt: 'desc' },
       include: { employer: true }
     }),
-    prisma.job.count(),
+    prisma.job.count({
+      where: {
+        isHidden: false,
+        isArchived: false,
+      },
+    }),
     prisma.employer.count(),
     prisma.candidate.count(),
     prisma.newsItem.findMany({
@@ -41,7 +50,7 @@ export default async function Home() {
       take: 3
     }),
     prisma.job.findMany({
-      where: { status: JobStatus.ACTIVE },
+      where: { status: JobStatus.ACTIVE, isHidden: false, isArchived: false },
       select: { category: true },
     }),
     prisma.employer.findMany({
@@ -104,7 +113,7 @@ export default async function Home() {
   const jobsByCategory = await Promise.all(
     topCategories.map(async ([category, count]) => {
       const categoryJobs = await prisma.job.findMany({
-        where: { category, status: JobStatus.ACTIVE },
+        where: { category, status: JobStatus.ACTIVE, isHidden: false, isArchived: false },
         orderBy: { createdAt: 'desc' },
         take: 3,
         include: { employer: true },

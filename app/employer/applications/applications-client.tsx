@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Users,
   CheckCircle,
@@ -80,12 +81,13 @@ export default function EmployerApplicationsPage({
   jobs,
   applications,
 }: EmployerApplicationsPageProps) {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'shortlisted' | 'interviews'>('all');
 
   const overallStats = useMemo(() => {
     const total = applications.length;
-    const shortlisted = applications.filter((app) => app.status === 'ACCEPTED').length;
+    const shortlisted = applications.filter((app) => app.status === 'ACCEPTED' || app.status === 'HIRED').length;
     const pending = applications.filter((app) => app.status === 'PENDING').length;
     const withInterviews = applications.filter((app) => Boolean(app.interview)).length;
 
@@ -101,7 +103,7 @@ export default function EmployerApplicationsPage({
     return jobs.map((job) => {
       const jobApplications = applications.filter((app) => app.jobId === job.id);
       const total = jobApplications.length;
-      const shortlisted = jobApplications.filter((app) => app.status === 'ACCEPTED').length;
+      const shortlisted = jobApplications.filter((app) => app.status === 'ACCEPTED' || app.status === 'HIRED').length;
       const pending = jobApplications.filter((app) => app.status === 'PENDING').length;
       const interviews = jobApplications.filter((app) => Boolean(app.interview)).length;
       const lastApplicationDate = jobApplications.reduce<string | null>((latest, app) => {
@@ -180,11 +182,7 @@ export default function EmployerApplicationsPage({
               <BarChart3 className="w-4 h-4 inline mr-2" />
               Overview
             </Link>
-            <Link
-              href="/employer/applications"
-              aria-current="page"
-              className="px-4 py-2 font-medium border-b-2 border-primary text-primary flex items-center gap-2"
-            >
+            <span className="px-4 py-2 font-medium border-b-2 border-primary text-primary flex items-center gap-2 cursor-default select-none">
               <Users className="w-4 h-4" />
               Applications
               {overallStats.total > 0 && (
@@ -192,7 +190,7 @@ export default function EmployerApplicationsPage({
                   {overallStats.total}
                 </span>
               )}
-            </Link>
+            </span>
           </div>
         }
       />
@@ -281,13 +279,14 @@ export default function EmployerApplicationsPage({
                       {summary.total} applications · {summary.shortlisted} shortlisted
                     </p>
                   </div>
-                  <Link
-                    href={`/employer/applications/${encodeJobTitle(summary.job.title)}`}
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/employer/${encodeJobTitle(summary.job.title)}`)}
                     className="btn btn-outline btn-sm inline-flex items-center gap-2"
                   >
                     View applicants
                     <ArrowRight className="h-4 w-4" />
-                  </Link>
+                  </button>
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

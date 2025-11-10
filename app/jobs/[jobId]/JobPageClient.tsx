@@ -25,6 +25,9 @@ import {
   TrendingUp,
   GraduationCap,
   UserCheck,
+  ShieldCheck,
+  EyeOff,
+  Archive,
 } from 'lucide-react'
 
 export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, applications, relatedJobs }: any) {
@@ -32,11 +35,40 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
   const router = useRouter()
   const pathname = usePathname()
   const [isEditing, setIsEditing] = useState(false)
+  const [jobActionLoading, setJobActionLoading] = useState<string | null>(null)
+  const jobIsHidden = Boolean(job?.isHidden)
+  const jobIsArchived = Boolean(job?.isArchived)
+  const hasActiveContract = Array.isArray(job?.contracts) && job.contracts.length > 0
+  const canEditJob = Boolean(isEmployer && !hasActiveContract && !jobIsArchived)
+  const showEditForm = canEditJob && isEditing
+  const showOwnerBanner = isEmployer && (jobIsHidden || jobIsArchived)
 
   const isThankYouPage = pathname.endsWith('/thank-you')
 
   if (isThankYouPage) {
     return <ThankYouPage />
+  }
+
+  const handleJobStateChange = async (action: 'hide' | 'unhide' | 'archive' | 'unarchive') => {
+    try {
+      setJobActionLoading(action)
+      const response = await fetch(`/api/employer/jobs/${job.id}/state`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      })
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}))
+        alert(payload?.error || 'Unable to update job.')
+        return
+      }
+      router.refresh()
+    } catch (error) {
+      console.error(error)
+      alert('Unable to update job.')
+    } finally {
+      setJobActionLoading(null)
+    }
   }
 
   const educationLabelMap: Record<string, string> = {
@@ -109,16 +141,33 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
           />
         </div>
 
+        {showOwnerBanner && (
+          <div className="mb-8 space-y-2 rounded-xl border border-amber-300 bg-amber-50/60 p-4 text-sm text-amber-700">
+            {jobIsHidden && (
+              <div className="flex items-center gap-2">
+                <EyeOff className="h-4 w-4" />
+                This job is currently hidden from candidates.
+              </div>
+            )}
+            {jobIsArchived && (
+              <div className="flex items-center gap-2">
+                <Archive className="h-4 w-4" />
+                Archived jobs stay off the board until you unarchive them.
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Main Content */}
           <div className="lg:flex-1 space-y-6">
             {/* Job Header - Hide when editing */}
-            {!isEditing && (
+            {!showEditForm && (
               <div className="bg-card/80 border border-border rounded-xl p-6">
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h1 className="text-3xl font-bold text-foreground mb-2">{job.title}</h1>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         onClick={() => {
                           if (navigator.share) {
@@ -137,9 +186,9 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                         <Share className="w-4 h-4" />
                         Share
                       </button>
-                      {isEmployer && !isEditing && (
+                      {isEmployer && !showEditForm && (
                         <>
-                          {job.status === 'CLOSED' || job.status === 'LIMIT_REACHED' ? (
+                          {(job.status === 'CLOSED' || job.status === 'LIMIT_REACHED') && !jobIsArchived ? (
                             <button
                               onClick={async () => {
                                 const formData = new FormData()
@@ -159,13 +208,42 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                               Reopen Job
                             </button>
                           ) : null}
+                          {!jobIsArchived && (
+                            <button
+                              onClick={() => handleJobStateChange(jobIsHidden ? 'unhide' : 'hide')}
+                              disabled={jobActionLoading === `${job.id}-${jobIsHidden ? 'unhide' : 'hide'}`}
+                              className="btn btn-md btn-outline"
+                            >
+                              {jobActionLoading === `${job.id}-${jobIsHidden ? 'unhide' : 'hide'}`
+                                ? jobIsHidden ? 'Displaying…' : 'Hiding…'
+                                : jobIsHidden ? 'Display Job' : 'Hide Job'}
+                            </button>
+                          )}
                           <button
-                            onClick={() => setIsEditing(true)}
-                            className="btn btn-md btn-primary"
+                            onClick={() => handleJobStateChange(jobIsArchived ? 'unarchive' : 'archive')}
+                            disabled={jobActionLoading === `${job.id}-${jobIsArchived ? 'unarchive' : 'archive'}`}
+                            className="btn btn-md btn-outline"
                           >
-                            <Edit3 className="w-4 h-4" />
-                            Edit Job
+                            {jobActionLoading === `${job.id}-${jobIsArchived ? 'unarchive' : 'archive'}`
+                              ? jobIsArchived ? 'Restoring…' : 'Archiving…'
+                              : jobIsArchived ? 'Unarchive' : 'Archive Job'}
                           </button>
+                          {canEditJob ? (
+                            <button
+                              onClick={() => setIsEditing(true)}
+                              className="btn btn-md btn-primary"
+                            >
+                              <Edit3 className="w-4 h-4" />
+                              Edit Job
+                            </button>
+                          ) : (
+                            <div className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground">
+                              <ShieldCheck className="h-4 w-4 text-primary" />
+                              {hasActiveContract
+                                ? 'Editing locked while a contract is active'
+                                : 'Unarchive this job to edit the posting'}
+                            </div>
+                          )}
                         </>
                       )}
                     </div>
@@ -173,7 +251,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
 
                   {job.category && (
                     <div className="mb-4">
-                      <span className="text-xs font-medium px-3 py-1 bg-accent/20 text-accent rounded-full border border-accent/30">
+                      <span className="px-3 py-1 rounded-lg text-xs font-semibold border border-accent-400 bg-gradient-to-r from-accent-500/80 to-accent-400/80 text-shadow-accent-500 uppercase tracking-wide ">
                         {job.category.replace('_', ' ')}
                       </span>
                     </div>
@@ -200,7 +278,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
             )}
 
             {/* Edit Mode */}
-            {isEmployer && isEditing && (
+            {isEmployer && showEditForm && (
               <div className="bg-card/80 border border-border rounded-xl p-6">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-xl font-semibold text-foreground">Edit Job</h3>
@@ -225,7 +303,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
             )}
 
             {/* Candidate Requirements - Hide when editing */}
-            {!isEditing && (
+            {!showEditForm && (
               <div className="bg-card/80 border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Candidate Requirements</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -243,7 +321,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
             )}
 
             {/* Job Description - Hide when editing */}
-            {!isEditing && (
+            {!showEditForm && (
               <div className="bg-card/80 border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Job Description</h2>
                 <div className="prose max-w-none">
@@ -273,7 +351,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
             )}
 
             {/* Benefits - Hide when editing */}
-            {!isEditing && (job.transportation || job.accommodation || job.freeMeals || job.bonuses || job.companyCar) && (
+            {!showEditForm && (job.transportation || job.accommodation || job.freeMeals || job.bonuses || job.companyCar) && (
               <div className="bg-card/80 border border-border rounded-xl p-6">
                 <h2 className="text-xl font-semibold text-foreground mb-4">Benefits & Perks</h2>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">

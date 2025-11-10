@@ -203,6 +203,10 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       return NextResponse.json({ error: 'Job not found' }, { status: 404 })
     }
 
+    if (job.isHidden || job.isArchived) {
+      return NextResponse.json({ error: 'This job is not accepting new applications.' }, { status: 400 })
+    }
+
     // Check job status and applicant limit
     if (job.status === 'CLOSED') {
       return NextResponse.json({ error: 'This job is closed and cannot accept new applications.' }, { status: 400 })
@@ -290,7 +294,7 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
           body: `New application for job ${job.title}`,
           employerId,
           admin: false,
-          actionUrl: '/employer/applications',
+          actionUrl: `/employer/${encodeURIComponent(job.title)}`,
         },
         {
           title: 'New application',

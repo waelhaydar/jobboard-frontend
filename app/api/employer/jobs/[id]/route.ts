@@ -23,11 +23,21 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
     const job = await prisma.job.findUnique({
       where: { id: jobId },
-      select: { employerId: true }
+      select: {
+        employerId: true,
+        contracts: { select: { id: true } },
+      },
     })
 
     if (!job || job.employerId !== entity.employer.id) {
       return NextResponse.json({ error: 'Job not found or unauthorized' }, { status: 404 })
+    }
+
+    if (job.contracts && job.contracts.length > 0) {
+      return NextResponse.json(
+        { error: 'This job cannot be edited because a hiring contract is in progress.' },
+        { status: 400 },
+      )
     }
 
     const formData = await request.formData()
@@ -150,11 +160,21 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
 
     const job = await prisma.job.findUnique({
       where: { id: jobId },
-      select: { employerId: true }
+      select: {
+        employerId: true,
+        contracts: { select: { id: true } },
+      },
     })
 
     if (!job || job.employerId !== entity.employer.id) {
       return NextResponse.json({ error: 'Job not found or unauthorized' }, { status: 404 })
+    }
+
+    if (job.contracts && job.contracts.length > 0) {
+      return NextResponse.json(
+        { error: 'This job cannot be deleted because a hiring contract is in progress.' },
+        { status: 400 },
+      )
     }
 
     // Delete related applications first

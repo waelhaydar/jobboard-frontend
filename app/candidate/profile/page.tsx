@@ -9,6 +9,7 @@ interface Application {
   status: string
   createdAt: string
   job: { title: string }
+  contract?: { id: number } | null
 }
 
 interface Candidate {
@@ -34,12 +35,15 @@ interface AuthResult {
 const formatApplicationStatus = (status: string) => {
   if (!status) return 'Pending'
   if (status === 'ACCEPTED') return 'Shortlisted'
+  if (status === 'HIRED') return 'Hired'
   return status.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
 }
 
 const applicationStatusClass = (status: string) => {
   if (!status) return 'pending'
-  return status === 'ACCEPTED' ? 'shortlisted' : status.toLowerCase()
+  if (status === 'ACCEPTED') return 'shortlisted'
+  if (status === 'HIRED') return 'hired'
+  return status.toLowerCase()
 }
 
 export default function CandidateProfile() {
@@ -600,6 +604,15 @@ export default function CandidateProfile() {
                         {app.status === 'REJECTED' && <UserX className="h-4 w-4 mr-2" />}
                         {formatApplicationStatus(app.status)}
                       </div>
+                      {app.status === 'HIRED' && app.contract && (
+                        <a
+                          href={`/contracts/${app.contract.id}`}
+                          className="mt-3 inline-flex items-center text-sm font-medium text-primary hover:text-primary/80"
+                        >
+                          <FileText className="h-4 w-4 mr-2" />
+                          View Contract
+                        </a>
+                      )}
                     </div>
                   </div>
                 ))}

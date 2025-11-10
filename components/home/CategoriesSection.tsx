@@ -62,7 +62,7 @@ export function CategoriesSection({ jobsByCategory, prefersReducedMotion, itemVa
           variants={prefersReducedMotion ? undefined : itemVariants}
         >
           <h2 className="text-3xl md:text-4xl uncialantiquaregular font-bold mb-4">
-            Explore <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent ">Jobs by Category</span>
+            Explore <span className="txtgrdnt">Jobs by Category</span>
           </h2>
           <p className="text-lg text-muted-foreground">Find openings tailored to your industry or passion.</p>
         </motion.div>

@@ -99,7 +99,7 @@ export default function HeroSection({
               {/* 🟢 Main Heading */}
               <h1 className="uncialantiquaregular font-bold "> 
               <span className="text-foreground  leading-[2] text-5xl md:text-6xl lg:text-7xl xl:text-8xl "> Find Your <br/> </span> 
-              <span className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">Dream Job </span>
+              <span className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl txtgrdnt">Dream Job </span>
               </h1>
 
               {/* Subtitle */}

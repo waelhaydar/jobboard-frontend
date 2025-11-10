@@ -36,6 +36,7 @@ model Candidate {
   applications     Application[]
   notifications    Notification[]
   interviews       Interview[]
+  contracts        HiringContract[]
 }
 
 model Employer {
@@ -70,6 +71,7 @@ model Employer {
   notifications    Notification[]
   payments         Payment[]
   interviews       Interview[]
+  contracts        HiringContract[]
 }
 
 model Job {
@@ -106,11 +108,16 @@ model Job {
   freeMeals             Boolean        @default(false)
   bonuses               Boolean        @default(false)
   companyCar            Boolean        @default(false)
+  isHidden              Boolean        @default(false)
+  hiddenAt              DateTime?
+  isArchived            Boolean        @default(false)
+  archivedAt            DateTime?
   applications          Application[]
   employer              Employer       @relation(fields: [employerId], references: [id])
   notifications         Notification[]
   viewsList             JobView[]
   interviews            Interview[]
+  contracts             HiringContract[]
 }
 
 model Application {
@@ -151,6 +158,7 @@ model Application {
   employer               Employer          @relation(fields: [employerId], references: [id])
   job                    Job               @relation(fields: [jobId], references: [id])
   interview              Interview?
+  contract               HiringContract?
 }
 
 model Interview {
@@ -174,6 +182,25 @@ model Interview {
   job             Job              @relation(fields: [jobId], references: [id])
 
   @@unique([applicationId])
+}
+
+model HiringContract {
+  id                Int             @id @default(autoincrement())
+  applicationId     Int             @unique
+  jobId             String
+  employerId        Int
+  candidateId       Int
+  status            ContractStatus  @default(PENDING_CANDIDATE)
+  termsSnapshot     Json
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  employerSignedAt  DateTime?
+  candidateSignedAt DateTime?
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  job         Job         @relation(fields: [jobId], references: [id])
+  employer    Employer    @relation(fields: [employerId], references: [id])
+  candidate   Candidate   @relation(fields: [candidateId], references: [id])
 }
 
 enum InterviewType {
@@ -313,6 +340,15 @@ enum ApplicationStatus {
   VIEWED
   ACCEPTED
   REJECTED
+  HIRED
+}
+
+enum ContractStatus {
+  DRAFT
+  PENDING_CANDIDATE
+  PENDING_EMPLOYER
+  FULLY_SIGNED
+  CANCELLED
 }
 
 enum NewsPriority {

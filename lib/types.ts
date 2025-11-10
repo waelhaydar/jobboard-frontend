@@ -3,6 +3,7 @@ import {
   Employer as PrismaEmployer,
   Candidate as PrismaCandidate,
   Application as PrismaApplication,
+  HiringContract as PrismaHiringContract,
   JobType,
   SalaryType,
   Experience,
@@ -14,6 +15,7 @@ import {
 
 export interface Job extends PrismaJob {
   employer: Employer;
+  contracts?: PrismaHiringContract[];
 }
 
 export interface Employer extends PrismaEmployer {

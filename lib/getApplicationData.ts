@@ -56,6 +56,9 @@ export async function getApplicationData(jobtitle: string, candidatename: string
         id: true,
         title: true,
         description: true,
+        salary: true,
+        salaryType: true,
+        salaryRange: true,
         jobIntro: true,
         keyResponsibilities: true,
         requirements: true,
@@ -82,6 +85,17 @@ export async function getApplicationData(jobtitle: string, candidatename: string
             type: true,
           },
         },
+      },
+    },
+    contract: {
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        employerSignedAt: true,
+        candidateSignedAt: true,
+        termsSnapshot: true,
       },
     },
     candidate: {

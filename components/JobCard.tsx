@@ -9,6 +9,7 @@ interface Job {
   id: string
   slug: string
   title: string
+  description?: string | null
   location?: string
   jobType?: string
   experience?: string
@@ -30,6 +31,15 @@ interface JobCardProps {
 const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) => {
   const [imageError, setImageError] = useState(false)
 
+  const getDescriptionIntro = (description?: string | null) => {
+    if (!description) return ''
+    const plain = description.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+    const sanitized = plain.replace(/^job intro[:\s-]*/i, '').trim()
+    if (!sanitized) return ''
+    return sanitized.length > 160 ? `${sanitized.slice(0, 157)}…` : sanitized
+  }
+  const descriptionIntro = getDescriptionIntro(job.description)
+
   const formatDate = (date: Date | string) => {
     if (!date) return 'N/A'
     const d = typeof date === 'string' ? new Date(date) : date
@@ -40,17 +50,23 @@ const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) =>
     <Link href={`/jobs/${job.slug}`} className="block">
       <article data-job-card className="relative p-6 rounded-xl bg-card/80 border border-border shadow-sm hover:shadow-md transition-all duration-300 group">
         {job.category && (
-          <span className="absolute top-0 right-4 px-3 py-1 rounded-lg text-xs font-semibold bg-gradient-to-r from-emerald-600 to-emerald-400 text-shadow-emerald-500 text-shadow-md uppercase tracking-wide transform -translate-y-1/2 z-20">
+          <span className="absolute top-0 right-4 px-3 py-1 rounded-lg text-xs font-semibold border border-accent-400 bg-gradient-to-r from-accent-500/80 to-accent-400/80 text-shadow-accent-500 uppercase tracking-wide transform -translate-y-1/2 z-20">
             {job.category.replace('_', ' ')}
           </span>
         )}
-        
+
         <div className="p-0 flex flex-col flex-1">
           <div className="mb-3">
             <h3 className="text-xl font-bold text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300">
               {job.title}
             </h3>
           </div>
+
+          {descriptionIntro && (
+            <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
+              {descriptionIntro}
+            </p>
+          )}
           
           <div className="flex items-start justify-between flex-1">
             <div className="flex-1 space-y-3 mb-4">

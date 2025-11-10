@@ -23,7 +23,6 @@ const staticRoutes = [
   '/data',
   '/database',
   '/employer',
-  '/employer/applications',
   '/employer/create-job',
   '/employer/join',
   '/employer/profile',

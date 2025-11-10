@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -27,7 +27,7 @@ import {
   Copy,
 } from 'lucide-react'
 import { ApplicationStatus } from '@prisma/client'
-import EmployerPageHero from '../../../../components/EmployerPageHero'
+import EmployerPageHero from '../../../components/EmployerPageHero'
 import { toast } from 'sonner'
 import type { InterviewRecord } from '@/types/interview'
 
@@ -92,6 +92,8 @@ const formatStatusBadge = (status: ApplicationStatus) => {
   switch (status) {
     case 'ACCEPTED':
       return 'bg-green-50 text-green-700 border-green-200'
+    case 'HIRED':
+      return 'bg-primary/10 text-primary border-primary/30'
     case 'REJECTED':
       return 'bg-red-50 text-red-700 border-red-200'
     case 'VIEWED':
@@ -105,6 +107,8 @@ const statusIcon = (status: ApplicationStatus) => {
   switch (status) {
     case 'ACCEPTED':
       return <CheckCircle className="w-4 h-4" />
+    case 'HIRED':
+      return <CheckSquare className="w-4 h-4" />
     case 'REJECTED':
       return <XCircle className="w-4 h-4" />
     case 'VIEWED':
@@ -117,6 +121,9 @@ const statusIcon = (status: ApplicationStatus) => {
 const formatStatusLabel = (status: ApplicationStatus) => {
   if (status === 'ACCEPTED') {
     return 'Shortlisted'
+  }
+  if (status === 'HIRED') {
+    return 'Hired'
   }
   return status.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
 }
@@ -172,8 +179,8 @@ export default function JobApplicationsClientPage({ applications, job, employer 
       prev.includes(id)
         ? prev.filter((value) => value !== id)
         : prev.length >= maxSelections
-          ? prev
-          : [...prev, id]
+        ? prev
+        : [...prev, id],
     )
   }
 
@@ -187,7 +194,6 @@ export default function JobApplicationsClientPage({ applications, job, employer 
 
   const handleShortlistSelected = async () => {
     if (selected.length === 0) return
-
     setUpdatingStatus(true)
     try {
       await Promise.all(
@@ -197,11 +203,10 @@ export default function JobApplicationsClientPage({ applications, job, employer 
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ applicationId: id, newStatus: 'ACCEPTED' }),
           })
-
           if (!response.ok) {
             throw new Error(`Failed to update application ${id} status`)
           }
-        })
+        }),
       )
       router.refresh()
       setSelected([])
@@ -214,14 +219,12 @@ export default function JobApplicationsClientPage({ applications, job, employer 
 
   const selectedApps = useMemo(
     () => applications.filter((app) => selected.includes(app.id)),
-    [applications, selected]
+    [applications, selected],
   )
 
   const handleCopyLink = async (link: string) => {
     try {
-      if (!navigator.clipboard) {
-        throw new Error('Clipboard not available')
-      }
+      if (!navigator.clipboard) throw new Error('Clipboard not available')
       await navigator.clipboard.writeText(link)
       toast.success('Interview link copied')
     } catch (error: any) {
@@ -234,8 +237,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
       <EmployerPageHero
         breadcrumbs={[
           { label: 'Dashboard', href: '/employer' },
-          { label: 'Applications', href: '/employer/applications' },
-          { label: job.title },
+          { label: job.title, href: `/employer/${encodeURIComponent(job.title)}` },
         ]}
         title={`Applications for ${job.title}`}
         subtitle={`${employer.companyName} - ${job.location}`}
@@ -246,20 +248,20 @@ export default function JobApplicationsClientPage({ applications, job, employer 
           </span>
         }
         actions={
-          <Link href="/employer/applications" className="btn btn-outline btn-md flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="btn btn-outline btn-md flex items-center gap-2"
+          >
             <ArrowLeft className="w-4 h-4" />
-            Back to Applications
-          </Link>
+            Back
+          </button>
         }
       />
 
-      <div className="card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={toggleAll}
-            className="btn btn-outline btn-sm flex items-center gap-2"
-          >
+      <div className="card flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4">
+        <div className="flex items-center gap-4 flex-wrap">
+          <button type="button" onClick={toggleAll} className="btn btn-outline btn-sm flex items-center gap-2">
             {selected.length === applications.length ? (
               <CheckSquare className="w-4 h-4" />
             ) : (
@@ -271,8 +273,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
             {selected.length}/{maxSelections} selected
           </span>
         </div>
-
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setShowComparison(true)}
@@ -413,9 +414,15 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                       <Code className="w-4 h-4" /> Technical Skills
                     </h4>
                     <div className="flex flex-wrap gap-1">
-                      {hardSkills.length > 0 ? hardSkills.map((skill, index) => (
-                        <span key={index} className="badge badge-outline text-xs">{skill}</span>
-                      )) : <span className="text-muted-foreground text-xs">Not specified</span>}
+                      {hardSkills.length > 0 ? (
+                        hardSkills.map((skill, index) => (
+                          <span key={index} className="badge badge-outline text-xs">
+                            {skill}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-muted-foreground text-xs">Not specified</span>
+                      )}
                     </div>
                   </div>
                   <div>
@@ -423,9 +430,15 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                       <Heart className="w-4 h-4" /> Soft Skills
                     </h4>
                     <div className="flex flex-wrap gap-1">
-                      {softSkills.length > 0 ? softSkills.map((skill, index) => (
-                        <span key={index} className="badge badge-outline text-xs">{skill}</span>
-                      )) : <span className="text-muted-foreground text-xs">Not specified</span>}
+                      {softSkills.length > 0 ? (
+                        softSkills.map((skill, index) => (
+                          <span key={index} className="badge badge-outline text-xs">
+                            {skill}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-muted-foreground text-xs">Not specified</span>
+                      )}
                     </div>
                   </div>
                   {topKeywords.length > 0 && (
@@ -435,7 +448,9 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                       </h4>
                       <div className="flex flex-wrap gap-1">
                         {topKeywords.slice(0, 10).map((keyword, index) => (
-                          <span key={index} className="badge badge-outline text-xs">{keyword}</span>
+                          <span key={index} className="badge badge-outline text-xs">
+                            {keyword}
+                          </span>
                         ))}
                       </div>
                     </div>
@@ -443,13 +458,18 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                 </div>
 
                 <div className="flex items-center justify-between border-t border-border pt-4">
-                  <Link
-                    href={`/employer/applications/${encodeURIComponent(job.title)}/${encodeURIComponent(candidateName)}`}
-                    className="btn btn-outline btn-sm flex items-center gap-2"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(
+                        `/employer/${encodeURIComponent(job.title)}/${encodeURIComponent(candidateName)}`,
+                      )
+                    }
+                    className="btn btn-primary btn-sm flex items-center gap-2"
                   >
                     <Eye className="w-4 h-4" />
                     View details
-                  </Link>
+                  </button>
                   <div className={`text-lg font-bold ${scoreColor(application.score)}`}>
                     {application.score ?? 0}%
                   </div>
@@ -464,9 +484,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
         <div className="card p-12 text-center">
           <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-foreground mb-2">No applications yet</h3>
-          <p className="text-muted-foreground mb-6">
-            No candidates have applied to this job yet.
-          </p>
+          <p className="text-muted-foreground mb-6">No candidates have applied to this job yet.</p>
           <Link href="/employer" className="btn btn-primary btn-md">
             Back to Dashboard
           </Link>
@@ -482,11 +500,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                 <p className="card-description">Side-by-side comparison of selected applicants</p>
               </div>
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowComparison(false)}
-                  className="btn btn-outline btn-sm"
-                >
+                <button type="button" onClick={() => setShowComparison(false)} className="btn btn-outline btn-sm">
                   Close
                 </button>
                 <button type="button" className="btn btn-primary btn-sm">
@@ -494,7 +508,6 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                 </button>
               </div>
             </div>
-
             <div className="card-content overflow-y-auto max-h-[calc(90vh-120px)]">
               <div className={`grid grid-cols-1 md:grid-cols-${Math.max(1, Math.min(selectedApps.length, 3))} gap-6`}>
                 {selectedApps.map((application) => {
@@ -502,7 +515,6 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                   const hardSkills = parseSkills(application.hardSkills)
                   const softSkills = parseSkills(application.softSkills)
                   const keywords = parseSkills(application.topKeywords)
-
                   return (
                     <div key={application.id} className="bg-muted/40 rounded-lg p-4 space-y-4">
                       <div className="text-center space-y-2">
@@ -515,7 +527,6 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                         </div>
                         <p className="text-xs text-muted-foreground">PhoenixMatch Score™</p>
                       </div>
-
                       <div className="space-y-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-2">
                           <Briefcase className="w-4 h-4" />
@@ -538,16 +549,21 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                           </div>
                         )}
                       </div>
-
                       <div className="space-y-3">
                         <div>
                           <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
                             <Code className="w-4 h-4" /> Technical Skills
                           </h4>
                           <div className="flex flex-wrap gap-1">
-                            {hardSkills.length > 0 ? hardSkills.map((skill, index) => (
-                              <span key={index} className="badge badge-outline text-xs">{skill}</span>
-                            )) : <span className="text-muted-foreground text-xs">Not specified</span>}
+                            {hardSkills.length > 0 ? (
+                              hardSkills.map((skill, index) => (
+                                <span key={index} className="badge badge-outline text-xs">
+                                  {skill}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-muted-foreground text-xs">Not specified</span>
+                            )}
                           </div>
                         </div>
                         <div>
@@ -555,9 +571,15 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                             <Heart className="w-4 h-4" /> Soft Skills
                           </h4>
                           <div className="flex flex-wrap gap-1">
-                            {softSkills.length > 0 ? softSkills.map((skill, index) => (
-                              <span key={index} className="badge badge-outline text-xs">{skill}</span>
-                            )) : <span className="text-muted-foreground text-xs">Not specified</span>}
+                            {softSkills.length > 0 ? (
+                              softSkills.map((skill, index) => (
+                                <span key={index} className="badge badge-outline text-xs">
+                                  {skill}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="text-muted-foreground text-xs">Not specified</span>
+                            )}
                           </div>
                         </div>
                         {keywords.length > 0 && (
@@ -567,7 +589,9 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                             </h4>
                             <div className="flex flex-wrap gap-1">
                               {keywords.slice(0, 10).map((keyword, index) => (
-                                <span key={index} className="badge badge-outline text-xs">{keyword}</span>
+                                <span key={index} className="badge badge-outline text-xs">
+                                  {keyword}
+                                </span>
                               ))}
                             </div>
                           </div>

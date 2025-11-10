@@ -141,14 +141,20 @@ export default function JobsPageClient({ jobs = [], jobsByCategory = [], stats =
   return (
     <div className="min-h-screen bg-background">
       {/* Header Section */}
-      <div className="bg-gradient-to-r from-primary/10 to-secondary/10 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Find Your Next <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Opportunity</span>
+      <div className="relative py-16 overflow-hidden">
+        <div
+          className="absolute inset-0 bg-cover bg-top opacity-100"
+          style={{ backgroundImage: "url('/cat-bg.jpeg')" }}
+          aria-hidden="true"
+        />
+        <div className="absolute inset-0 " aria-hidden="true" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center space-y-4">
+            <h1 className="text-4xl md:text-5xl uncialantiquaregular font-bold text-foreground">
+              Find Your Next <span className="txtgrdnt">Opportunity</span>
             </h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Discover {safeJobs.length}+ opportunities on RiseBoard™ from PhoenixVerified™ employers
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Discover {safeJobs.length}+ opportunities on RiseBoard?,? from PhoenixVerified?,? employers
             </p>
           </div>
         </div>
@@ -178,3 +184,4 @@ export default function JobsPageClient({ jobs = [], jobsByCategory = [], stats =
     </div>
   )
 }
+

@@ -1,9 +1,19 @@
+import type { ApplicationStatus } from '@prisma/client'
+import type { InterviewRecord } from '@/types/interview'
+
 export interface DashboardJob {
   id: string
   title: string
   description: string
   location: string
   slug: string
+  status?: string
+  createdAt?: string | Date
+  isHidden?: boolean
+  hiddenAt?: string | Date | null
+  isArchived?: boolean
+  archivedAt?: string | Date | null
+  applicationsCount?: number
 }
 
 export interface DashboardCandidate {
@@ -15,7 +25,8 @@ export interface DashboardCandidate {
 
 export interface DashboardApplication {
   id: number
-  status: string
+  status: ApplicationStatus
+  createdAt: string
   extractedName: string | null
   extractedEmail: string | null
   extractedPhone: string | null
@@ -26,7 +37,7 @@ export interface DashboardApplication {
     title: string
   }
   candidate: DashboardCandidate | null
-  interview?: DashboardInterview | null
+  interview?: InterviewRecord | null
 }
 
 export interface DashboardEmployer {
@@ -34,14 +45,4 @@ export interface DashboardEmployer {
   companyName: string
   email: string
   approved: boolean
-}
-
-export interface DashboardInterview {
-  id: number
-  scheduledFor: string
-  durationMinutes: number | null
-  meetingType: 'TEAMS' | 'PHOENIX_CALL'
-  meetingLink: string
-  agenda: string | null
-  status: 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'
 }

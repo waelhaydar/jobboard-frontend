@@ -15,48 +15,64 @@ export default async function JobPage({ params }: JobPageProps) {
   try {
     console.log(`Fetching job for slug: ${params.jobId}`)
     
+    const jobSelect = {
+      id: true,
+      title: true,
+      description: true,
+      jobIntro: true,
+      keyResponsibilities: true,
+      requirements: true,
+      location: true,
+      jobType: true,
+      experience: true,
+      category: true,
+      requiredYearsExperience: true,
+      requiredEducationLevel: true,
+      requiredCareerLevel: true,
+      hiringFrom: true,
+      hiringForCompany: true,
+      basicMonthlySalaryUSD: true,
+      transportation: true,
+      accommodation: true,
+      freeMeals: true,
+      bonuses: true,
+      companyCar: true,
+      status: true,
+      slug: true,
+      createdAt: true,
+      endDate: true,
+      views: true,
+      employerId: true,
+      isHidden: true,
+      hiddenAt: true,
+      isArchived: true,
+      archivedAt: true,
+      employer: {
+        select: {
+          id: true,
+          companyName: true,
+          email: true,
+          imageUrl: true,
+          companyDescription: true,
+          approved: true,
+          type: true,
+        },
+      },
+      contracts: {
+        select: {
+          id: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          employerSignedAt: true,
+          candidateSignedAt: true,
+        },
+      },
+    } as const
+
     const job = await prisma.job.findFirst({
       where: { slug: params.jobId }, // Query by slug
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        jobIntro: true,
-        keyResponsibilities: true,
-        requirements: true,
-        location: true,
-        jobType: true,
-        experience: true,
-        category: true,
-        requiredYearsExperience: true,
-        requiredEducationLevel: true,
-        requiredCareerLevel: true,
-        hiringFrom: true,
-        hiringForCompany: true,
-        basicMonthlySalaryUSD: true,
-        transportation: true,
-        accommodation: true,
-        freeMeals: true,
-        bonuses: true,
-        companyCar: true,
-        status: true,
-        slug: true,
-        createdAt: true,
-        endDate: true,
-        views: true,
-        employerId: true,
-        employer: {
-          select: {
-            id: true,
-            companyName: true,
-            email: true,
-            imageUrl: true,
-                        companyDescription: true,
-            approved: true,
-            type: true
-          }
-        }
-      }
+      select: jobSelect,
     })
 
     if (!job) {
@@ -76,46 +92,7 @@ export default async function JobPage({ params }: JobPageProps) {
       // Re-fetch job with updated status
       const updatedJob = await prisma.job.findFirst({
         where: { slug: params.jobId },
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          jobIntro: true,
-          keyResponsibilities: true,
-          requirements: true,
-          location: true,
-          jobType: true,
-          experience: true,
-          category: true,
-          requiredYearsExperience: true,
-          requiredEducationLevel: true,
-          requiredCareerLevel: true,
-          hiringFrom: true,
-          hiringForCompany: true,
-          basicMonthlySalaryUSD: true,
-          transportation: true,
-          accommodation: true,
-          freeMeals: true,
-          bonuses: true,
-          companyCar: true,
-          status: true,
-          slug: true,
-          createdAt: true,
-          endDate: true,
-          views: true,
-          employerId: true,
-          employer: {
-            select: {
-              id: true,
-            companyName: true,
-            email: true,
-            imageUrl: true,
-                            companyDescription: true,
-            approved: true,
-            type: true
-            }
-          }
-        }
+        select: jobSelect,
       })
       if (updatedJob) {
         finalJob = updatedJob
@@ -143,46 +120,7 @@ export default async function JobPage({ params }: JobPageProps) {
           // Re-fetch job to get updated views
           updatedJob = await prisma.job.findFirst({
             where: { slug: params.jobId },
-            select: {
-              id: true,
-              title: true,
-              description: true,
-              jobIntro: true,
-              keyResponsibilities: true,
-              requirements: true,
-              location: true,
-              jobType: true,
-              experience: true,
-              category: true,
-              requiredYearsExperience: true,
-              requiredEducationLevel: true,
-              requiredCareerLevel: true,
-              hiringFrom: true,
-              hiringForCompany: true,
-              basicMonthlySalaryUSD: true,
-              transportation: true,
-              accommodation: true,
-              freeMeals: true,
-              bonuses: true,
-              companyCar: true,
-              status: true,
-              slug: true,
-              createdAt: true,
-              endDate: true,
-              views: true,
-              employerId: true,
-              employer: {
-                select: {
-                  id: true,
-                companyName: true,
-                email: true,
-                imageUrl: true,
-                                    companyDescription: true,
-                approved: true,
-                type: true
-                }
-              }
-            }
+            select: jobSelect,
           }) as typeof job
         } catch (error) {
           console.error('Error incrementing views:', error)
@@ -190,7 +128,13 @@ export default async function JobPage({ params }: JobPageProps) {
       }
     }
 
-    const isEmployer = entity && entity.type === 'employer' && entity.employer?.id === updatedJob.employerId
+    const isOwner = entity && entity.type === 'employer' && entity.employer?.id === updatedJob.employerId
+
+    if ((updatedJob.isHidden || updatedJob.isArchived) && !isOwner) {
+      notFound()
+    }
+
+    const isEmployer = Boolean(isOwner)
 
     // Always fetch application count for statistics
     const applicationCount = await prisma.application.count({
@@ -218,7 +162,7 @@ export default async function JobPage({ params }: JobPageProps) {
     }
 
     // Clean the job data for client component
-    const cleanJob: Job = updatedJob as Job
+    const cleanJob: Job = JSON.parse(JSON.stringify(updatedJob))
 
     // Fetch related jobs from the same category, excluding the current job
     const relatedJobs = await prisma.job.findMany({
@@ -226,13 +170,18 @@ export default async function JobPage({ params }: JobPageProps) {
         category: updatedJob.category,
         id: { not: updatedJob.id }, // Exclude the current job
         status: 'ACTIVE', // Only show active jobs
+        isHidden: false,
+        isArchived: false,
       },
       select: {
         id: true,
         title: true,
         slug: true,
+        description: true,
         location: true,
         jobType: true,
+        experience: true,
+        category: true,
         basicMonthlySalaryUSD: true,
         createdAt: true,
         employer: {

@@ -46,6 +46,7 @@ interface Job {
   id: string
   slug: string
   title: string
+  description?: string
   location?: string
   jobType?: string
   experience?: string

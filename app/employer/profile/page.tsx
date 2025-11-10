@@ -53,7 +53,7 @@ export default async function EmployerProfile() {
 
   // Fetch employer's jobs for stats
   const jobs = await prisma.job.findMany({
-    where: { employerId: employer.id },
+    where: { employerId: employer.id, isHidden: false, isArchived: false },
     select: {
       id: true,
       title: true,

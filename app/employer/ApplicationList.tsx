@@ -57,8 +57,12 @@ export default function ApplicationList({ applications }: ApplicationListProps) 
   };
 
   const formatStatusLabel = (status: string) => {
-    if (status.toLowerCase() === 'accepted') {
+    const normalized = status.toLowerCase()
+    if (normalized === 'accepted') {
       return 'Shortlisted'
+    }
+    if (normalized === 'hired') {
+      return 'Hired'
     }
     return status.replace(/_/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase())
   }
@@ -67,6 +71,8 @@ export default function ApplicationList({ applications }: ApplicationListProps) 
     switch (status.toLowerCase()) {
       case 'accepted':
         return <CheckCircle className="w-4 h-4 text-green-600" />
+      case 'hired':
+        return <CheckCircle className="w-4 h-4 text-primary" />
       case 'rejected':
         return <XCircle className="w-4 h-4 text-red-600" />
       case 'viewed':
@@ -80,6 +86,8 @@ export default function ApplicationList({ applications }: ApplicationListProps) 
     switch (status.toLowerCase()) {
       case 'accepted':
         return 'bg-green-100 text-green-800 border-green-200'
+      case 'hired':
+        return 'bg-primary/10 text-primary border-primary/30'
       case 'rejected':
         return 'bg-red-100 text-red-800 border-red-200'
       case 'viewed':

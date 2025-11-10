@@ -220,7 +220,7 @@ export async function POST(req: Request) {
       body: `Interview for ${application.job.title} locked in on ${parsedDate.toLocaleString()}.`,
       employerId: authData.employer.id,
       jobId: application.jobId,
-      actionUrl: '/employer/applications',
+      actionUrl: `/employer/${encodeURIComponent(application.job.title)}`,
     })
 
     await prisma.notification.createMany({

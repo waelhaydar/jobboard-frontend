@@ -54,6 +54,10 @@ export default async function JobsPage() {
     console.log('Fetching jobs from database...')
     
     const jobs = await prisma.job.findMany({
+      where: {
+        isHidden: false,
+        isArchived: false,
+      },
       orderBy: { createdAt: 'desc' },
       include: {
         employer: true,

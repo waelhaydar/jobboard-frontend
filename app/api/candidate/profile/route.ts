@@ -23,12 +23,30 @@ export async function GET(req: Request) {
     if (candidateId) {
       candidate = await prisma.candidate.findUnique({
         where: { id: candidateId },
-        include: { applications: { include: { job: true } } },
+        include: {
+          applications: {
+            include: {
+              job: true,
+              contract: {
+                select: { id: true },
+              },
+            },
+          },
+        },
       })
     } else if (email) {
       candidate = await prisma.candidate.findUnique({
         where: { email },
-        include: { applications: { include: { job: true } } },
+        include: {
+          applications: {
+            include: {
+              job: true,
+              contract: {
+                select: { id: true },
+              },
+            },
+          },
+        },
       })
     }
 

@@ -45,7 +45,7 @@ export function LatestJobsSection({
           variants={prefersReducedMotion ? undefined : sectionVariants}
         >
           <h2 className="text-3xl uncialantiquaregular md:text-4xl font-bold mb-4">
-            Latest <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Job Opportunities</span>
+            Latest <span className="txtgrdnt">Job Opportunities</span>
           </h2>
           <p className="text-lg text-muted-foreground">Fresh opportunities added daily by top companies</p>
         </motion.div>

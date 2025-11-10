@@ -19,7 +19,7 @@ export async function PATCH(req: Request) {
     }
 
     // Validate newStatus against the ApplicationStatus enum
-    const validStatuses = ['PENDING', 'VIEWED', 'ACCEPTED', 'REJECTED']
+    const validStatuses = ['PENDING', 'VIEWED', 'ACCEPTED', 'REJECTED', 'HIRED']
     if (!validStatuses.includes(newStatus)) {
       return NextResponse.json({ error: 'Invalid newStatus value' }, { status: 400 })
     }
@@ -27,7 +27,10 @@ export async function PATCH(req: Request) {
     // Verify the application belongs to the employer
     const application = await prisma.application.findUnique({
       where: { id: parseInt(applicationId) },
-      include: { employer: true }
+      include: {
+        employer: true,
+        contract: true,
+      },
     })
 
     if (!application) {
@@ -36,6 +39,17 @@ export async function PATCH(req: Request) {
 
     if (application.employerId !== authData.employer.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    if (
+      newStatus === 'ACCEPTED' &&
+      application.contract &&
+      application.contract.candidateSignedAt
+    ) {
+      return NextResponse.json(
+        { error: 'Candidate already signed the contract. Status cannot be changed to shortlisted.' },
+        { status: 400 },
+      )
     }
 
     const updatedApplication = await prisma.application.update({
