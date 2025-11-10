@@ -1,20 +1,87 @@
+import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../../../../lib/prismaClient'
-import jwt from 'jsonwebtoken'
-const SECRET = process.env.JWT_SECRET || 'devsecret'
+import { verifyTurnstileToken } from '../../../../lib/turnstile'
+import { sendEmail } from '../../../../lib/mailer'
+
 export const dynamic = 'force-dynamic'
+
 export async function POST(req: Request) {
-  const { email, password } = await req.json()
+  const { email, password, captchaToken } = await req.json()
 
-  if (!email || !password) return NextResponse.json({ error: 'Email and password are required' }, { status: 400 })
+  if (!email || !password) {
+    return NextResponse.json({ error: 'Email and password are required' }, { status: 400 })
+  }
 
-  const existingCandidate = await prisma.candidate.findUnique({ where: { email } })
-  if (existingCandidate) return NextResponse.json({ error: 'User already exists' }, { status: 400 })
-  // Do not create candidate record here
-  // Instead, create a token with email only and type 'candidate_pending'
-  const token = jwt.sign({ email, type: 'candidate_pending' }, SECRET, { expiresIn: '7d' })
-  const res = NextResponse.json({ message: 'Registration successful' })
-  res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60 * 60 * 24 * 7 })
-  return res
+  if (!captchaToken) {
+    return NextResponse.json({ error: 'CAPTCHA verification is required' }, { status: 400 })
+  }
+
+  const headerList = headers()
+  const remoteIp =
+    headerList.get('cf-connecting-ip') ||
+    headerList.get('x-real-ip') ||
+    headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    undefined
+
+  const captchaValid = await verifyTurnstileToken(captchaToken, remoteIp)
+  if (!captchaValid) {
+    return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
+  }
+
+  const normalizedEmail = String(email).toLowerCase().trim()
+
+  const existingCandidate = await prisma.candidate.findUnique({ where: { email: normalizedEmail } })
+  if (existingCandidate) {
+    return NextResponse.json({ error: 'User already exists' }, { status: 400 })
+  }
+
+  const code = generateVerificationCode()
+  const codeHash = await bcrypt.hash(code, 10)
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
+
+  await prisma.pendingCandidate.upsert({
+    where: { email: normalizedEmail },
+    update: {
+      verificationCodeHash: codeHash,
+      verificationExpiresAt: expiresAt,
+      attempts: 0,
+    },
+    create: {
+      email: normalizedEmail,
+      verificationCodeHash: codeHash,
+      verificationExpiresAt: expiresAt,
+    },
+  })
+
+  try {
+    await sendEmail(
+      normalizedEmail,
+      'Verify your PhoenixHired account',
+      `
+        <p>Hi there,</p>
+        <p>Use the verification code below to continue creating your PhoenixHired account:</p>
+        <p style="font-size: 28px; letter-spacing: 6px; font-weight: bold; margin: 16px 0;">${code}</p>
+        <p>This code expires in <strong>15 minutes</strong>. If you did not request this, you can safely ignore the email.</p>
+        <p>— The PhoenixHired Team</p>
+      `,
+    )
+  } catch (emailError) {
+    console.error('Verification email error:', emailError)
+    return NextResponse.json(
+      { error: 'Unable to send verification email. Please try again in a moment.' },
+      { status: 500 },
+    )
+  }
+
+  return NextResponse.json({
+    success: true,
+    requiresVerification: true,
+    message: 'We sent you a verification code. Enter it to keep going.',
+  })
+}
+
+function generateVerificationCode() {
+  return Math.floor(100000 + Math.random() * 900000).toString()
 }

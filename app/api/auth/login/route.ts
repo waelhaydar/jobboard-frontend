@@ -1,15 +1,32 @@
+import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../../../../lib/prismaClient'
 import jwt from 'jsonwebtoken';
+import { verifyTurnstileToken } from '../../../../lib/turnstile'
 export const dynamic = 'force-dynamic'
 const SECRET = process.env.JWT_SECRET || 'devsecret'
 
 export async function POST(req: Request){
-  const { email, password } = await req.json()
+  const { email, password, captchaToken } = await req.json()
   if(!email || !password) return NextResponse.json({ error: 'Email and password are required' }, { status: 400 })
+  if(!captchaToken) return NextResponse.json({ error: 'CAPTCHA verification is required' }, { status: 400 })
 
-  const admin = await prisma.admin.findUnique({ where: { email } })
+  const headerList = headers()
+  const remoteIp =
+    headerList.get('cf-connecting-ip') ||
+    headerList.get('x-real-ip') ||
+    headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    undefined
+
+  const captchaValid = await verifyTurnstileToken(captchaToken, remoteIp)
+  if (!captchaValid) {
+    return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
+  }
+
+  const normalizedEmail = String(email).toLowerCase().trim()
+
+  const admin = await prisma.admin.findUnique({ where: { email: normalizedEmail } })
   if(admin){
     if(await bcrypt.compare(password, admin.password)){
       const token = jwt.sign({ id: admin.id, type: 'admin' }, SECRET, { expiresIn: '7d' })
@@ -21,7 +38,7 @@ export async function POST(req: Request){
     }
   }
 
-  const candidate = await prisma.candidate.findUnique({ where: { email } })
+  const candidate = await prisma.candidate.findUnique({ where: { email: normalizedEmail } })
   if(candidate){
     if(await bcrypt.compare(password, candidate.password)){
       const token = jwt.sign({ id: candidate.id, type: 'candidate' }, SECRET, { expiresIn: '7d' })
@@ -33,7 +50,7 @@ export async function POST(req: Request){
     }
   }
 
-  const emp = await prisma.employer.findUnique({ where: { email } })
+  const emp = await prisma.employer.findUnique({ where: { email: normalizedEmail } })
   if(emp){
     if(await bcrypt.compare(password, emp.password)){
       if (!emp.approved) {

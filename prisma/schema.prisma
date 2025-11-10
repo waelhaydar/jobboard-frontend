@@ -282,6 +282,16 @@ model CvData {
   createdAt DateTime @default(now())
 }
 
+model PendingCandidate {
+  id                     Int      @id @default(autoincrement())
+  email                  String   @unique
+  verificationCodeHash   String
+  verificationExpiresAt  DateTime
+  attempts               Int      @default(0)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
 enum JobType {
   FULL_TIME
   PART_TIME

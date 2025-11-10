@@ -4,6 +4,15 @@ import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Portal from './Portal'
 
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: any) => string
+      reset: (widgetId?: string) => void
+    }
+  }
+}
+
 interface SignInSignUpModalProps {
   isSignedIn: boolean;
   isModalOpen: boolean;
@@ -26,6 +35,16 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
   const [isSignIn, setIsSignIn] = useState(true)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [isVerifying, setIsVerifying] = useState(false)
+  const [showVerificationStep, setShowVerificationStep] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null)
+  const [verificationCode, setVerificationCode] = useState('')
+  const [verificationMessage, setVerificationMessage] = useState('')
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [turnstileReady, setTurnstileReady] = useState(false)
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null)
+  const turnstileWidgetIdRef = useRef<string | null>(null)
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
   const router = useRouter()
   const modalRef = useRef<HTMLDivElement>(null)
@@ -44,6 +63,62 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
   }, [isModalOpen])
 
   useEffect(() => {
+    if (!isModalOpen || !turnstileSiteKey) return
+
+    const scriptId = 'cf-turnstile-script'
+    const existingScript = document.getElementById(scriptId) as HTMLScriptElement | null
+
+    const handleLoad = () => setTurnstileReady(true)
+
+    if (existingScript) {
+      if (window.turnstile) {
+        setTurnstileReady(true)
+      } else {
+        existingScript.addEventListener('load', handleLoad)
+        return () => existingScript.removeEventListener('load', handleLoad)
+      }
+      return
+    }
+
+    const script = document.createElement('script')
+    script.id = scriptId
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    script.async = true
+    script.onload = handleLoad
+    script.onerror = () => setError('Failed to load verification challenge. Please refresh and try again.')
+    document.body.appendChild(script)
+
+    return () => {
+      script.onload = null
+    }
+  }, [isModalOpen, turnstileSiteKey])
+
+  useEffect(() => {
+    if (!isModalOpen || !turnstileSiteKey || !turnstileReady) return
+    if (!window.turnstile || !turnstileContainerRef.current) return
+
+    turnstileContainerRef.current.innerHTML = ''
+
+    turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
+      sitekey: turnstileSiteKey,
+      callback: (token: string) => setCaptchaToken(token),
+      'expired-callback': () => setCaptchaToken(null),
+      'error-callback': () => setCaptchaToken(null),
+      theme: 'light',
+    })
+  }, [turnstileReady, isModalOpen, turnstileSiteKey, isSignIn])
+
+  useEffect(() => {
+    if (isSignIn) {
+      setShowVerificationStep(false)
+      setPendingEmail(null)
+      setVerificationCode('')
+      setVerificationMessage('')
+    }
+    resetTurnstileWidget()
+  }, [isSignIn])
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         closeModal()
@@ -59,12 +134,24 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
     }
   }, [isModalOpen])
 
+  const resetTurnstileWidget = () => {
+    if (typeof window !== 'undefined' && window.turnstile && turnstileWidgetIdRef.current) {
+      window.turnstile.reset(turnstileWidgetIdRef.current)
+    }
+    setCaptchaToken(null)
+  }
+
   const closeModal = () => {
     setIsModalOpen(false)
     setError('')
     setEmail('')
     setPassword('')
     setConfirmPassword('')
+    setShowVerificationStep(false)
+    setPendingEmail(null)
+    setVerificationCode('')
+    setVerificationMessage('')
+    resetTurnstileWidget()
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -79,7 +166,13 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
     }
 
     try {
-      const payload = { email, password }
+      if (turnstileSiteKey && !captchaToken) {
+        setError('Please complete the verification challenge.')
+        setIsLoading(false)
+        return
+      }
+
+      const payload = { email, password, captchaToken }
       let url = ''
 
       if (isSignIn) {
@@ -104,12 +197,11 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
             router.refresh()
           }
         } else {
-          const validJobId = typeof jobId === 'string' && jobId.trim() ? jobId.trim() : null
-          const redirectPath = validJobId
-            ? `/candidate/profile?edit=true&jobId=${encodeURIComponent(validJobId)}`
-            : '/candidate/profile?edit=true'
-          router.push(redirectPath)
-          closeModal()
+          const normalizedEmail = email.trim().toLowerCase()
+          setShowVerificationStep(true)
+          setPendingEmail(normalizedEmail)
+          setVerificationMessage(data.message || 'We sent a verification code to your email.')
+          setVerificationCode('')
         }
       } else {
         setError(data.error || 'An error occurred')
@@ -118,6 +210,44 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
       setError('Network error. Please try again.')
     } finally {
       setIsLoading(false)
+      resetTurnstileWidget()
+    }
+  }
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!pendingEmail) {
+      setError('Please submit your email first.')
+      return
+    }
+    if (!verificationCode.trim()) {
+      setError('Enter the verification code from your email.')
+      return
+    }
+    setError('')
+    setIsVerifying(true)
+    try {
+      const res = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pendingEmail, code: verificationCode.trim() }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setVerificationMessage(data.message || 'Email verified successfully.')
+        const validJobId = typeof jobId === 'string' && jobId.trim() ? jobId.trim() : null
+        const nextPath = validJobId
+          ? `/candidate/profile?edit=true&jobId=${encodeURIComponent(validJobId)}`
+          : '/candidate/profile?edit=true'
+        closeModal()
+        router.push(nextPath)
+      } else {
+        setError(data.error || 'Invalid verification code.')
+      }
+    } catch (error) {
+      setError('Unable to verify code right now. Please try again.')
+    } finally {
+      setIsVerifying(false)
     }
   }
 
@@ -210,9 +340,17 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
             </div>
           )}
 
+          {turnstileSiteKey ? (
+            <div className="flex justify-center" ref={turnstileContainerRef} />
+          ) : (
+            <p className="text-xs text-muted-foreground text-center">
+              Turnstile site key is not configured. CAPTCHA is disabled in this environment.
+            </p>
+          )}
+
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || (turnstileSiteKey ? !captchaToken : false)}
             className="btn btn-lg btn-primary w-full"
           >
             {isLoading ? (
@@ -233,6 +371,34 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
         >
           {isSignIn ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
         </button>
+
+        {!isSignIn && showVerificationStep && pendingEmail && (
+          <div className="mt-6 space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+            <p className="text-sm text-foreground">
+              We sent a verification code to <strong>{pendingEmail}</strong>. Enter it below to continue.
+            </p>
+            {verificationMessage && (
+              <p className="text-xs text-muted-foreground">{verificationMessage}</p>
+            )}
+            <input
+              type="text"
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              placeholder="Enter verification code"
+              className="w-full px-4 py-2 rounded-lg border border-input bg-background text-foreground"
+            />
+            <button
+              onClick={handleVerifyCode}
+              disabled={isVerifying || verificationCode.trim().length < 4}
+              className="btn btn-primary w-full"
+            >
+              {isVerifying ? 'Verifying...' : 'Verify Email'}
+            </button>
+            <p className="text-xs text-muted-foreground">
+              Need a new code? Submit the registration form again to resend.
+            </p>
+          </div>
+        )}
         </div>
       </div>
   </Portal>

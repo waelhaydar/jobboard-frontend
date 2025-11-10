@@ -254,7 +254,7 @@ export async function POST(req) {
       success: true,
       applicationId: application.id,
       score: null,
-      message: 'Application submitted successfully! We’ll process your resume in the background.',
+      message: 'Application submitted successfully! We'll process your resume in the background.',
       redirectUrl: '/thank-you',
       data: {
         id: application.id,
