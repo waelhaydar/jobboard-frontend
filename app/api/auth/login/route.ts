@@ -10,7 +10,7 @@ const SECRET = process.env.JWT_SECRET || 'devsecret'
 export async function POST(req: Request){
   const { email, password, captchaToken } = await req.json()
   if(!email || !password) return NextResponse.json({ error: 'Email and password are required' }, { status: 400 })
-  if(process.env.NODE_ENV === 'production' && !captchaToken) return NextResponse.json({ error: 'CAPTCHA verification is required' }, { status: 400 })
+  if(!captchaToken) return NextResponse.json({ error: 'CAPTCHA verification is required' }, { status: 400 })
 
   const headerList = headers()
   const remoteIp =
@@ -19,11 +19,9 @@ export async function POST(req: Request){
     headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     undefined
 
-  if(process.env.NODE_ENV === 'production') {
-    const captchaValid = await verifyRecaptchaToken(captchaToken, remoteIp)
-    if (!captchaValid) {
-      return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
-    }
+  const captchaValid = await verifyRecaptchaToken(captchaToken, remoteIp)
+  if (!captchaValid) {
+    return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
   }
 
   const normalizedEmail = String(email).toLowerCase().trim()
