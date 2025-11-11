@@ -386,29 +386,81 @@ h1 {
   }
 
   /* Input System */
-  .input {
-    display: flex;
-    height: 2.5rem;
+  input:not([type='checkbox']):not(.unstyled),
+  select:not(.unstyled),
+  textarea:not(.unstyled),
+  .input,
+  .form-input {
     width: 100%;
     border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    background-color: var(--color-input);
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    border: 1px solid var(--color-input);
+    background-color: var(--color-card);
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    color: var(--color-foreground);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   }
 
-  .input:focus-visible {
-    outline: 2px solid var(--color-ring);
-    outline-offset: 2px;
-  }
-
-  .input::placeholder {
+  input:not([type='checkbox']):not(.unstyled)::placeholder,
+  select:not(.unstyled)::placeholder,
+  textarea:not(.unstyled)::placeholder,
+  .input::placeholder,
+  .form-input::placeholder {
     color: var(--color-muted-foreground);
   }
 
-  .input:disabled {
+  input:not([type='checkbox']):not(.unstyled):disabled,
+  select:not(.unstyled):disabled,
+  textarea:not(.unstyled):disabled,
+  .input:disabled,
+  .form-input:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  input:not([type='checkbox']):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: transparent;
+    box-shadow: 0 0 0 2px rgba(249, 115, 22);
+    background-color: #ffffff;
+  }
+
+  /* Form Utilities */
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-label {
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-foreground);
+  }
+
+  .form-display {
+    min-height: 3rem;
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--color-border);
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.04), rgba(250, 204, 21, 0.05));
+    padding: 0.85rem 1rem;
+    font-size: 0.975rem;
+    color: var(--color-foreground);
+  }
+
+  .form-link {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-medium);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .form-link:hover {
+    color: var(--color-primary-600);
+    text-decoration: underline;
   }
 
   /* Badge System */

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '../../../../lib/prismaClient'
 import jwt from 'jsonwebtoken';
-import { verifyTurnstileToken } from '../../../../lib/turnstile'
+import { verifyRecaptchaToken } from '../../../../lib/recaptcha'
 export const dynamic = 'force-dynamic'
 const SECRET = process.env.JWT_SECRET || 'devsecret'
 
@@ -19,7 +19,7 @@ export async function POST(req: Request){
     headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     undefined
 
-  const captchaValid = await verifyTurnstileToken(captchaToken, remoteIp)
+  const captchaValid = await verifyRecaptchaToken(captchaToken, remoteIp)
   if (!captchaValid) {
     return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
   }

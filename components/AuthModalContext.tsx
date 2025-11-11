@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, ReactNode } from 'react'
 import SignInSignUpModal from './SignInSignUpModal'
+import ForgotPasswordModal from './auth/ForgotPasswordModal'
 
 interface AuthModalContextType {
   isModalOpen: boolean;
@@ -9,6 +10,9 @@ interface AuthModalContextType {
   closeModal: () => void;
   jobId: string | undefined;
   initialUserType: 'candidate' | 'employer'; // Add initialUserType to context type
+  isForgotPasswordOpen: boolean;
+  openForgotPassword: () => void;
+  closeForgotPassword: () => void;
 }
 
 const AuthModalContext = createContext<AuthModalContextType | undefined>(undefined)
@@ -17,6 +21,7 @@ export const AuthModalProvider = ({ children, isSignedIn }: { children: ReactNod
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [jobId, setJobId] = useState<string | undefined>(undefined)
   const [initialUserType, setInitialUserType] = useState<'candidate' | 'employer'>('candidate') // State for initial user type
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false)
 
   const openModal = (id?: string, userType?: 'candidate' | 'employer') => {
     setIsModalOpen(true)
@@ -32,8 +37,16 @@ export const AuthModalProvider = ({ children, isSignedIn }: { children: ReactNod
     setInitialUserType('candidate') // Reset to default on close
   }
 
+  const openForgotPassword = () => {
+    setIsForgotPasswordOpen(true)
+  }
+
+  const closeForgotPassword = () => {
+    setIsForgotPasswordOpen(false)
+  }
+
   return (
-    <AuthModalContext.Provider value={{ isModalOpen, openModal, closeModal, jobId, initialUserType }}>
+    <AuthModalContext.Provider value={{ isModalOpen, openModal, closeModal, jobId, initialUserType, isForgotPasswordOpen, openForgotPassword, closeForgotPassword }}>
       {children}
       <SignInSignUpModal
         isSignedIn={false} // Assuming this is always false for the modal itself
@@ -42,6 +55,7 @@ export const AuthModalProvider = ({ children, isSignedIn }: { children: ReactNod
         jobId={jobId}
         initialUserType={initialUserType} // Pass initialUserType to the modal
       />
+      <ForgotPasswordModal isOpen={isForgotPasswordOpen} onClose={closeForgotPassword} />
     </AuthModalContext.Provider>
   )
 }

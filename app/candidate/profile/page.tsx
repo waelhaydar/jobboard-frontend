@@ -148,7 +148,80 @@ export default function CandidateProfile() {
   }, [])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value })
+    let value = e.target.value
+    if (e.target.name === 'mobileNumber') {
+      // Format Lebanese mobile number as user types
+      value = formatLebaneseMobileNumber(value)
+    }
+    setFormData({ ...formData, [e.target.name]: value })
+  }
+
+  const formatLebaneseMobileNumber = (value: string) => {
+    // Remove all non-digit characters except +
+    let cleaned = value.replace(/[^\d+]/g, '')
+
+    // If it starts with +961 and has enough digits, format
+    if (cleaned.startsWith('+961')) {
+      const digits = cleaned.replace(/^\+961/, '')
+      if (digits.length >= 7) { // Minimum 7 digits for Lebanese mobile
+        let prefix, rest
+        if (digits.startsWith('3')) {
+          // Prefix 3 takes 1 digit, then 6 digits
+          prefix = digits.slice(0, 1)
+          rest = digits.slice(1, 7) // Limit to 6 digits
+        } else {
+          // Other prefixes take 2 digits, then 6 digits
+          prefix = digits.slice(0, 2)
+          rest = digits.slice(2, 8) // Limit to 6 digits
+        }
+
+        if (rest.length <= 3) {
+          return '+961 ' + prefix + ' ' + rest
+        } else {
+          return '+961 ' + prefix + ' ' + rest.slice(0, 3) + ' ' + rest.slice(3, 6)
+        }
+      } else {
+        return '+961 ' + digits
+      }
+    } else {
+      // If not starting with +961, add it if enough digits
+      if (cleaned.length >= 7) {
+        cleaned = '+961' + cleaned
+        const digits = cleaned.replace(/^\+961/, '')
+        let prefix, rest
+        if (digits.startsWith('3')) {
+          // Prefix 3 takes 1 digit, then 6 digits
+          prefix = digits.slice(0, 1)
+          rest = digits.slice(1, 7) // Limit to 6 digits
+        } else {
+          // Other prefixes take 2 digits, then 6 digits
+          prefix = digits.slice(0, 2)
+          rest = digits.slice(2, 8) // Limit to 6 digits
+        }
+
+        if (rest.length <= 3) {
+          return '+961 ' + prefix + ' ' + rest
+        } else {
+          return '+961 ' + prefix + ' ' + rest.slice(0, 3) + ' ' + rest.slice(3, 6)
+        }
+      } else {
+        return cleaned
+      }
+    }
+  }
+
+  const validateMobileNumber = (number: string) => {
+    // Lebanese mobile number patterns
+    const patterns = [
+      /^\+961\s?3\s?\d{3}\s?\d{3}$/,   // +961 3 xxx xxx
+      /^\+961\s?70\s?\d{3}\s?\d{3}$/,  // +961 70 xxx xxx
+      /^\+961\s?71\s?\d{3}\s?\d{3}$/,  // +961 71 xxx xxx
+      /^\+961\s?76\s?\d{3}\s?\d{3}$/,  // +961 76 xxx xxx
+      /^\+961\s?78\s?\d{3}\s?\d{3}$/,  // +961 78 xxx xxx
+      /^\+961\s?79\s?\d{3}\s?\d{3}$/,  // +961 79 xxx xxx
+      /^\+961\s?81\s?\d{3}\s?\d{3}$/,  // +961 81 xxx xxx
+    ]
+    return patterns.some(pattern => pattern.test(number))
   }
 
   const handleEditClick = () => {
@@ -188,6 +261,11 @@ export default function CandidateProfile() {
         const label = fieldLabels[field] || field.charAt(0).toUpperCase() + field.slice(1).replace(/([A-Z])/g, ' $1')
         return `${label} is required`
       }
+    }
+
+    // Validate mobile number format
+    if (!validateMobileNumber(formData.mobileNumber)) {
+      return 'Invalid Lebanese mobile number format. Must be +961 followed by a valid mobile prefix (3, 70, 71, 76, 78, 79, or 81) and 6 digits.'
     }
 
     return null

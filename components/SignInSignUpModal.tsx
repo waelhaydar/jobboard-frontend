@@ -3,12 +3,14 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Portal from './Portal'
+import ForgotPasswordModal from './auth/ForgotPasswordModal'
+import { useAuthModal } from './AuthModalContext'
 
 declare global {
   interface Window {
-    turnstile?: {
-      render: (container: HTMLElement, options: any) => string
-      reset: (widgetId?: string) => void
+    grecaptcha?: {
+      ready: (cb: () => void) => void
+      execute: (siteKey: string, options: { action: string }) => Promise<string>
     }
   }
 }
@@ -40,12 +42,10 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const [verificationCode, setVerificationCode] = useState('')
   const [verificationMessage, setVerificationMessage] = useState('')
-  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
-  const [turnstileReady, setTurnstileReady] = useState(false)
-  const turnstileContainerRef = useRef<HTMLDivElement | null>(null)
-  const turnstileWidgetIdRef = useRef<string | null>(null)
-  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
-
+  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+  const [recaptchaReady, setRecaptchaReady] = useState(false)
+  const [isRequestingCaptcha, setIsRequestingCaptcha] = useState(false)
+  const { closeModal: closeAuthModal, openForgotPassword } = useAuthModal()
   const router = useRouter()
   const modalRef = useRef<HTMLDivElement>(null)
   const firstInputRef = useRef<HTMLInputElement>(null)
@@ -63,50 +63,39 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
   }, [isModalOpen])
 
   useEffect(() => {
-    if (!isModalOpen || !turnstileSiteKey) return
+    if (!recaptchaSiteKey) return
 
-    const scriptId = 'cf-turnstile-script'
+    const scriptId = 'google-recaptcha-script'
     const existingScript = document.getElementById(scriptId) as HTMLScriptElement | null
 
-    const handleLoad = () => setTurnstileReady(true)
+    const handleReady = () => {
+      if (!window.grecaptcha) return
+      window.grecaptcha.ready(() => setRecaptchaReady(true))
+    }
+
+    if (window.grecaptcha) {
+      handleReady()
+      return
+    }
 
     if (existingScript) {
-      if (window.turnstile) {
-        setTurnstileReady(true)
-      } else {
-        existingScript.addEventListener('load', handleLoad)
-        return () => existingScript.removeEventListener('load', handleLoad)
-      }
-      return
+      existingScript.addEventListener('load', handleReady)
+      return () => existingScript.removeEventListener('load', handleReady)
     }
 
     const script = document.createElement('script')
     script.id = scriptId
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`
     script.async = true
-    script.onload = handleLoad
+    script.defer = true
+    script.onload = handleReady
     script.onerror = () => setError('Failed to load verification challenge. Please refresh and try again.')
     document.body.appendChild(script)
 
     return () => {
       script.onload = null
     }
-  }, [isModalOpen, turnstileSiteKey])
-
-  useEffect(() => {
-    if (!isModalOpen || !turnstileSiteKey || !turnstileReady) return
-    if (!window.turnstile || !turnstileContainerRef.current) return
-
-    turnstileContainerRef.current.innerHTML = ''
-
-    turnstileWidgetIdRef.current = window.turnstile.render(turnstileContainerRef.current, {
-      sitekey: turnstileSiteKey,
-      callback: (token: string) => setCaptchaToken(token),
-      'expired-callback': () => setCaptchaToken(null),
-      'error-callback': () => setCaptchaToken(null),
-      theme: 'light',
-    })
-  }, [turnstileReady, isModalOpen, turnstileSiteKey, isSignIn])
+  }, [recaptchaSiteKey])
 
   useEffect(() => {
     if (isSignIn) {
@@ -115,7 +104,6 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
       setVerificationCode('')
       setVerificationMessage('')
     }
-    resetTurnstileWidget()
   }, [isSignIn])
 
   useEffect(() => {
@@ -134,13 +122,6 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
     }
   }, [isModalOpen])
 
-  const resetTurnstileWidget = () => {
-    if (typeof window !== 'undefined' && window.turnstile && turnstileWidgetIdRef.current) {
-      window.turnstile.reset(turnstileWidgetIdRef.current)
-    }
-    setCaptchaToken(null)
-  }
-
   const closeModal = () => {
     setIsModalOpen(false)
     setError('')
@@ -151,7 +132,27 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
     setPendingEmail(null)
     setVerificationCode('')
     setVerificationMessage('')
-    resetTurnstileWidget()
+  }
+
+  const requestRecaptchaToken = async () => {
+    if (!recaptchaSiteKey) return null
+    if (!window.grecaptcha) {
+      setError('Verification challenge is still loading. Please try again.')
+      return null
+    }
+    try {
+      setIsRequestingCaptcha(true)
+      const token = await window.grecaptcha.execute(recaptchaSiteKey, {
+        action: isSignIn ? 'login' : 'register',
+      })
+      return token
+    } catch (captchaError) {
+      console.error('reCAPTCHA execute error', captchaError)
+      setError('Unable to complete the verification challenge. Please try again.')
+      return null
+    } finally {
+      setIsRequestingCaptcha(false)
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -166,10 +167,18 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
     }
 
     try {
-      if (turnstileSiteKey && !captchaToken) {
-        setError('Please complete the verification challenge.')
-        setIsLoading(false)
-        return
+      let captchaToken: string | null = null
+      if (recaptchaSiteKey) {
+        if (!recaptchaReady) {
+          setError('Verification challenge is still initializing. Please wait a moment.')
+          setIsLoading(false)
+          return
+        }
+        captchaToken = await requestRecaptchaToken()
+        if (!captchaToken) {
+          setIsLoading(false)
+          return
+        }
       }
 
       const payload = { email, password, captchaToken }
@@ -210,7 +219,6 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
       setError('Network error. Please try again.')
     } finally {
       setIsLoading(false)
-      resetTurnstileWidget()
     }
   }
 
@@ -257,12 +265,13 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
     <Portal>
       <div
         className="fixed inset-0 backdrop-grayscale-100 z-[9998] flex items-center justify-center px-4"
-        onClick={closeModal}
+        onMouseDown={closeModal}
       >
         <div
           ref={modalRef}
-          className="bg-card border border-border w-full max-w-2xl p-6 rounded-xl shadow-md max-h-[90vh] overflow-y-auto scroll-primary relative"
-          onClick={(e) => e.stopPropagation()}
+          className="bg-card border border-border w-full max-w-md p-6 rounded-xl shadow-md max-h-[90vh] overflow-y-auto scroll-primary relative"
+          onMouseDown={(e) => e.stopPropagation()}
+          onWheel={(e) => e.stopPropagation()}
         >
         {/* Close Button */}
         <button
@@ -315,7 +324,16 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
             />
             {isSignIn && (
               <div className="text-right mt-1">
-                <a href="/auth/forgot-password" className="text-sm text-primary hover:text-primary/80 transition-colors duration-200">Forgot Password?</a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeAuthModal()
+                    openForgotPassword()
+                  }}
+                  className="text-sm text-primary hover:text-primary/80 transition-colors duration-200 underline underline-offset-2"
+                >
+                  Forgot Password?
+                </button>
               </div>
             )}
           </div>
@@ -340,17 +358,23 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
             </div>
           )}
 
-          {turnstileSiteKey ? (
-            <div className="flex justify-center" ref={turnstileContainerRef} />
-          ) : (
+          {recaptchaSiteKey && (
             <p className="text-xs text-muted-foreground text-center">
-              Turnstile site key is not configured. CAPTCHA is disabled in this environment.
+              This site is protected by reCAPTCHA and the Google{' '}
+              <a href="https://policies.google.com/privacy" className="underline" target="_blank" rel="noreferrer">
+                Privacy Policy
+              </a>{' '}
+              and{' '}
+              <a href="https://policies.google.com/terms" className="underline" target="_blank" rel="noreferrer">
+                Terms of Service
+              </a>{' '}
+              apply.
             </p>
           )}
 
           <button
             type="submit"
-            disabled={isLoading || (turnstileSiteKey ? !captchaToken : false)}
+            disabled={isLoading || isRequestingCaptcha}
             className="btn btn-lg btn-primary w-full"
           >
             {isLoading ? (
@@ -367,7 +391,7 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
         {/* Toggle between Sign In/Sign Up */}
         <button
           onClick={() => setIsSignIn(!isSignIn)}
-          className="btn btn-md btn-ghost w-full"
+          className="text-sm text-primary hover:text-primary/80 transition-colors duration-200 underline underline-offset-2 w-full text-center"
         >
           {isSignIn ? "Don't have an account? Sign Up" : 'Already have an account? Sign In'}
         </button>
@@ -401,7 +425,8 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
         )}
         </div>
       </div>
-  </Portal>
+
+    </Portal>
   )
 }
 

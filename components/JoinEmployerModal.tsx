@@ -92,12 +92,12 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
     <Portal>
       <div
         className="fixed inset-0 backdrop-grayscale-100 z-[9998] flex items-center justify-center px-4"
-        onClick={closeModal}
+        onMouseDown={closeModal}
       >
         <div
           ref={modalRef}
           className="bg-card border border-border rounded-xl shadow-md w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto scroll-primary relative"
-          onClick={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
         >
         {/* Close Button */}
         <button
