@@ -16,7 +16,7 @@ export async function POST(req: Request) {
 
   const normalizedEmail = String(email).toLowerCase().trim()
 
-  if (!captchaToken) {
+  if (process.env.NODE_ENV === 'production' && !captchaToken) {
     return NextResponse.json({ error: 'CAPTCHA verification is required' }, { status: 400 })
   }
 
@@ -27,9 +27,11 @@ export async function POST(req: Request) {
     headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     undefined
 
-  const captchaValid = await verifyRecaptchaToken(captchaToken, remoteIp)
-  if (!captchaValid) {
-    return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
+  if (process.env.NODE_ENV === 'production') {
+    const captchaValid = await verifyRecaptchaToken(captchaToken, remoteIp)
+    if (!captchaValid) {
+      return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
+    }
   }
 
   const existingCandidate = await prisma.candidate.findUnique({ where: { email: normalizedEmail } })
