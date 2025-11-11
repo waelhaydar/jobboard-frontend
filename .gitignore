@@ -4,3 +4,4 @@ node_modules
 /public/resumes
 
 .vercel
+.env*.local

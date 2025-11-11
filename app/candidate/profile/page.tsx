@@ -586,7 +586,7 @@ export default function CandidateProfile() {
           <div className="mt-8 flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
             <button
               onClick={handleSaveClick}
-              className="btn btn-md btn-success"
+              className="btn btn-md btn-primary"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               {isPending ? 'Complete Registration' : 'Save'}
@@ -594,7 +594,7 @@ export default function CandidateProfile() {
             {!isPending && (
               <button
                 onClick={handleCancelClick}
-                className="btn btn-md btn-outline"
+                className="btn btn-md btn-secondary"
               >
                 <XCircle className="h-4 w-4 mr-2" />
                 Cancel
