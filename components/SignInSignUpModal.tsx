@@ -168,7 +168,7 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
 
     try {
       let captchaToken: string | null = null
-      if (recaptchaSiteKey) {
+      if (recaptchaSiteKey && process.env.NODE_ENV === 'production') {
         if (!recaptchaReady) {
           setError('Verification challenge is still initializing. Please wait a moment.')
           setIsLoading(false)
