@@ -70,15 +70,23 @@ export async function PUT(req: Request){
       const bytes = await image.arrayBuffer()
       const buffer = new Uint8Array(bytes)
 
-      // Ensure uploads directory exists
-      const uploadsDir = path.join(process.cwd(), 'public', 'uploads')
-      await mkdir(uploadsDir, { recursive: true })
+      try {
+        // Ensure uploads directory exists
+        const uploadsDir = path.join(process.cwd(), 'public', 'uploads')
+        await mkdir(uploadsDir, { recursive: true })
 
-      // Generate unique filename
-      const filename = `${Date.now()}-${image.name}`
-      const filepath = path.join(uploadsDir, filename)
-      await writeFile(filepath, buffer)
-      imageUrl = `/uploads/${filename}`
+        // Generate unique filename
+        const filename = `${Date.now()}-${image.name}`
+        const filepath = path.join(uploadsDir, filename)
+        await writeFile(filepath, buffer)
+        imageUrl = `/uploads/${filename}`
+      } catch (error) {
+        console.error('File upload error:', error)
+        return NextResponse.json(
+          { error: 'Failed to upload image.' },
+          { status: 500 },
+        )
+      }
     }
 
     const wasRejected = employerEntity.approvalStatus === 'rejected'
