@@ -10,11 +10,11 @@ export async function POST(request: Request) {
     }
 
     // Create transporter with SMTP
-    const host = process.env.SMTP_HOST ?? 'mail.spacemail.com';
-    const port = Number(process.env.SMTP_PORT ?? 465);
-    const user = process.env.SMTP_USER ?? 'contact@phoenixhired.com';
-    const pass = process.env.SMTP_PASS ?? 'Myname@124578';
-    const recipient = process.env.CONTACT_RECIPIENT ?? 'contact@phoenixhired.com';
+    const host = process.env.SMTP_HOST;
+    const port = Number(process.env.SMTP_PORT);
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+    const recipient = process.env.CONTACT_RECIPIENT;
 
     const transporter = nodemailer.createTransport({
       host,
