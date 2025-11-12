@@ -86,7 +86,7 @@ const JobCard: React.FC<JobCardProps> = ({ job, isLoading = false, onError }) =>
               </div>
 
               <div className="flex items-center text-sm text-muted-foreground">
-                <Building2 className="w-4 h-4 mr-2 text-primary flex-shrink-0" />
+                <Building2 className="w-4 h-4 mr-2 text-emerald-700 flex-shrink-0" />
                 <span className="font-semibold">{job.employer?.companyName}</span>
               </div>
             </div>

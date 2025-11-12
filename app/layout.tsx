@@ -9,27 +9,14 @@ import Preloader from '../components/Preloader'
 import nextDynamic from 'next/dynamic'
 import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
-import GlobalLoadingBar from '../components/GlobalLoadingBar'
 import { getServerAuthContext } from '../lib/serverAuth'
 import { getEmployer } from '../lib/employer'
-import Script from 'next/script'
 
 export const dynamic = 'force-dynamic'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://phoenixhired.com'
 const socialImagePath = '/Phoenix.png'
-const STATCOUNTER_NOSCRIPT_HTML = `
-<div class="statcounter">
-  <a title="Web Analytics" href="https://statcounter.com/" target="_blank" rel="noopener">
-    <img
-      class="statcounter"
-      src="https://c.statcounter.com/13182643/0/fe849200/1/"
-      alt="Web Analytics"
-      referrerpolicy="no-referrer-when-downgrade"
-    />
-  </a>
-</div>
-`
+
 
 // Lazy load client-side components
 const BrowserCloseHandler = nextDynamic(
@@ -150,22 +137,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </Suspense>
           </ClientWrapper>
         </PreloaderProvider>
-        <Script
-          id="google-adsense"
-          strategy="afterInteractive"
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4743085730966739"
-          crossOrigin="anonymous"
-        />
-        <Script id="statcounter-config" strategy="afterInteractive">
-          {`var sc_project=13182643; var sc_invisible=1; var sc_security="fe849200";`}
-        </Script>
-        <Script
-          id="statcounter-loader"
-          strategy="afterInteractive"
-          src="https://www.statcounter.com/counter/counter.js"
-        />
-        <noscript dangerouslySetInnerHTML={{ __html: STATCOUNTER_NOSCRIPT_HTML }} />
+
       </body>
     </html>
   )
