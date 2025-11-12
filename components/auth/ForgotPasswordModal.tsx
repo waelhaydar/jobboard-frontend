@@ -57,7 +57,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordM
         onMouseDown={onClose}
       >
         <div
-          className="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 relative"
+          className="bg-card border border-border w-full max-w-md p-6 rounded-xl shadow-md max-h-[90vh] overflow-y-auto scroll-primary relative"
           onMouseDown={(event) => event.stopPropagation()}
           onWheel={(event) => event.stopPropagation()}
         >
@@ -70,7 +70,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordM
           </button>
 
           <div className="text-center mb-6">
-            <div className="w-14 h-14 mx-auto rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
+            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
               <Mail className="w-6 h-6" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground">Reset your password</h2>
