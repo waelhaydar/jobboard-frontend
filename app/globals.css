@@ -749,10 +749,14 @@ h1 {
   }
 }
 
-.NotoSansPhoenician {
-  font-family: "Noto Sans Phoenician", sans-serif;
+
+
+@font-face {
+  font-family: 'Uncial Antiqua';
+  src: url('/UncialAntiqua-Regular.ttf') format('truetype');
   font-weight: 400;
-  font-style: static;
+  font-style: normal;
+  font-display: swap;
 }
 
 .uncialantiquaregular {
