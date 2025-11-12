@@ -109,3 +109,5 @@ export async function sendEmail(to: string, subject: string, html: string) {
 
   throw new Error('No email transport is configured.')
 }
+
+
