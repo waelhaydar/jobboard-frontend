@@ -280,8 +280,6 @@ export default function EmployerDashboard({ employer, jobs, applications }: Empl
               </div>
             </div>
           </div>
-
-          <EmployerApplicationsPage employer={employer} jobs={jobs} applications={applications} />
         </div>
       )}
 
