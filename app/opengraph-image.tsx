@@ -1,6 +1,5 @@
 import { ImageResponse } from 'next/og'
 import { readFileSync } from 'node:fs'
-import path from 'node:path'
 
 export const runtime = 'nodejs'
 export const size = {
@@ -9,8 +8,7 @@ export const size = {
 }
 export const contentType = 'image/png'
 
-const logoPath = path.join(process.cwd(), 'public', 'PhoenixHired.svg')
-const logoSvg = readFileSync(logoPath, 'utf-8')
+const logoSvg = readFileSync(new URL('../public/PhoenixHired.svg', import.meta.url), 'utf-8')
 const logoSrc = `data:image/svg+xml;base64,${Buffer.from(logoSvg).toString('base64')}`
 
 export default function OgImage() {
