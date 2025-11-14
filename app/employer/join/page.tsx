@@ -11,6 +11,11 @@ export default function Join() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showVerificationStep, setShowVerificationStep] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null)
+  const [verificationCode, setVerificationCode] = useState('')
+  const [verificationMessage, setVerificationMessage] = useState('')
+  const [isVerifying, setIsVerifying] = useState(false)
 
   const accountTypeOptions = [
     {
@@ -78,6 +83,9 @@ export default function Join() {
     e.preventDefault()
     setError('')
     setSuccess('')
+    setShowVerificationStep(false)
+    setPendingEmail(null)
+    setVerificationCode('')
     setLoading(true)
     try {
       const res = await fetch('/api/employer/register', {
@@ -87,15 +95,54 @@ export default function Join() {
       })
       const data = await res.json()
       if (res.ok) {
-        setSuccess('Registration successful! Please complete your company profile to request approval.')
-        setTimeout(() => {
-          router.push('/employer/profile?complete=true')
-        }, 800)
-      } else setError(data.error || 'Registration failed. Please try again.')
+        const normalizedEmail = email.trim().toLowerCase()
+        setSuccess('Registration received. We emailed you a verification code.')
+        setVerificationMessage(data.message || 'Enter the code to continue.')
+        setShowVerificationStep(true)
+        setPendingEmail(normalizedEmail)
+        setVerificationCode('')
+      } else {
+        setError(data.error || 'Registration failed. Please try again.')
+      }
     } catch (err) {
       setError('Network error. Please check your connection and try again.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleVerifyCode() {
+    if (!pendingEmail) {
+      setError('Submit your registration details first.')
+      return
+    }
+    if (!verificationCode.trim()) {
+      setError('Enter the verification code from your email.')
+      return
+    }
+
+    setError('')
+    setIsVerifying(true)
+    try {
+      const res = await fetch('/api/employer/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pendingEmail, code: verificationCode.trim() }),
+      })
+      const data = await res.json()
+      if (res.ok) {
+        setSuccess(data.message || 'Email verified successfully. Redirecting...')
+        setError('')
+        setTimeout(() => {
+          router.push('/employer/profile?complete=true')
+        }, 800)
+      } else {
+        setError(data.error || 'Unable to verify the code. Please try again.')
+      }
+    } catch {
+      setError('Unable to verify the code right now. Please try again.')
+    } finally {
+      setIsVerifying(false)
     }
   }
 
@@ -218,6 +265,35 @@ export default function Join() {
             <div className="flex items-center gap-2 p-4 bg-green-50 border border-green-200 rounded-lg">
               <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0" />
               <p className="text-sm text-green-700">{success}</p>
+            </div>
+          )}
+
+          {showVerificationStep && pendingEmail && (
+            <div className="space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+              <p className="text-sm text-foreground">
+                We sent a verification code to <strong>{pendingEmail}</strong>.
+              </p>
+              {verificationMessage && (
+                <p className="text-xs text-muted-foreground">{verificationMessage}</p>
+              )}
+              <input
+                type="text"
+                value={verificationCode}
+                onChange={e => setVerificationCode(e.target.value)}
+                placeholder="Enter verification code"
+                className="input"
+              />
+              <button
+                type="button"
+                onClick={handleVerifyCode}
+                disabled={isVerifying || verificationCode.trim().length < 4}
+                className="btn btn-primary w-full"
+              >
+                {isVerifying ? 'Verifying...' : 'Verify Email'}
+              </button>
+              <p className="text-xs text-muted-foreground">
+                Need a new code? Submit the registration form again to resend.
+              </p>
             </div>
           )}
 

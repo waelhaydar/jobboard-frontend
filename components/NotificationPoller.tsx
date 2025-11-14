@@ -132,7 +132,7 @@ export default function NotificationPoller(){
         <div
           role="menu"
           aria-label="Notifications"
-          className="absolute right-0 mt-2 w-80 bg-card/80 border border-border rounded-lg shadow-lg z-50 max-h-96 flex flex-col overflow-hidden"
+          className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 mt-2 w-[90vw] max-w-sm sm:w-96 bg-card/80 border border-border rounded-lg shadow-lg z-50 max-h-[28rem] flex flex-col overflow-hidden"
         >
           <div className="p-4 border-b border-border">
             <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
@@ -140,7 +140,12 @@ export default function NotificationPoller(){
               <p className="mt-2 text-sm text-destructive">{errorMessage}</p>
             )}
           </div>
-          <div className="flex-1 overflow-y-auto">
+          <div
+            className="flex-1 overflow-y-auto"
+            onWheel={(event) => {
+              event.stopPropagation()
+            }}
+          >
             {notifications.length === 0 ? (
               <div className="p-4 text-center text-muted-foreground">
                 No notifications
@@ -164,7 +169,7 @@ export default function NotificationPoller(){
                       onClick={() => setIsDropdownOpen(false)}
                     >
                       <div className="font-semibold text-foreground">{notification.title}</div>
-                      <div className="text-sm text-muted-foreground mt-1">{notification.body}</div>
+                      <div className="text-sm text-muted-foreground mt-1 break-words">{notification.body}</div>
                       <div className="text-xs text-muted-foreground mt-2">
                         {new Date(notification.createdAt).toLocaleString()}
                       </div>
@@ -186,7 +191,7 @@ export default function NotificationPoller(){
                     }}
                   >
                     <div className="font-semibold text-foreground">{notification.title}</div>
-                    <div className="text-sm text-muted-foreground mt-1">{notification.body}</div>
+                    <div className="text-sm text-muted-foreground mt-1 break-words">{notification.body}</div>
                     <div className="text-xs text-muted-foreground mt-2">
                       {new Date(notification.createdAt).toLocaleString()}
                     </div>

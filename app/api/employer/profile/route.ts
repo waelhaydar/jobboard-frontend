@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
+import { Buffer } from 'buffer'
 import { prisma } from '../../../../lib/prismaClient'
 import { authMiddleware } from '../../../../lib/authMiddleware'
-import { writeFile, mkdir } from 'fs/promises'
-import path from 'path'
 import { EmployerType } from '@prisma/client'
+
 export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
 
 export async function PUT(req: Request){
   try {
@@ -67,26 +68,20 @@ export async function PUT(req: Request){
 
     let imageUrl: string | undefined
     if (image) {
-      const bytes = await image.arrayBuffer()
-      const buffer = new Uint8Array(bytes)
-
-      try {
-        // Ensure uploads directory exists
-        const uploadsDir = path.join(process.cwd(), 'public', 'uploads')
-        await mkdir(uploadsDir, { recursive: true })
-
-        // Generate unique filename
-        const filename = `${Date.now()}-${image.name}`
-        const filepath = path.join(uploadsDir, filename)
-        await writeFile(filepath, buffer)
-        imageUrl = `/uploads/${filename}`
-      } catch (error) {
-        console.error('File upload error:', error)
-        return NextResponse.json(
-          { error: 'Failed to upload image.' },
-          { status: 500 },
-        )
+      const mimeType = image.type || 'image/png'
+      if (!mimeType.startsWith('image/')) {
+        return NextResponse.json({ error: 'Only image uploads are supported.' }, { status: 400 })
       }
+
+      const maxBytes = 5 * 1024 * 1024 // 5MB
+      if (image.size > maxBytes) {
+        return NextResponse.json({ error: 'Image is too large. Please upload files under 5MB.' }, { status: 400 })
+      }
+
+      const bytes = await image.arrayBuffer()
+      const buffer = Buffer.from(bytes)
+      const base64 = buffer.toString('base64')
+      imageUrl = `data:${mimeType};base64,${base64}`
     }
 
     const wasRejected = employerEntity.approvalStatus === 'rejected'

@@ -23,6 +23,7 @@ export default async function AdminJobsPage() {
       <AdminSidebar currentPath="/admin/jobs" />
 
       <main className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-6xl">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground">Job posts</h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -61,6 +62,7 @@ export default async function AdminJobsPage() {
             </ul>
           </div>
         )}
+        </div>
       </main>
     </div>
   )

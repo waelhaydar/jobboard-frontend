@@ -2,6 +2,7 @@
 
 import React, { ReactNode, useEffect } from 'react'
 import Lenis from 'lenis'
+import { Toaster } from 'sonner'
 import { AuthModalProvider } from './AuthModalContext'
 
 interface ClientWrapperProps {
@@ -34,6 +35,7 @@ export default function ClientWrapper({ children, isSignedIn }: ClientWrapperPro
   return (
     <AuthModalProvider isSignedIn={isSignedIn}>
       {children}
+      <Toaster position="top-right" richColors />
     </AuthModalProvider>
   )
 }

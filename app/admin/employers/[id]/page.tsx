@@ -56,35 +56,35 @@ export default async function AdminEmployerDetailPage({
   return (
     <div className="flex min-h-screen w-full bg-muted/40">
       <AdminSidebar currentPath="/admin/employers" />
-      <main className="flex-1 px-6 py-8 space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-border bg-background shadow-sm p-2 text-xl font-semibold text-primary">
-              {employer.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={employer.imageUrl}
-                  alt={`${employer.companyName} logo`}
-                  className="h-full w-full rounded-lg object-contain"
-                  loading="lazy"
-                />
-              ) : (
-                employer.companyName?.charAt(0)?.toUpperCase() ?? 'E'
-              )}
+      <main className="flex-1 px-6 py-8">
+        <div className="mx-auto flex w-full max-w-6xl flex-col space-y-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-border bg-background shadow-sm p-2 text-xl font-semibold text-primary">
+                {employer.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={employer.imageUrl}
+                    alt={`${employer.companyName} logo`}
+                    className="h-full w-full rounded-lg object-contain"
+                    loading="lazy"
+                  />
+                ) : (
+                  employer.companyName?.charAt(0)?.toUpperCase() ?? 'E'
+                )}
+              </div>
+              <div>
+                <h1 className="text-3xl font-bold text-foreground">{employer.companyName}</h1>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Employer since {new Date(employer.createdAt).toLocaleDateString()}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-3xl font-bold text-foreground">{employer.companyName}</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Employer since {new Date(employer.createdAt).toLocaleDateString()}
-              </p>
-            </div>
+            <Link href="/admin/employers" className="btn btn-secondary btn-sm">
+              Back to employers
+            </Link>
           </div>
-          <Link href="/admin/employers" className="btn btn-secondary btn-sm">
-            Back to employers
-          </Link>
-        </div>
-
-        <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm">
+          <section className="rounded-xl border border-border bg-card/80 p-6 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground mb-4">Company overview</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map((stat) => (
@@ -222,6 +222,7 @@ export default async function AdminEmployerDetailPage({
             </div>
           )}
         </section>
+        </div>
       </main>
     </div>
   )

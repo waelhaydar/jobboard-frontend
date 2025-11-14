@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, ReactNode } from 'react'
 import PhoenixFlamesData from '../../../components/PhoenixFlamesData'
 
 interface Application {
@@ -22,6 +22,12 @@ interface Application {
   score: number | null
   createdAt: string
 }
+
+const AdminDataShell = ({ children }: { children: ReactNode }) => (
+  <div className="min-h-screen w-full bg-muted/40 px-4 py-6 md:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-6xl">{children}</div>
+  </div>
+)
 
 export default function DataPage() {
   const [applications, setApplications] = useState<Application[]>([])
@@ -51,20 +57,26 @@ export default function DataPage() {
   }
 
   if (loading) {
-    return <div className="p-8">Loading...</div>
+    return (
+      <AdminDataShell>
+        <p className="text-sm text-muted-foreground">Loading...</p>
+      </AdminDataShell>
+    )
   }
 
   if (error) {
-    return <div className="p-8">
-      <h1 className="text-3xl font-bold mb-8">Admin Data</h1>
-      <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-        <strong>Error:</strong> {error}
-      </div>
-    </div>
+    return (
+      <AdminDataShell>
+        <h1 className="text-3xl font-bold mb-8">Admin Data</h1>
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          <strong>Error:</strong> {error}
+        </div>
+      </AdminDataShell>
+    )
   }
 
   return (
-    <div className="p-8">
+    <AdminDataShell>
       <h1 className="text-3xl font-bold mb-8">Admin Data</h1>
 
       <section className="mb-8">
@@ -103,7 +115,7 @@ export default function DataPage() {
               </tr>
             </thead>
             <tbody>
-              {applications.map(app => (
+              {applications.map((app) => (
                 <tr key={app.id}>
                   <td className="border px-4 py-2">{app.id}</td>
                   <td className="border px-4 py-2">{app.candidateId || '-'}</td>
@@ -116,7 +128,9 @@ export default function DataPage() {
                   <td className="border px-4 py-2">{app.extractedPhone || '-'}</td>
                   <td className="border px-4 py-2">{app.yearsExperience || '-'}</td>
                   <td className="border px-4 py-2">{app.careerLevel || '-'}</td>
-                  <td className="border px-4 py-2">{app.experienceRelatedToJob ? (app.experienceRelatedToJob * 100).toFixed(1) + '%' : '-'}</td>
+                  <td className="border px-4 py-2">
+                    {app.experienceRelatedToJob ? `${(app.experienceRelatedToJob * 100).toFixed(1)}%` : '-'}
+                  </td>
                   <td className="border px-4 py-2">{app.score ? app.score.toFixed(1) : '-'}</td>
                   <td className="border px-4 py-2">{new Date(app.createdAt).toLocaleString()}</td>
                 </tr>
@@ -127,6 +141,6 @@ export default function DataPage() {
       </section>
 
       <PhoenixFlamesData />
-    </div>
+    </AdminDataShell>
   )
 }
