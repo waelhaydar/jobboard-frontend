@@ -1,15 +1,30 @@
 import { ImageResponse } from 'next/og'
-import { readFileSync } from 'node:fs'
 
-export const runtime = 'nodejs'
+export const runtime = 'edge'
 export const size = {
   width: 1200,
   height: 630,
 }
 export const contentType = 'image/png'
 
-const logoSvg = readFileSync(new URL('../public/PhoenixHired.svg', import.meta.url), 'utf-8')
-const logoSrc = `data:image/svg+xml;base64,${Buffer.from(logoSvg).toString('base64')}`
+function buildSiteUrl() {
+  const candidates = [
+    process.env.NEXT_PUBLIC_SITE_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+    'https://phoenixhired.com',
+  ]
+
+  const raw = candidates.find((value) => !!value)
+  if (!raw) return 'https://phoenixhired.com'
+
+  if (raw.startsWith('http://') || raw.startsWith('https://')) {
+    return raw
+  }
+
+  return `https://${raw}`
+}
+
+const logoSrc = new URL('/PhoenixHired.svg', buildSiteUrl()).toString()
 
 export default function OgImage() {
   return new ImageResponse(
@@ -54,7 +69,7 @@ export default function OgImage() {
             color: '#fef3c7',
           }}
         >
-          Verified employers · Modern recruiting · Local-first
+          Verified employers | Modern recruiting | Local-first
         </div>
       </div>
     ),
