@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 type MailboxRole = 'admin' | 'employer' | 'candidate'
+type MailboxNotification = Awaited<ReturnType<typeof prisma.notification.findMany>>
 
 export default async function Mailbox() {
   const token = cookies().get('token')?.value
@@ -14,13 +15,11 @@ export default async function Mailbox() {
   }
 
   let role: MailboxRole | null = null
-  let notes:
-    | Awaited<ReturnType<typeof prisma.notification.findMany>>
-    | Array<typeof prisma.notification.$inferSelect> = []
+  let notes: MailboxNotification = []
 
   if (entity.type === 'admin') {
     role = 'admin'
-    notes = await prisma.notification.findMany({
+    const result = await prisma.notification.findMany({
       orderBy: { createdAt: 'desc' },
       take: 200,
       include: {
@@ -38,28 +37,31 @@ export default async function Mailbox() {
         },
       },
     })
+    notes = result
   } else if (entity.type === 'employer' || entity.type === 'employer_pending') {
     const employerId = entity.employer?.id
     if (!employerId) {
       redirect('/auth/login')
     }
     role = 'employer'
-    notes = await prisma.notification.findMany({
+    const result = await prisma.notification.findMany({
       where: { employerId, admin: false },
       orderBy: { createdAt: 'desc' },
       take: 200,
     })
+    notes = result as MailboxNotification
   } else if (entity.type === 'candidate') {
     const candidateId = entity.candidate?.id
     if (!candidateId) {
       redirect('/auth/login')
     }
     role = 'candidate'
-    notes = await prisma.notification.findMany({
+    const result = await prisma.notification.findMany({
       where: { candidateId, admin: false },
       orderBy: { createdAt: 'desc' },
       take: 200,
     })
+    notes = result as MailboxNotification
   } else {
     redirect('/auth/login')
   }
@@ -111,7 +113,8 @@ export default async function Mailbox() {
                 const employerInfo = role === 'admin' ? (note as any).Employer : null
                 const candidateInfo = role === 'admin' ? (note as any).Candidate : null
                 return (
-                <div key={note.id} className="p-6 hover:bg-muted/50 transition-colors duration-200">
+                <div key={note.id} className="p-6 hover:bg-muted/50 transition-colors duration-200"
+                >
                   <div className="flex items-start justify-between mb-2">
                     <h3 className="font-semibold text-foreground text-lg">{note.title}</h3>
                     <div className="flex items-center gap-3">

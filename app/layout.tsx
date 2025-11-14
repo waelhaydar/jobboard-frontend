@@ -15,7 +15,7 @@ import { getEmployer } from '../lib/employer'
 export const dynamic = 'force-dynamic'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://phoenixhired.com'
-const socialImagePath = '/Phoenix.png'
+const socialImagePath = '/opengraph-image'
 
 
 // Lazy load client-side components
