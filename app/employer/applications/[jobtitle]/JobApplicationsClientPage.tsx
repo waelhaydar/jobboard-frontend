@@ -27,7 +27,7 @@ import {
   Copy,
 } from 'lucide-react'
 import { ApplicationStatus } from '@prisma/client'
-import EmployerPageHero from '../../../components/EmployerPageHero'
+import EmployerPageHero from '../../../../components/EmployerPageHero'
 import { toast } from 'sonner'
 import type { InterviewRecord } from '@/types/interview'
 
@@ -172,6 +172,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
   const [selected, setSelected] = useState<number[]>([])
   const [showComparison, setShowComparison] = useState(false)
   const [updatingStatus, setUpdatingStatus] = useState(false)
+  const [compareExpanded, setCompareExpanded] = useState<Record<number, boolean>>({})
   const maxSelections = 5
 
   const toggleSelection = (id: number) => {
@@ -462,7 +463,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                     type="button"
                     onClick={() =>
                       router.push(
-                        `/employer/${encodeURIComponent(job.title)}/${encodeURIComponent(candidateName)}`,
+                        `/employer/applications/${encodeURIComponent(job.title)}/${encodeURIComponent(candidateName)}`,
                       )
                     }
                     className="btn btn-primary btn-sm flex items-center gap-2"
@@ -515,6 +516,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                   const hardSkills = parseSkills(application.hardSkills)
                   const softSkills = parseSkills(application.softSkills)
                   const keywords = parseSkills(application.topKeywords)
+                  const expanded = Boolean(compareExpanded[application.id])
                   return (
                     <div key={application.id} className="bg-muted/40 rounded-lg p-4 space-y-4">
                       <div className="text-center space-y-2">
@@ -525,7 +527,7 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                         <div className={`text-2xl font-bold ${scoreColor(application.score)}`}>
                           {application.score ?? 0}%
                         </div>
-                        <p className="text-xs text-muted-foreground">PhoenixMatch Score™</p>
+                        <p className="text-xs text-muted-foreground">PhoenixMatch ScoreG��</p>
                       </div>
                       <div className="space-y-2 text-sm text-muted-foreground">
                         <div className="flex items-center gap-2">
@@ -549,51 +551,68 @@ export default function JobApplicationsClientPage({ applications, job, employer 
                           </div>
                         )}
                       </div>
-                      <div className="space-y-3">
-                        <div>
-                          <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
-                            <Code className="w-4 h-4" /> Technical Skills
-                          </h4>
-                          <div className="flex flex-wrap gap-1">
-                            {hardSkills.length > 0 ? (
-                              hardSkills.map((skill, index) => (
-                                <span key={index} className="badge badge-outline text-xs">
-                                  {skill}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="text-muted-foreground text-xs">Not specified</span>
-                            )}
-                          </div>
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
-                            <Heart className="w-4 h-4" /> Soft Skills
-                          </h4>
-                          <div className="flex flex-wrap gap-1">
-                            {softSkills.length > 0 ? (
-                              softSkills.map((skill, index) => (
-                                <span key={index} className="badge badge-outline text-xs">
-                                  {skill}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="text-muted-foreground text-xs">Not specified</span>
-                            )}
-                          </div>
-                        </div>
-                        {keywords.length > 0 && (
-                          <div>
-                            <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
-                              <Star className="w-4 h-4" /> Keywords
-                            </h4>
-                            <div className="flex flex-wrap gap-1">
-                              {keywords.slice(0, 10).map((keyword, index) => (
-                                <span key={index} className="badge badge-outline text-xs">
-                                  {keyword}
-                                </span>
-                              ))}
+                      <div className="border-t border-dashed border-border pt-4">
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-xs w-full"
+                          onClick={() =>
+                            setCompareExpanded((prev) => ({
+                              ...prev,
+                              [application.id]: !expanded,
+                            }))
+                          }
+                        >
+                          {expanded ? 'Hide details' : 'Show more'}
+                        </button>
+
+                        {expanded && (
+                          <div className="mt-4 space-y-3">
+                            <div>
+                              <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                                <Code className="w-4 h-4" /> Technical Skills
+                              </h4>
+                              <div className="flex flex-wrap gap-1">
+                                {hardSkills.length > 0 ? (
+                                  hardSkills.map((skill, index) => (
+                                    <span key={index} className="badge badge-outline text-xs">
+                                      {skill}
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span className="text-muted-foreground text-xs">Not specified</span>
+                                )}
+                              </div>
                             </div>
+                            <div>
+                              <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                                <Heart className="w-4 h-4" /> Soft Skills
+                              </h4>
+                              <div className="flex flex-wrap gap-1">
+                                {softSkills.length > 0 ? (
+                                  softSkills.map((skill, index) => (
+                                    <span key={index} className="badge badge-outline text-xs">
+                                      {skill}
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span className="text-muted-foreground text-xs">Not specified</span>
+                                )}
+                              </div>
+                            </div>
+                            {keywords.length > 0 && (
+                              <div>
+                                <h4 className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+                                  <Star className="w-4 h-4" /> Keywords
+                                </h4>
+                                <div className="flex flex-wrap gap-1">
+                                  {keywords.slice(0, 10).map((keyword, index) => (
+                                    <span key={index} className="badge badge-outline text-xs">
+                                      {keyword}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>

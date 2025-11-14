@@ -4,8 +4,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { ApplicationStatus } from '@prisma/client'
 import { Calendar, Download, MapPin, Building, CheckCircle, Clock, XCircle, AlertCircle, ShieldCheck, FileText } from 'lucide-react'
 import { toast } from 'sonner'
-import EmployerPageHero from '../../../../components/EmployerPageHero'
-import AtsAnalysisSummary, {ATS_API_DEFAULT_BASE, createSummaryFromApplication, type ApplicationJobFitDetails} from '../../../../components/ats/AtsAnalysisSummary'
+import EmployerPageHero from '../../../../../components/EmployerPageHero'
+import AtsAnalysisSummary, {ATS_API_DEFAULT_BASE, createSummaryFromApplication, type ApplicationJobFitDetails} from '../../../../../components/ats/AtsAnalysisSummary'
 
 interface ContractSnapshot {
   jobTitle?: string
@@ -284,11 +284,12 @@ export default function ApplicationDetailClientPage({
 
   return (
     <div className="space-y-6">
-      <div className="mx-auto max-w-6xl space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6">
         <EmployerPageHero
         breadcrumbs={[
           { label: 'Dashboard', href: '/employer' },
-          { label: decodedJobTitle, href: `/employer/${encodeURIComponent(decodedJobTitle)}` },
+          { label: decodedJobTitle, href: `/employer/applications/${encodeURIComponent(decodedJobTitle)}` },
+
           { label: candidateDisplayName },
         ]}
           title={candidateDisplayName}
@@ -319,7 +320,7 @@ export default function ApplicationDetailClientPage({
                 href={application.resumePath}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-secondary btn-sm flex items-center gap-2"
+                className="btn btn-secondary btn-md flex items-center gap-2"
               >
                 <Download className="h-4 w-4" />
                 Download Resume

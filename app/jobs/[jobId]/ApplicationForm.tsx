@@ -4,6 +4,18 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { useApplicationForm } from '../../../components/ApplicationFormContext'
 
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+const RECAPTCHA_SCRIPT_ID = 'google-recaptcha-script'
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (cb: () => void) => void
+      execute: (siteKey: string, options: { action: string }) => Promise<string>
+    }
+  }
+}
+
 // Types
 interface Resume {
   path: string
@@ -341,6 +353,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   const [isFormDirty, setIsFormDirty] = useState(false)
   const [uploadingResume, setUploadingResume] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState(false)
+  const [recaptchaReady, setRecaptchaReady] = useState(!RECAPTCHA_SITE_KEY)
 
   const [extractedName, setExtractedName] = useState<string>('')
   const [extractedPhone, setExtractedPhone] = useState<string>('')
@@ -361,6 +374,34 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   useEffect(() => {
     console.log('ApplicationForm mounted with jobSlug:', jobSlug)
   }, [jobSlug])
+
+  useEffect(() => {
+    if (!RECAPTCHA_SITE_KEY || typeof window === 'undefined') {
+      return
+    }
+
+    if (document.getElementById(RECAPTCHA_SCRIPT_ID)) {
+      setRecaptchaReady(true)
+      return
+    }
+
+    const script = document.createElement('script')
+    script.id = RECAPTCHA_SCRIPT_ID
+    script.src = `https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`
+    script.async = true
+    script.defer = true
+    script.onload = () => setRecaptchaReady(true)
+    script.onerror = () => {
+      console.error('Failed to load reCAPTCHA script')
+      setRecaptchaReady(false)
+    }
+    document.body.appendChild(script)
+
+    return () => {
+      script.onload = null
+      script.onerror = null
+    }
+  }, [])
 
   // Memoized values
   const processedResumes = useMemo(() => {
@@ -476,6 +517,21 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       clearError('email')
     }
   }, [setEmail, validateEmail, setValidationError, clearError])
+
+  const executeRecaptcha = useCallback(async () => {
+    if (!RECAPTCHA_SITE_KEY || typeof window === 'undefined' || !window.grecaptcha) {
+      return null
+    }
+
+    return new Promise<string>((resolve, reject) => {
+      window.grecaptcha.ready(() => {
+        window.grecaptcha
+          .execute(RECAPTCHA_SITE_KEY, { action: 'submit_application' })
+          .then(resolve)
+          .catch(reject)
+      })
+    })
+  }, [])
 
   const parseCv = async (file: File): Promise<ParsedCVData | null> => {
     try {
@@ -602,6 +658,33 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
         }
       }
 
+      let recaptchaToken: string | null = null
+      if (RECAPTCHA_SITE_KEY) {
+        if (!recaptchaReady) {
+          setError('reCAPTCHA is still loading. Please wait a moment and try again.')
+          setLoading(false)
+          setIsSubmitting(false)
+          return
+        }
+
+        try {
+          recaptchaToken = await executeRecaptcha()
+        } catch (recaptchaError) {
+          console.error('reCAPTCHA execution error:', recaptchaError)
+          setError('Unable to verify reCAPTCHA. Please try again.')
+          setLoading(false)
+          setIsSubmitting(false)
+          return
+        }
+
+        if (!recaptchaToken) {
+          setError('Unable to verify reCAPTCHA. Please try again.')
+          setLoading(false)
+          setIsSubmitting(false)
+          return
+        }
+      }
+
       // Prepare form data
       const formData = new FormData()
       formData.append('jobId', jobId || '')
@@ -617,6 +700,9 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       }
 
       formData.append('resumePath', resumePath)
+      if (recaptchaToken) {
+        formData.append('recaptchaToken', recaptchaToken)
+      }
 
       // Submit application
       const res = await fetch('/api/application', {
@@ -659,32 +745,32 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       <div className="application-form space-y-6">
         <div className="card">
           <div className="card-header">
-            <div className="h-8 bg-gray-200 rounded animate-pulse mb-2"></div>
-            <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
+            <div className="h-8 bg-primary-200 rounded animate-pulse mb-2"></div>
+            <div className="h-4 bg-primary-200 rounded animate-pulse w-3/4"></div>
           </div>
 
           <div className="card-content space-y-6">
             {/* Resume Upload Section Skeleton */}
             <div className="space-y-4">
               <div className="space-y-2">
-                <div className="h-4 bg-gray-200 rounded animate-pulse w-1/4"></div>
+                <div className="h-4 bg-primary-200 rounded animate-pulse w-1/4"></div>
                 <div className="space-y-2">
-                  <div className="h-16 bg-gray-200 rounded animate-pulse"></div>
-                  <div className="h-16 bg-gray-200 rounded animate-pulse"></div>
+                  <div className="h-16 bg-primary-200 rounded animate-pulse"></div>
+                  <div className="h-16 bg-primary-200 rounded animate-pulse"></div>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <div className="h-4 bg-gray-200 rounded animate-pulse w-1/3"></div>
-                <div className="h-10 bg-gray-200 rounded animate-pulse"></div>
+                <div className="h-4 bg-primary-200 rounded animate-pulse w-1/3"></div>
+                <div className="h-10 bg-primary-200 rounded animate-pulse"></div>
               </div>
             </div>
 
             {/* Submit Button Skeleton */}
-            <div className="h-12 bg-gray-200 rounded animate-pulse"></div>
+            <div className="h-12 bg-primary-200 rounded animate-pulse"></div>
 
             {/* Footer Note Skeleton */}
-            <div className="h-3 bg-gray-200 rounded animate-pulse w-2/3 mx-auto"></div>
+            <div className="h-3 bg-primary-200 rounded animate-pulse w-2/3 mx-auto"></div>
           </div>
         </div>
       </div>
@@ -735,6 +821,29 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
                 </div>
               )}
 
+              {/* reCAPTCHA Note */}
+              <p className="text-xs text-muted-foreground text-center">
+                This site is protected by reCAPTCHA and the Google{' '}
+                <a
+                  href="https://policies.google.com/privacy"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
+                  Privacy Policy
+                </a>{' '}
+                and{' '}
+                <a
+                  href="https://policies.google.com/terms"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline"
+                >
+                  Terms of Service
+                </a>{' '}
+                apply.
+              </p>
+
               {/* Submit Button */}
               <button
                 type="submit"
@@ -753,7 +862,15 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
 
               {/* Footer Note */}
               <p className="text-xs text-muted-foreground text-center">
-                By submitting this application, you agree to our privacy policy and terms of service.
+                By submitting this application, you agree to our{' '}
+                <a href="/privacy-policy" className="underline" target="_blank" rel="noreferrer">
+                  Privacy Policy
+                </a>{' '}
+                and{' '}
+                <a href="/terms" className="underline" target="_blank" rel="noreferrer">
+                  Terms of Service
+                </a>
+                .
               </p>
             </form>
           )}

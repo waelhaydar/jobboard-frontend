@@ -221,11 +221,12 @@ h1 {
     justify-content: center;
     gap: 0.5rem;
     white-space: nowrap;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-4xl);
     font-size: 0.875rem;
     font-weight: var(--font-weight-medium);
     transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out, box-shadow 0.3s ease-in-out, transform 0.3s ease-in-out;
     outline: none;
+    box-shadow: var(--shadow-sm);
   }
 
   .btn:focus-visible {
@@ -279,29 +280,27 @@ h1 {
 
   .btn-primary {
     background-color: var(--color-primary);
-    color: var(--color-foreground);
-    box-shadow: var(--shadow-sm);
+    color: var(--color-card);
   }
 
   .btn-primary:hover {
     background-color: var(--color-primary-600);
-    box-shadow: var(--shadow-md);
-    transform: scale(1.02);
+    box-shadow: var(--shadow-sm);
   }
 
-  .btn-primary:active {
+  .btn:active {
     transform: scale(0.95);
   }
 
   .btn-secondary {
     background-color: var(--color-secondary);
-    color: var(--color-foreground);
+    color: var(--color-card);
     box-shadow: var(--shadow-sm);
   }
 
   .btn-secondary:hover {
     background-color: var(--color-secondary-600);
-    box-shadow: var(--shadow-md);
+
   }
 
   .btn-accent {
@@ -748,8 +747,9 @@ h1 {
     min-height: 0;
   }
 }
-
-
+.grecaptcha-badge {
+  visibility: hidden;
+}
 
 @font-face {
   font-family: 'Uncial Antiqua';

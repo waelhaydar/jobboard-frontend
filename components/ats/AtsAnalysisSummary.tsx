@@ -1216,8 +1216,9 @@ export default function AtsAnalysisSummary({
                 <BookOpen className="mr-2 h-5 w-5 text-primary" aria-hidden="true" />
                 ATS text preview
               </h2>
-              <div className="max-h-96 overflow-y-auto rounded-xl border border-border bg-muted/40 p-4">
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{textPreview}</p>
+              <div className="max-h-96 overflow-y-auto rounded-xl border border-border bg-muted/40 p-4 scroll-primary relative"           onMouseDown={(e) => e.stopPropagation()}
+          onWheel={(e) => e.stopPropagation()}>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground ">{textPreview}</p>
               </div>
             </div>
           )}

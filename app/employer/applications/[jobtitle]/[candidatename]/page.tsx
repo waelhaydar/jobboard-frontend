@@ -1,15 +1,27 @@
-import { redirect } from 'next/navigation'
+﻿import { getApplicationData } from '../../../../../lib/getApplicationData'
+import ApplicationDetailClientPage from './ApplicationDetailClientPage'
 
-interface LegacyApplicationDetailPageProps {
+interface ApplicationDetailPageProps {
   params: {
     jobtitle: string
     candidatename: string
   }
 }
 
-export default function LegacyApplicationDetailPage({
+export default async function ApplicationDetailPage({
   params: { jobtitle, candidatename },
-}: LegacyApplicationDetailPageProps) {
-  const nextPath = `/employer/${encodeURIComponent(jobtitle)}/${encodeURIComponent(candidatename)}`
-  redirect(nextPath)
+}: ApplicationDetailPageProps) {
+  const application = await getApplicationData(jobtitle, candidatename)
+
+  if (!application) {
+    return <div>Application not found.</div>
+  }
+
+  return (
+    <ApplicationDetailClientPage
+      application={application}
+      jobtitle={jobtitle}
+      candidatename={candidatename}
+    />
+  )
 }

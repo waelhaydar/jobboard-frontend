@@ -113,7 +113,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 bg-gradient-to-r from-primary to-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
             <Building className="w-8 h-8 text-white" />
           </div>
           <h2 className="text-2xl font-bold text-foreground">Join as Employer</h2>
@@ -176,7 +176,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-accent text-white py-3 rounded-lg font-medium hover:bg-accent/90 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn btn-lg btn-primary w-full"
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2">

@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { authMiddleware } from '../../../lib/authMiddleware';
 import { prisma } from '../../../lib/prismaClient';
+import { verifyRecaptchaToken } from '../../../lib/recaptcha';
 import fs from 'fs/promises';
 import path from 'path';
 export const dynamic = 'force-dynamic'
@@ -83,6 +84,23 @@ export async function POST(req) {
     const jobId = formData.get('jobId');
     const employerId = parseInt(formData.get('employerId'));
     const resumeFile = formData.get('resume');
+    const recaptchaToken = formData.get('recaptchaToken');
+
+    if (process.env.RECAPTCHA_SECRET_KEY) {
+      const tokenString = typeof recaptchaToken === 'string' ? recaptchaToken : null;
+      const forwardedFor = req.headers.get('x-forwarded-for');
+      const remoteIp = forwardedFor?.split(',')[0]?.trim() ?? null;
+      const recaptchaValid = await verifyRecaptchaToken(tokenString, remoteIp);
+      if (!recaptchaValid) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'reCAPTCHA verification failed. Please try again.',
+          },
+          { status: 400 },
+        );
+      }
+    }
 
     // Validate required fields
     if (!jobId || !employerId) {

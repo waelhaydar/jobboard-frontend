@@ -121,7 +121,7 @@ export default function HeroSection({
                   <button
                     type="button"
                     onClick={onOpenJoinEmployerModal}
-                    className="btn btn-secondary btn-lg"
+                    className="btn btn-outline btn-lg"
                   >
                     Hire Talent
                   </button>

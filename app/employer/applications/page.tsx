@@ -21,14 +21,19 @@ export default async function EmployerApplicationsServer() {
 
   // Fetch employer's jobs
   const jobs = await prisma.job.findMany({
-    where: { employerId: entity.employer.id },
+    where: {
+      employerId: entity.employer.id,
+      isHidden: false,
+      isArchived: false,
+    },
     select: {
       id: true,
       title: true,
       description: true,
       location: true,
-      slug: true
-    }
+      slug: true,
+    },
+    orderBy: { createdAt: 'desc' },
   })
 
   // Fetch employer's applications

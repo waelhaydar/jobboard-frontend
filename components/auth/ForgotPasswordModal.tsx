@@ -71,7 +71,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordM
 
           <div className="text-center mb-6">
             <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
-              <Mail className="w-6 h-6" />
+              <Mail className="w-8 h-8 text-white" />
             </div>
             <h2 className="text-2xl font-semibold text-foreground">Reset your password</h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -107,7 +107,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordM
             <button
               type="submit"
               disabled={isSubmitting}
-              className="btn btn-primary w-full h-11 rounded-xl"
+              className="btn btn-lg btn-primary w-full"
             >
               {isSubmitting ? 'Sending link...' : 'Send reset link'}
             </button>
