@@ -15,36 +15,53 @@ interface NotificationItem {
   actionUrl?: string | null;
 }
 
-export default function NotificationPoller(){
+export default function NotificationPoller() {
   const [count, setCount] = useState(0)
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notificationsRef = useRef<NotificationItem[]>([])
 
-  useEffect(()=>{
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const stored = window.localStorage.getItem('phoenixNotificationsEnabled')
+    if (stored === 'false') {
+      setNotificationsEnabled(false)
+      setCount(0)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!notificationsEnabled) {
+      return
+    }
     let mounted = true
-    async function poll(){
-      try{
+    async function poll() {
+      try {
         const res = await fetch('/api/notifications/poll')
-        if(!res.ok) throw new Error(`Request failed with status ${res.status}`)
+        if (!res.ok) throw new Error(`Request failed with status ${res.status}`)
         const j = await res.json()
         const notes: NotificationItem[] = Array.isArray(j.notifications) ? j.notifications : []
-        const unreadCount = typeof j.unreadCount === 'number'
-          ? j.unreadCount
-          : notes.filter(note => !note.read).length
-        if(!mounted) return
+        const unreadCount =
+          typeof j.unreadCount === 'number'
+            ? j.unreadCount
+            : notes.filter(note => !note.read).length
+        if (!mounted) return
 
         const previous = notificationsRef.current
         const prevIds = new Set(previous.map(n => n.id))
-        const deduped = Array.from(new Map(notes.map(n => [n.id, n])).values())
-          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        const deduped = Array.from(new Map(notes.map(n => [n.id, n])).values()).sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+        )
 
         const newNotes = deduped.filter(note => !prevIds.has(note.id) && !note.read)
-        if('Notification' in window && Notification.permission === 'granted'){
-          for(const note of newNotes){
-            try{ new Notification(note.title, { body: note.body }) }catch(error){
+        if ('Notification' in window && Notification.permission === 'granted') {
+          for (const note of newNotes) {
+            try {
+              new Notification(note.title, { body: note.body })
+            } catch (error) {
               console.error('Failed to display browser notification:', error)
             }
           }
@@ -54,15 +71,18 @@ export default function NotificationPoller(){
         setNotifications(deduped)
         setCount(unreadCount)
         setErrorMessage(null)
-      }catch(error){
+      } catch (error) {
         console.error('Failed to poll notifications:', error)
         setErrorMessage('Unable to refresh notifications. Please try again.')
       }
     }
     poll()
     const id = setInterval(poll, 5000)
-    return ()=>{ mounted=false; clearInterval(id) }
-  }, [])
+    return () => {
+      mounted = false
+      clearInterval(id)
+    }
+  }, [notificationsEnabled])
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -79,7 +99,11 @@ export default function NotificationPoller(){
   }, [notifications])
 
   const handleBellClick = async () => {
-    if ('Notification' in window && Notification.permission === 'default') {
+    if (
+      notificationsEnabled &&
+      'Notification' in window &&
+      Notification.permission === 'default'
+    ) {
       try {
         await Notification.requestPermission()
       } catch (error) {
@@ -89,22 +113,39 @@ export default function NotificationPoller(){
     }
 
     setIsDropdownOpen(!isDropdownOpen)
-    if (!isDropdownOpen) {
-      // Mark notifications as read when opening dropdown
-      try {
-        const res = await fetch('/api/notifications/mark-read', { method: 'POST' })
-        if (!res.ok) {
-          throw new Error(`Request failed with status ${res.status}`)
-        }
-        setCount(0) // Reset count when opening dropdown
-        setNotifications(prev => prev.map(note => ({ ...note, read: true })))
-        notificationsRef.current = notificationsRef.current.map(note => ({ ...note, read: true }))
-        setErrorMessage(null)
-      } catch (error) {
-        console.error('Failed to mark notifications as read:', error)
-        setErrorMessage('Could not mark notifications as read. Please retry.')
-      }
+  }
+
+  const handleNotificationSelect = async (notification: NotificationItem) => {
+    if (notification.read) return
+    setNotifications(prev =>
+      prev.map(note => (note.id === notification.id ? { ...note, read: true } : note)),
+    )
+    notificationsRef.current = notificationsRef.current.map(note =>
+      note.id === notification.id ? { ...note, read: true } : note,
+    )
+    setCount(prev => Math.max(0, prev - 1))
+    try {
+      await fetch('/api/notifications/mark-read', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ notificationId: notification.id }),
+      })
+    } catch (error) {
+      console.error('Failed to mark notification as read:', error)
     }
+  }
+
+  const handleToggleNotifications = () => {
+    setNotificationsEnabled(prev => {
+      const next = !prev
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('phoenixNotificationsEnabled', String(next))
+      }
+      if (!next) {
+        setCount(0)
+      }
+      return next
+    })
   }
 
   return (
@@ -134,8 +175,24 @@ export default function NotificationPoller(){
           aria-label="Notifications"
           className="absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 mt-2 w-[90vw] max-w-sm sm:w-96 bg-card/80 border border-border rounded-lg shadow-lg z-50 max-h-[28rem] flex flex-col overflow-hidden"
         >
-          <div className="p-4 border-b border-border">
-            <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
+          <div className="p-4 border-b border-border space-y-2">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-semibold text-foreground">Notifications</h3>
+                {!notificationsEnabled && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Notifications are turned off.
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleNotifications}
+                className="text-xs font-medium text-primary hover:text-primary/80"
+              >
+                {notificationsEnabled ? 'Turn off' : 'Turn on'}
+              </button>
+            </div>
             {errorMessage && (
               <p className="mt-2 text-sm text-destructive">{errorMessage}</p>
             )}
@@ -166,7 +223,7 @@ export default function NotificationPoller(){
                       href={notification.actionUrl}
                       className={containerClasses}
                       role="menuitem"
-                      onClick={() => setIsDropdownOpen(false)}
+                      onClick={() => handleNotificationSelect(notification)}
                     >
                       <div className="font-semibold text-foreground">{notification.title}</div>
                       <div className="text-sm text-muted-foreground mt-1 break-words">{notification.body}</div>
@@ -182,11 +239,11 @@ export default function NotificationPoller(){
                     className={containerClasses}
                     role="menuitem"
                     tabIndex={0}
-                    onClick={() => setIsDropdownOpen(false)}
+                    onClick={() => handleNotificationSelect(notification)}
                     onKeyDown={(event) => {
                       if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault()
-                        setIsDropdownOpen(false)
+                        handleNotificationSelect(notification)
                       }
                     }}
                   >

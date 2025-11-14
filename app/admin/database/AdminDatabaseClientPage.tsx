@@ -10,8 +10,6 @@ interface BulkRecord {
   displayName: string
 }
 
-type EntityType = 'candidate' | 'employer' | 'job' | 'admin' | 'application' | 'notification'
-
 export default function AdminDatabaseClientPage({
   initialCandidates,
   initialEmployers,
