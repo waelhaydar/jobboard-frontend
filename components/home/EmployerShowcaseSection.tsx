@@ -22,7 +22,7 @@ export function EmployerShowcaseSection({ employers }: EmployerShowcaseSectionPr
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 text-center sm:px-6 lg:px-8">
        
 
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-auto">
           {employers.map((employer) => {
             const logo = employer.imageUrl && employer.imageUrl.trim().length > 0 ? employer.imageUrl : null
             const initial = employer.companyName?.charAt(0)?.toUpperCase() ?? 'P'

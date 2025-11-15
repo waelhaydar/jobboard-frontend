@@ -42,7 +42,7 @@ async function parseCV(
 
     // Add timeout to prevent hanging
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 seconds timeout
+    const timeoutId = setTimeout(() => controller.abort(), 90000); // 90 seconds timeout
 
     const res = await fetch(`https://jobboard-backend-ht5v.onrender.com/${endpoint}`, {
       method: 'POST',
@@ -60,7 +60,7 @@ async function parseCV(
     return await res.json();
   } catch (error) {
     if (error.name === 'AbortError') {
-      console.error('CV parsing timed out after 30 seconds');
+      console.error('CV parsing timed out after 90 seconds');
       throw new Error('CV parsing timed out');
     }
     console.error('Error calling CV parser:', error);

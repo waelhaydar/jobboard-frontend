@@ -33,7 +33,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h4 className="text-foreground font-semibold mb-4">Company</h4>
+            <h4 className="text-foreground font-semibold mb-4">Legal</h4>
             <ul className="space-y-1">
               {[
                 { label: 'Privacy Policy', href: '/privacy-policy' },

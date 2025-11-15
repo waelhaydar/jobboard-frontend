@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import AccessDenied from 'components/AccessDenied'
+import { notifyError, notifyInfo, notifySuccess } from '@/lib/notifications'
 import { User, Calendar, MapPin, Briefcase, Phone, Mail, CheckCircle, XCircle, Clock, Eye, UserCheck, UserX, FileText, ChevronDown, ChevronUp } from 'lucide-react'
 
 interface Application {
@@ -52,7 +53,6 @@ export default function CandidateProfile() {
   const [error, setError] = useState('')
   const [isEditing, setIsEditing] = useState(false)
   const [isPending, setIsPending] = useState(false)
-  const [showSuccessMessage, setShowSuccessMessage] = useState(false)
   const [showValidationError, setShowValidationError] = useState(false)
   const [formData, setFormData] = useState({
     name: '',
@@ -278,6 +278,7 @@ export default function CandidateProfile() {
       if (validationError) {
         setError(validationError)
         setShowValidationError(true)
+        notifyError(validationError)
         return
       }
 
@@ -302,7 +303,8 @@ export default function CandidateProfile() {
         setIsPending(false)
         setError('')
         setShowValidationError(false)
-        setShowSuccessMessage(true)
+        notifySuccess('Your profile is ready now you can continue your job application')
+        notifyInfo('Redirecting to jobs page in 2 seconds...')
 
         // Show success message and redirect
         setTimeout(async () => {
@@ -319,12 +321,16 @@ export default function CandidateProfile() {
           }
         }, 2000) // Redirect after 2 seconds to show the success message
       } else {
-        setError(data.error || 'Failed to update profile')
+        const failureMessage = data.error || 'Failed to update profile'
+        setError(failureMessage)
         setShowValidationError(true)
+        notifyError(failureMessage)
       }
     } catch (error) {
-      setError('Failed to update profile')
+      const failureMessage = 'Failed to update profile'
+      setError(failureMessage)
       setShowValidationError(true)
+      notifyError(failureMessage)
     }
   }
 
@@ -627,24 +633,6 @@ export default function CandidateProfile() {
         )}
 
         {/* Success message after registration */}
-        {showSuccessMessage && (
-          <div className="mt-8 p-4 bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/20 rounded-lg animate-fade-in">
-            <div className="flex items-center">
-              <div className="p-2 rounded-full bg-gradient-to-br from-green-500 to-emerald-500 mr-3">
-                <CheckCircle className="h-4 w-4 text-white" />
-              </div>
-              <div>
-                <p className="text-foreground font-medium">
-                  Your profile is ready now you can continue your job application
-                </p>
-                <p className="text-muted-foreground text-sm mt-1">
-                  Redirecting to jobs page in 2 seconds...
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Only show applications section for registered candidates */}
         {candidate && (
           <div className="mt-12">

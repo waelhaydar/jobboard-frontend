@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PhoenixLogo } from '@/components/PhoenixLogo';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -53,7 +54,10 @@ export default function ContactPage() {
       <div className="max-w-2xl mx-auto w-full">
         <div className="rounded-xl border border-border bg-card/80 shadow-sm overflow-hidden">
           <div className="card-header">
-            <h1 className="heading-lg gradient-text text-center">Contact PhoenixHired</h1>
+            <h1 className="heading-lg text-foreground text-center flex items-center justify-center gap-3">
+              <span>Contact</span>
+              <PhoenixLogo className="h-16" />
+            </h1>
             <p className="card-description text-center">
               Get in touch with us. We'd love to hear from you!
             </p>

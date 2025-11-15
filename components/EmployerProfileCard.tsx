@@ -33,7 +33,7 @@ export default function EmployerProfileCard({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-bold text-foreground">
           Company overview{' '}
-          <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <span className="txtgrdnt">
             {employer.companyName}
           </span>
         </h2>

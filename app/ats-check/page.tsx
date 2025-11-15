@@ -22,7 +22,7 @@ export default function AtsCheckPage() {
 
             <h1 className="text-4xl md:text-5xl font-bold leading-tight text-foreground">
               Make sure your resume shines with{' '}
-              <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+              <span className="txtgrdnt">
                 Phoenix Scan™
               </span>
             </h1>

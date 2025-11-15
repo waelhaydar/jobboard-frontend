@@ -29,7 +29,7 @@ export default function EmployerPageHero({
   return (
     <section className="space-y-6">
       <div
-        className={`space-y-6 rounded-3xl border border-border/60 bg-card/80 px-6 py-8 shadow-sm backdrop-blur ${className ?? ''}`}
+        className={`space-y-6 card bg-card/80 px-6 py-8 ${className ?? ''}`}
       >
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav className="flex items-center gap-2 text-sm text-muted-foreground" aria-label="Breadcrumb">

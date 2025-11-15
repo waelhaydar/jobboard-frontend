@@ -21,7 +21,7 @@ export function EmployerCTASection({ isEmployer, onOpenJoinEmployerModal }: Empl
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           <h2 className="text-3xl uncialantiquaregular md:text-4xl font-bold mb-6">
-            Ready to <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Hire a Phoenix</span>?
+            Ready to <span className="txtgrdnt">Hire a Phoenix</span>?
           </h2>
           <p className="text-xl text-muted-foreground mb-8">
             Join other employers finding their perfect candidates. Post jobs, manage applications, and grow your team.

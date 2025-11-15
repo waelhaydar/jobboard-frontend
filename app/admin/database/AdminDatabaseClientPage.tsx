@@ -1,6 +1,7 @@
 "use client"
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { notifySuccess } from '@/lib/notifications'
 import AdminSidebar from '../../../components/AdminSidebar'
 
 type EntityType = 'candidate' | 'employer' | 'job' | 'admin' | 'application' | 'notification'
@@ -33,7 +34,6 @@ export default function AdminDatabaseClientPage({
     notification: new Set<number>(),
   })
   const [selectedRows, setSelectedRows] = useState<Record<EntityType, Set<number>>>(createInitialSelectionState)
-  const [successMessage, setSuccessMessage] = useState('')
   const [errorMessage, setErrorMessage] = useState('')
 
   const isAllSelected = (entityType: EntityType, ids: number[]) => {
@@ -112,7 +112,7 @@ export default function AdminDatabaseClientPage({
         }
         clearSelection(entityType, id)
         if (!options?.silent) {
-          setSuccessMessage(`${entityType} deleted successfully!`)
+          notifySuccess(`${entityType} deleted successfully!`)
         }
       } else {
         const errorData = await response.json()
@@ -180,7 +180,7 @@ export default function AdminDatabaseClientPage({
                 for (const record of records) {
                   await performDelete(entityType, record.id, record.displayName, { silent: true })
                 }
-                setSuccessMessage(
+                notifySuccess(
                   `Deleted ${records.length} ${entityType}${records.length === 1 ? '' : 's'} successfully!`
                 )
               }}
@@ -254,13 +254,6 @@ export default function AdminDatabaseClientPage({
           <h1 className="text-3xl font-bold text-foreground">Database management</h1>
           <p className="text-sm text-muted-foreground mt-1">Administer raw records across the platform. Delete entries directly when customer support requests it.</p>
         </div>
-
-        {successMessage && (
-          <div className="border border-emerald-200 bg-emerald-50 text-emerald-700 px-4 py-3 rounded-lg mb-4 text-sm" role="alert">
-            <strong className="font-bold">Success!</strong>
-            <span className="block sm:inline"> {successMessage}</span>
-          </div>
-        )}
 
         {errorMessage && (
           <div className="border border-red-200 bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm" role="alert">

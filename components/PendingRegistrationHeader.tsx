@@ -12,7 +12,7 @@ export const PendingRegistrationHeader: React.FC<PendingRegistrationHeaderProps>
   return (
     <header className="fixed top-0 left-0 right-0 bg-card/80 backdrop-blur-md border-b border-border p-4 md:p-6 flex justify-between items-center px-4 sm:px-6 lg:px-8 z-50">
       {/* Logo */}
-      <div className="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+      <div className="text-2xl font-bold txtgrdnt">
         PhoenixHired
       </div>
       

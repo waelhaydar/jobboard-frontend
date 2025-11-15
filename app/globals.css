@@ -561,13 +561,7 @@ h1 {
     }
   }
 
-  .gradient-text {
-    background: linear-gradient(to right, var(--color-primary), var(--color-secondary));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
+ 
 
 
 
@@ -763,4 +757,23 @@ h1 {
   font-family: "Uncial Antiqua", system-ui;
   font-weight: 400;
   font-style: normal;
+}
+
+/* Animate backdrop grayscale on modal open */
+@keyframes backdropGrayIn {
+  0% { backdrop-filter: grayscale(0); }
+  100% { backdrop-filter: grayscale(1); }
+}
+
+@keyframes backdropGrayOut {
+ 100% { backdrop-filter: grayscale(0); }
+  0% { backdrop-filter: grayscale(1); }
+}
+
+.backdrop-animate-in {
+  animation: backdropGrayIn 2000ms ease forwards;
+}
+
+.backdrop-animate-out {
+  animation: backdropGrayOut 2000ms ease forwards;
 }

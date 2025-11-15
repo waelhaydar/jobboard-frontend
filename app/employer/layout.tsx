@@ -2,6 +2,7 @@ import { ReactNode } from 'react'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getEntityFromToken } from '../../lib/auth'
+import { prisma } from '../../lib/prismaClient'
 
 import EmployerPageHero from '../../components/EmployerPageHero'
 import Link from 'next/link'
@@ -35,6 +36,35 @@ export default async function EmployerLayout({ children }: { children: ReactNode
     redirect('/employer/profile?complete=true')
   }
 
+  const [activeJobsCount, hiddenJobsCount, archivedJobsCount] = await prisma.$transaction([
+    prisma.job.count({
+      where: {
+        employerId: entity.employer.id,
+        isHidden: false,
+        isArchived: false,
+      },
+    }),
+    prisma.job.count({
+      where: {
+        employerId: entity.employer.id,
+        isHidden: true,
+        isArchived: false,
+      },
+    }),
+    prisma.job.count({
+      where: {
+        employerId: entity.employer.id,
+        isArchived: true,
+      },
+    }),
+  ])
+
+  const jobCounts = {
+    active: activeJobsCount,
+    hidden: hiddenJobsCount,
+    archived: archivedJobsCount,
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5">
       <div className="py-10">
@@ -64,7 +94,7 @@ export default async function EmployerLayout({ children }: { children: ReactNode
                 </Link>
               </>
             }
-            bottomSlot={<EmployerNav />}
+            bottomSlot={<EmployerNav jobCounts={jobCounts} />}
           />
 
           {/* ⭐ CHILD PAGE CONTENT BELOW HEADER ⭐ */}

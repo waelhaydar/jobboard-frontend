@@ -106,7 +106,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Main success card */}
-        <div className="card p-8 md:p-12 text-center animate-fade-in">
+        <div className="bg-card/80 card p-8 md:p-12 text-center animate-fade-in">
           {/* Success animation */}
           <div className="relative mb-8">
             <div className="absolute inset-0 flex items-center justify-center">
@@ -120,7 +120,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
 
           {/* Success message */}
           <div className="space-y-4 mb-8">
-            <h1 className="heading-lg gradient-text animate-slide-up">
+            <h1 className="heading-lg txtgrdnt animate-slide-up">
               Application Submitted!
             </h1>
             <p className="text-xl md:text-2xl text-foreground font-medium animate-slide-up" style={{ animationDelay: '0.1s' }}>
@@ -200,7 +200,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
         </div>
 
         {/* Additional info card */}
-        <div className="mt-8 card p-6 animate-slide-up" style={{ animationDelay: '0.6s' }}>
+        <div className="mt-8 card bg-card/80 p-6 animate-slide-up" style={{ animationDelay: '0.6s' }}>
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
               <CheckCircle className="w-6 h-6 text-primary" />

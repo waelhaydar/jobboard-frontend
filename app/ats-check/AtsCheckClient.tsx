@@ -110,7 +110,7 @@ export default function AtsCheckClient() {
         <div className="space-y-6">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
             Upload your resume to run a full{' '}
-            <span className="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+            <span className="txtgrdnt">
               Phoenix Scan™
             </span>
           </h2>
