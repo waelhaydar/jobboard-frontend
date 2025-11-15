@@ -20,7 +20,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   const modalRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
 
-  function closeModal() {
+  const closeModal = () => {
     setIsOpen(false)
     setError('')
     setSuccess('')
@@ -32,12 +32,6 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   useEffect(() => {
     if (isOpen) {
       firstInputRef.current?.focus()
-      document.body.style.overflow = 'unset'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
-    return () => {
-      document.body.style.overflow = 'unset'
     }
   }, [isOpen])
 
@@ -73,10 +67,8 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
       
       if (res.ok) {
         setSuccess('Registration successful! Let’s complete your company profile next.')
-        setTimeout(() => {
-          closeModal()
-          router.push('/employer/profile?complete=true')
-        }, 800)
+        closeModal()
+        router.push('/employer/profile?complete=true')
       } else {
         setError(data.error || 'Registration failed')
       }
@@ -87,20 +79,14 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
     }
   }
 
-  if (!isOpen) return null
-
   return (
-    <Portal>
+    <Portal isOpen={isOpen} onClose={closeModal}>
       <div
-        className="fixed inset-0 backdrop-grayscale-100 z-[9998] flex items-center justify-center px-4"
-        onMouseDown={closeModal}
+        ref={modalRef}
+        className="bg-card border border-border w-full max-w-md p-6 rounded-xl shadow-md max-h-[90vh] overflow-y-auto scroll-primary relative"
+        onMouseDown={(e) => e.stopPropagation()}
       >
-        <div
-          ref={modalRef}
-          className="bg-card border border-border w-full max-w-md p-6 rounded-xl shadow-md max-h-[90vh] overflow-y-auto scroll-primary relative"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-        {/* Close Button */}
+        {/* Your modal content - same as before */}
         <button
           onClick={closeModal}
           className="absolute right-4 top-4 text-muted-foreground hover:text-foreground transition-colors duration-200"
@@ -111,7 +97,6 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
           </svg>
         </button>
 
-        {/* Header */}
         <div className="text-center mb-6">
           <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
             <Building className="w-8 h-8 text-white" />
@@ -188,7 +173,6 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
             )}
           </button>
         </form>
-        </div>
       </div>
     </Portal>
   )
