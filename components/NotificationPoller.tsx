@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Bell, BellRing } from 'lucide-react'
-import Portal from './Portal'
 
 interface NotificationItem {
   id: number;
@@ -22,6 +22,7 @@ export default function NotificationPoller() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [notificationsEnabled, setNotificationsEnabled] = useState(true)
+  const [isMounted, setIsMounted] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const notificationsRef = useRef<NotificationItem[]>([])
 
@@ -32,6 +33,10 @@ export default function NotificationPoller() {
       setNotificationsEnabled(false)
       setCount(0)
     }
+  }, [])
+
+  useEffect(() => {
+    setIsMounted(true)
   }, [])
 
   useEffect(() => {
@@ -171,13 +176,14 @@ export default function NotificationPoller() {
         )}
       </button>
 
-      {isDropdownOpen && (
-        <Portal>
-          <div
-            className="fixed inset-0 z-[9998] bg-black/40"
-            onClick={() => setIsDropdownOpen(false)}
-          />
-          <div className="fixed inset-0 z-[9999] flex items-start justify-center mt-16 px-4 pointer-events-none">
+      {isMounted && isDropdownOpen &&
+        createPortal(
+          <>
+            <div
+              className="fixed inset-0 z-[9998] bg-black/40"
+              onClick={() => setIsDropdownOpen(false)}
+            />
+            <div className="fixed inset-0 z-[9999] flex items-start justify-center mt-16 px-4 pointer-events-none">
             <div
               ref={dropdownRef}
               role="menu"
@@ -297,9 +303,10 @@ export default function NotificationPoller() {
                 </div>
               )}
             </div>
-          </div>
-        </Portal>
-      )}
+            </div>
+          </>,
+          document.body
+        )}
     </div>
   )
 }
