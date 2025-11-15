@@ -771,9 +771,9 @@ h1 {
 }
 
 .backdrop-animate-in {
-  animation: backdropGrayIn 2000ms ease forwards;
+  animation: backdropGrayIn 1000ms ease forwards;
 }
 
 .backdrop-animate-out {
-  animation: backdropGrayOut 2000ms ease forwards;
+  animation: backdropGrayOut 1000ms ease forwards;
 }

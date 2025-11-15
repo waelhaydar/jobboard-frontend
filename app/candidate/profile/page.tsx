@@ -362,7 +362,7 @@ export default function CandidateProfile() {
   return (
     <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto bg-card/80 rounded-lg shadow-sm p-6 border border-border">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-8">
           <div className="flex items-center">
             <div className="p-3 rounded-full bg-gradient-to-br from-primary to-secondary mr-4">
               <User className="h-6 w-6 text-white" />
@@ -379,7 +379,7 @@ export default function CandidateProfile() {
           {!isEditing && !isPending && (
             <button
               onClick={handleEditClick}
-              className="btn btn-md btn-primary"
+              className="btn btn-md btn-outline w-full sm:w-auto"
             >
               <User className="h-4 w-4 mr-2" />
               Edit Profile
@@ -592,7 +592,7 @@ export default function CandidateProfile() {
           <div className="mt-8 flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
             <button
               onClick={handleSaveClick}
-              className="btn btn-md btn-primary"
+              className="btn btn-md btn-outline"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               {isPending ? 'Complete Registration' : 'Save'}
@@ -600,7 +600,7 @@ export default function CandidateProfile() {
             {!isPending && (
               <button
                 onClick={handleCancelClick}
-                className="btn btn-md btn-secondary"
+                className="btn btn-md btn-outline"
               >
                 <XCircle className="h-4 w-4 mr-2" />
                 Cancel

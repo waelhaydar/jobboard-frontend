@@ -110,9 +110,9 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
           {/* Success animation */}
           <div className="relative mb-8">
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-24 h-24 bg-green-100 rounded-full animate-ping opacity-20"></div>
+              <div className="w-24 h-24 bg-green-200 rounded-full animate-ping opacity-20"></div>
             </div>
-            <div className="relative w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg animate-bounce">
+            <div className="relative w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center shadow-lg">
               <CheckCircle className="w-12 h-12 text-white" />
             </div>
   
@@ -153,7 +153,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
                 </div>
                 <div className="text-left">
                   <div className="font-medium text-foreground">Profile Review</div>
-                  <div className="text-muted-foreground">We'll review your profile and experience</div>
+                  <div className="text-muted-foreground">Employer will review your profile and experience</div>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-3 bg-card/80 rounded-lg border border-border">
@@ -162,7 +162,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
                 </div>
                 <div className="text-left">
                   <div className="font-medium text-foreground">Application Review</div>
-                  <div className="text-muted-foreground">Our team will carefully review your application</div>
+                  <div className="text-muted-foreground">Employer will receive your job application with analysis and review your application</div>
                 </div>
               </div>
               <div className="flex items-start gap-3 p-3 bg-card/80 rounded-lg border border-border">
@@ -171,7 +171,7 @@ export default function ThankYouPage({ params }: ThankYouPageProps) {
                 </div>
                 <div className="text-left">
                   <div className="font-medium text-foreground">Notification</div>
-                  <div className="text-muted-foreground">We'll notify you of any updates</div>
+                  <div className="text-muted-foreground">We'll notify you with your application updates</div>
                 </div>
               </div>
             </div>
