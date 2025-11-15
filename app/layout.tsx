@@ -11,6 +11,7 @@ import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
 import { getServerAuthContext } from '../lib/serverAuth'
 import { getEmployer } from '../lib/employer'
+import MainContent from '../components/MainContent'
 
 export const dynamic = 'force-dynamic'
 
@@ -114,7 +115,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 />
 
                 {/* Main Content - NO padding here, let the header handle it */}
-                <main id="main-content" className="flex-1 relative main-content-phoenix-bg">
+                <MainContent>
                   <Suspense fallback={
                     <div className="flex items-center justify-center min-h-[400px]">
                       <Preloader isLoading={true} size="lg" text="Loading..." />
@@ -122,7 +123,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                   }>
                     {children}
                   </Suspense>
-                </main>
+                </MainContent>
 
                 <Footer />
               </div>

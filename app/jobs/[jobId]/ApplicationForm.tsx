@@ -781,7 +781,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
     <div className="application-form space-y-6">
       <div className="card">
         <div className="card-header">
-          <h2 className="card-title heading-lg gradient-text">Apply for this Position</h2>
+          <h2 className="card-title heading-lg txtgrdnt">Apply for this Position</h2>
           <p className="card-description">
             Complete your application by uploading your resume.
           </p>

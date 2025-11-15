@@ -66,7 +66,7 @@ export default function HeroSection({
     <div className="relative" aria-label="Hero section">
       {/* 🔹 Foreground (clickable content) */}
       <section
-        className="fixed inset-x-0 z-0 flex w-full  items-end pb-16 justify-center overflow-hidden"
+        className="fixed inset-x-0 z-0 flex w-full  items-end pb-6 md:pb-16 justify-center overflow-hidden"
         aria-label="Hero section"
         style={{
           top: '0',
@@ -78,7 +78,7 @@ export default function HeroSection({
           <div className="w-full max-w-7xl relative">
             {/* Animated Background Image */}
             <motion.div
-              className="absolute top-0 right-0 h-full w-full bg-no-repeat "
+              className="absolute top-9 md:top-0 right-0 h-full w-full bg-no-repeat "
               style={{
                 backgroundImage: 'url("/Phoenix.png")',
                 backgroundSize: '60%',
@@ -94,16 +94,16 @@ export default function HeroSection({
           {...(!prefersReducedMotion ? contentAnimation : {})}
         >
           <div className="flex justify-start">
-            <div className="text-left lg:max-w-3xl space-y-10">
+            <div className="text-left lg:max-w-3xl space-y-8 md:space-y-10">
 
               {/* 🟢 Main Heading */}
               <h1 className="uncialantiquaregular font-bold "> 
-              <span className="text-foreground  leading-[2] text-5xl md:text-6xl lg:text-7xl xl:text-8xl "> Find Your <br/> </span> 
+              <span className="text-foreground  leading-[2] text-4xl md:text-6xl lg:text-7xl xl:text-8xl "> Find Your <br/> </span> 
               <span className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl txtgrdnt">Dream Job </span>
               </h1>
 
               {/* Subtitle */}
-              <p className="text-xl md:text-2xl text-foreground max-w-3xl">
+              <p className="text-xl md:text-2xl text-foreground max-w-3xl ">
                 Discover opportunities from{' '}
                 <span className="font-semibold text-accent">verified employers</span>
                 <br />

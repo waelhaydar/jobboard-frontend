@@ -546,7 +546,7 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                 ) : (
                   <div className="card">
                     <div className="card-header">
-                      <h2 className="card-title heading-lg gradient-text">Apply for this Position</h2>
+                      <h2 className="card-title heading-lg txtgrdnt">Apply for this Position</h2>
                       <p className="card-description">Sign in to apply for this job</p>
                     </div>
                     <div className="card-content">
