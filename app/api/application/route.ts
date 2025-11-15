@@ -42,7 +42,7 @@ async function parseCV(
 
     // Add timeout to prevent hanging
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 90000); // 90 seconds timeout
+    const timeoutId = setTimeout(() => controller.abort(), 90000); // 90-second timeout to allow Render cold starts
 
     const res = await fetch(`https://jobboard-backend-ht5v.onrender.com/${endpoint}`, {
       method: 'POST',
