@@ -160,19 +160,14 @@ export default function PhoenixFlamesPricing({ onSelectPackage, currentFlames = 
         <div className="mt-12 text-center">
           <div className="bg-muted/50 rounded-lg p-6 max-w-4xl mx-auto">
             <h3 className="text-lg font-semibold mb-4">How Phoenix Flames Work</h3>
-            <div className="grid md:grid-cols-3 gap-6 text-sm">
+            <div className="grid md:grid-cols-2 gap-6 text-sm">
               <div>
                 <div className="font-medium mb-2">🔥 Post Jobs</div>
                 <p className="text-muted-foreground">
                   Each Phoenix Flame allows you to post one job listing on our platform.
                 </p>
               </div>
-              <div>
-                <div className="font-medium mb-2">⏰ Validity</div>
-                <p className="text-muted-foreground">
-                  Job listings remain active for the specified duration based on your package.
-                </p>
-              </div>
+
               <div>
                 <div className="font-medium mb-2">🔄 Flexible</div>
                 <p className="text-muted-foreground">
