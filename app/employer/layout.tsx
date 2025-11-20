@@ -82,17 +82,10 @@ export default async function EmployerLayout({ children }: { children: ReactNode
             }
             subtitle="Manage your job postings and review applications"
             actions={
-              <>
-                <button className="btn btn-outline btn-md">
-                  <Download className="w-4 h-4" />
-                  Export
-                </button>
-
-                <Link href="/employer/create-job" className="btn btn-primary btn-md">
-                  <Building className="w-4 h-4" />
-                  Post New Job
-                </Link>
-              </>
+              <Link href="/employer/create-job" className="btn btn-primary btn-md">
+              <Building className="w-4 h-4" />
+              Post New Job
+              </Link>
             }
             bottomSlot={<EmployerNav jobCounts={jobCounts} />}
           />

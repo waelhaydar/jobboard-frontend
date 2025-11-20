@@ -64,7 +64,7 @@ export default function AtsCheckClient() {
       }
 
       const controller = new AbortController()
-      const timeoutId = setTimeout(() => controller.abort(), 30000)
+      const timeoutId = setTimeout(() => controller.abort(), 90000)
 
       const response = await fetch(endpoint, {
         method: 'POST',

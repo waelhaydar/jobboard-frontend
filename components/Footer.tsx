@@ -7,9 +7,6 @@ import { PhoenixLogo } from './PhoenixLogo'
 
 export default function Footer() {
   const jobSeekerLinks = [
-    { label: 'Browse Jobs', href: '/browse-jobs' },
-    { label: 'Create Profile', href: '/create-profile' },
-    { label: 'Career Advice', href: '/career-advice' },
     { label: 'Phoenix Scan™', href: '/ats-check' },
   ]
 
@@ -75,10 +72,8 @@ export default function Footer() {
             <h4 className="text-foreground font-semibold mb-4">For Employers</h4>
             <ul className="space-y-1">
               {[
-                { label: 'Post a Job', href: '/post-a-job' },
-                { label: 'Browse Candidates', href: '/browse-candidates' },
+                { label: 'Post a Job', href: '/employer/create-job' },
                 { label: 'Pricing', href: '/pricing' },
-                { label: 'Resources', href: '/resources' }
               ].map(({ label, href }) => (
                 <li key={label}>
                   <Link 
