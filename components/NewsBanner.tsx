@@ -124,11 +124,7 @@ export default function NewsBanner({ audience = 'ALL' }: NewsBannerProps) {
                 ))}
               </div>
             </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Welcome to our Job Board! Check back for news and updates.
-            </p>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
