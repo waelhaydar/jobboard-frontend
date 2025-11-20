@@ -85,6 +85,11 @@ export default function NewsBanner({ audience = 'ALL' }: NewsBannerProps) {
   }, [newsItems.length, currentNewsIndex])
 
   const currentNews = newsItems[currentNewsIndex]
+  const hasNews = newsItems.length > 0 && Boolean(currentNews)
+
+  if (!hasNews) {
+    return null
+  }
 
   return (
     <div className="relative py-3 z-2 bg-secondary-50">
@@ -99,7 +104,7 @@ export default function NewsBanner({ audience = 'ALL' }: NewsBannerProps) {
           </div>
 
           {/* Content */}
-          {newsItems.length > 0 && currentNews ? (
+          {hasNews ? (
             <div className="flex flex-col items-center gap-3 w-full sm:flex-row sm:items-center sm:gap-4 sm:flex-1">
               <p
                 className="text-sm font-medium text-foreground w-full line-clamp-3 sm:line-clamp-1"
