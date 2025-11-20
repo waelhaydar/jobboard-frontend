@@ -4,16 +4,16 @@
 /* Tailwind CSS v4 Theme Configuration */
 @theme inline {
   /* PhoenixHired Brand Palette */
-  --color-primary: #F97316;
+  --color-primary: #ff5c00;
   --color-primary-50: #fff7ed;
   --color-primary-100: #ffedd5;
-  --color-primary-200: #fed7aa;
-  --color-primary-300: #fdba74;
-  --color-primary-400: #fb923c;
-  --color-primary-500: #F97316;
-  --color-primary-600: #ea580c;
-  --color-primary-700: #c2410c;
-  --color-primary-800: #9a3412;
+  --color-primary-200: #ff8d4d;
+  --color-primary-300: #ff7d33;
+  --color-primary-400: #ff6c1a;
+  --color-primary-500: #ff5c00;
+  --color-primary-600: #e65300;
+  --color-primary-700: #cc4a00;
+  --color-primary-800: #b34000;
   --color-primary-900: #7c2d12;
 
   --color-secondary: #FACC15;
@@ -89,7 +89,7 @@
   * {
     border-color: var(--color-border);
     scrollbar-width: thin;
-    scrollbar-color: var(--color-primary) rgba(0, 0, 0, 0.08);
+    scrollbar-color: var(--color-primary) rgba(255, 102, 0, 0.138);   
   }
 
   *::-webkit-scrollbar {
