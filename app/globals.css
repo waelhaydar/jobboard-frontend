@@ -3,54 +3,71 @@
 
 /* Tailwind CSS v4 Theme Configuration */
 @theme inline {
-  /* PhoenixHired Brand Palette */
+  /* 🔥 PhoenixHired Brand Palette - Primary (Bright Orange) */
   --color-primary: #ff5c00;
-  --color-primary-50: #fff7ed;
-  --color-primary-100: #ffedd5;
-  --color-primary-200: #ff8d4d;
-  --color-primary-300: #ff7d33;
-  --color-primary-400: #ff6c1a;
-  --color-primary-500: #ff5c00;
+  --color-primary-50:  #fff4e8;
+  --color-primary-100: #ffe6d1;
+  --color-primary-200: #ffbf99;
+  --color-primary-300: #ff995c;
+  --color-primary-400: #ff7530;
+  --color-primary-500: #ff5c00; /* main */
   --color-primary-600: #e65300;
   --color-primary-700: #cc4a00;
-  --color-primary-800: #b34000;
-  --color-primary-900: #7c2d12;
+  --color-primary-800: #a83c00;
+  --color-primary-900: #7c2d00;
 
-  --color-secondary: #FACC15;
-  --color-secondary-50: #fefce8;
+  /* 🟡 Secondary (Golden Yellow) */
+  --color-secondary: #facc15;
+  --color-secondary-50:  #fefce8;
   --color-secondary-100: #fef9c3;
   --color-secondary-200: #fef08a;
   --color-secondary-300: #fde047;
-  --color-secondary-400: #facc15;
+  --color-secondary-400: #facc15; /* main */
   --color-secondary-500: #eab308;
   --color-secondary-600: #ca8a04;
   --color-secondary-700: #a16207;
   --color-secondary-800: #854d0e;
   --color-secondary-900: #713f12;
 
+  /* 🟩 Cedar Emerald (NEW — Lebanese Green) */
+  --color-emerald: #114b3f;
+  --color-emerald-50:  #e8f5f2;
+  --color-emerald-100: #cde9e1;
+  --color-emerald-200: #9acfc3;
+  --color-emerald-300: #66b5a5;
+  --color-emerald-400: #398f7f;
+  --color-emerald-500: #114b3f; /* main */
+  --color-emerald-600: #0d3a31;
+  --color-emerald-700: #092b25;
+  --color-emerald-800: #051d19;
+  --color-emerald-900: #02110d;
+
+  /* 🟤 Accent (Brown Amber) */
   --color-accent: #7d5707;
-  --color-accent-50: #fdf9ed;
+  --color-accent-50:  #fdf9ed;
   --color-accent-100: #fcf4d9;
   --color-accent-200: #fae9b3;
   --color-accent-300: #f7dd8c;
   --color-accent-400: #f4d266;
-  --color-accent-500: #7d5707;
+  --color-accent-500: #7d5707; /* main */
   --color-accent-600: #644606;
   --color-accent-700: #4b3404;
   --color-accent-800: #322303;
   --color-accent-900: #191101;
 
-  --color-destructive: #DC2626;
-  --color-destructive-50: #fef2f2;
+  /* 🔴 Destructive */
+  --color-destructive: #dc2626;
+  --color-destructive-50:  #fef2f2;
   --color-destructive-100: #fee2e2;
   --color-destructive-200: #fecaca;
   --color-destructive-300: #fca5a5;
   --color-destructive-400: #f87171;
   --color-destructive-500: #ef4444;
-  --color-destructive-600: #DC2626;
+  --color-destructive-600: #dc2626; /* main */
   --color-destructive-700: #b91c1c;
   --color-destructive-800: #991b1b;
   --color-destructive-900: #7f1d1d;
+
 
   --color-muted: #fff2e8;
   --color-muted-foreground: #6b7280;
