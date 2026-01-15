@@ -77,6 +77,10 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    if (!authResult.user?.id) {
+      return NextResponse.json({ error: 'User ID not found' }, { status: 401 });
+    }
+
     const userId = authResult.user.id;
     const formData = await req.formData();
 
