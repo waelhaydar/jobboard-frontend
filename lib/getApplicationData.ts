@@ -117,8 +117,7 @@ export async function getApplicationData(jobtitle: string, candidatename: string
     where: {
       job: {
         title: {
-          equals: decodedJobTitle,
-          mode: 'insensitive',
+          equals: decodedJobTitle
         },
         employerId: entity.employer?.id,
       },
@@ -126,15 +125,13 @@ export async function getApplicationData(jobtitle: string, candidatename: string
         {
           candidate: {
             name: {
-              equals: decodedCandidateName,
-              mode: 'insensitive',
+              equals: decodedCandidateName
             },
           },
         },
         {
           extractedName: {
-            equals: decodedCandidateName,
-            mode: 'insensitive',
+            equals: decodedCandidateName
           },
         },
       ],

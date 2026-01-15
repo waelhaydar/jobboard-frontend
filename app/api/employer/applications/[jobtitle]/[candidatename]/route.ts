@@ -29,15 +29,13 @@ export async function GET(req: Request, { params }: { params: { jobId: string; c
           {
             candidate: {
               name: {
-                equals: decodedCandidateName,
-                mode: 'insensitive'
+                equals: decodedCandidateName
               }
             }
           },
           {
             extractedName: {
-              equals: decodedCandidateName,
-              mode: 'insensitive'
+              equals: decodedCandidateName
             }
           }
         ]
