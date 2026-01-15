@@ -111,7 +111,7 @@ async function main(){
 
     for (let i = 1; i <= 4; i++) {
       const slugBase = `seed-${category.toLowerCase()}-${i}`
-      const salary = 45000 + categoryIndex * 2500 + i * 1500
+      const salary = 5000 + categoryIndex * 500 + i * 200
       const monthly = Math.round(salary / 12)
       const responsibilities = [
         `Own the day-to-day execution of our ${categoryTitle.toLowerCase()} initiatives across multiple locations.`,
@@ -135,7 +135,7 @@ async function main(){
         `Job Intro:\n${jobIntro}`,
         `Key Responsibilities:\n${responsibilitiesText}`,
         `Requirements:\n${requirementsText}`,
-        `Compensation:\n- $${salary.toLocaleString()} annual salary with bonus potential`,
+        `Compensation:\n- ${salary} monthly salary with bonus potential`,
       ].join('\n\n')
 
       jobsToSeed.push({
@@ -153,7 +153,7 @@ async function main(){
           endDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30),
           hiringFrom: 'Global',
           hiringForCompany: null,
-          basicMonthlySalaryUSD: monthly,
+          basicMonthlySalaryUSD: salary,
           transportation: i % 2 === 0,
           accommodation: i % 3 === 0,
           freeMeals: i % 2 === 1,
@@ -161,7 +161,7 @@ async function main(){
           companyCar: categoryIndex % 2 === 0 && i === 4,
           visaProvided: i % 2 === 0,
           annualTicket: i % 3 === 0,
-          salaryRange: `$${(salary - 5000).toLocaleString()} - $${(salary + 8000).toLocaleString()} annual`,
+          salaryRange: `${salary - 500} - ${salary + 1000} monthly`,
           employerId: emp.id,
           category,
           jobType: JobType.FULL_TIME,

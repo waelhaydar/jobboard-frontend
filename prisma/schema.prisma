@@ -3,9 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_POSTGRES_PRISMA_URL")
-  directUrl = env("DATABASE_POSTGRES_URL_NON_POOLING")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 model Admin {
@@ -75,7 +74,7 @@ model Employer {
 }
 
 model Job {
-  id                    String         @id @default(uuid())
+  id                    String         @id @default(cuid())
   slug                  String         @unique
   title                 String
   description           String
