@@ -14,9 +14,11 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.0.0",
+    "@libsql/client": "^0.17.0",
     "@livekit/components-react": "^2.9.15",
     "@livekit/components-styles": "^1.1.6",
     "@neondatabase/serverless": "^1.0.2",
+    "@prisma/adapter-libsql": "^7.2.0",
     "@prisma/client": "^6.16.2",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-select": "^2.2.6",
