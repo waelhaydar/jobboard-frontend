@@ -1,7 +1,6 @@
-// pages/api/upload-resume.js
 import { NextResponse } from 'next/server';
 import { authMiddleware } from '../../../../lib/authMiddleware';
-import { prisma } from '../../../../lib/prismaClient';
+import { candidateStorage } from '../../../../lib/jsonStorage';
 import fs from 'fs/promises';
 import path from 'path';
 export const dynamic = 'force-dynamic'
@@ -64,14 +63,16 @@ export async function POST(req) {
 
     const resumePath = `/uploads/${filename}`;
 
-    // Save resume path to candidate profile in database
-    await prisma.candidate.update({
-      where: { id: candidateId },
-      data: {
+    // Save resume path to candidate profile
+    const candidate = await candidateStorage.findById(candidateId);
+    if (candidate) {
+      const updatedCandidate = {
+        ...candidate,
         resumeUrl: resumePath,
-        updatedAt: new Date()
-      }
-    });
+        updatedAt: new Date().toISOString()
+      };
+      await candidateStorage.update(candidateId, updatedCandidate);
+    }
 
     return NextResponse.json({ 
       success: true, 

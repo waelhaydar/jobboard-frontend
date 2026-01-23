@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { jobStorage, employerStorage } from '../../../../lib/jsonStorage'
 
 export async function GET(
   request: NextRequest,
@@ -15,58 +15,7 @@ export async function GET(
       )
     }
 
-    // First try to find by ID
-    let job = await prisma.job.findUnique({
-      where: {
-        id: jobId
-      },
-      include: {
-        employer: {
-          select: {
-            companyName: true,
-            imageUrl: true,
-            website: true,
-            hrName: true,
-            hrEmail: true,
-            hrTitle: true,
-            hrWhatsPhone: true
-          }
-        },
-        applications: {
-          select: {
-            id: true
-          }
-        }
-      }
-    })
-
-    // If not found by ID, try to find by slug
-    if (!job) {
-      job = await prisma.job.findFirst({
-        where: {
-          slug: jobId
-        },
-        include: {
-          employer: {
-            select: {
-              companyName: true,
-              imageUrl: true,
-              website: true,
-              hrName: true,
-              hrEmail: true,
-              hrTitle: true,
-              hrWhatsPhone: true
-            }
-          },
-          applications: {
-            select: {
-              id: true
-            }
-          }
-        }
-      })
-    }
-
+    const job = await jobStorage.findById(jobId)
     if (!job) {
       return NextResponse.json(
         { error: 'Job not found' },
@@ -74,11 +23,19 @@ export async function GET(
       )
     }
 
-    // Convert the job data to a plain object and format dates
+    const employer = await employerStorage.findById(job.employerId)
     const jobData = {
       ...job,
-      createdAt: job.createdAt.toISOString(),
-      applicationCount: job.applications.length
+      employer: employer ? {
+        companyName: employer.companyName,
+        imageUrl: employer.imageUrl,
+        website: employer.website,
+        hrName: employer.hrName,
+        hrEmail: employer.hrEmail,
+        hrTitle: employer.hrTitle,
+        hrWhatsPhone: employer.hrWhatsPhone
+      } : null,
+      applicationCount: 0
     }
 
     return NextResponse.json(jobData)

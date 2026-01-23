@@ -1,8 +1,8 @@
 import { ReactNode } from 'react'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getEntityFromToken } from '../../lib/auth'
-import { prisma } from '../../lib/prismaClient'
+import { authMiddleware } from '../../lib/authMiddleware'
+import { jobStorage } from '../../lib/jsonStorage'
 
 import EmployerPageHero from '../../components/EmployerPageHero'
 import Link from 'next/link'
@@ -13,14 +13,16 @@ export const dynamic = 'force-dynamic'
 
 export default async function EmployerLayout({ children }: { children: ReactNode }) {
   const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-
-  if (!entity || (entity.type !== 'employer' && entity.type !== 'employer_pending')) {
+  if (!token) {
     redirect('/auth/login')
   }
 
-  // Pending employer – no header, simple container
-  if (entity.type === 'employer_pending') {
+  const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
+  if ('status' in authResult) {
+    redirect('/auth/login')
+  }
+
+  if (authResult.type === 'employer_pending') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-secondary/5">
         <div className="py-10">
@@ -32,37 +34,17 @@ export default async function EmployerLayout({ children }: { children: ReactNode
     )
   }
 
-  if (!entity.employer?.approved) {
-    redirect('/employer/profile?complete=true')
+  if (authResult.type !== 'employer') {
+    redirect('/auth/login')
   }
 
-  const [activeJobsCount, hiddenJobsCount, archivedJobsCount] = await prisma.$transaction([
-    prisma.job.count({
-      where: {
-        employerId: entity.employer.id,
-        isHidden: false,
-        isArchived: false,
-      },
-    }),
-    prisma.job.count({
-      where: {
-        employerId: entity.employer.id,
-        isHidden: true,
-        isArchived: false,
-      },
-    }),
-    prisma.job.count({
-      where: {
-        employerId: entity.employer.id,
-        isArchived: true,
-      },
-    }),
-  ])
-
+  const allJobs = await jobStorage.findAll()
+  const employerJobs = allJobs.filter(job => job.employerId === authResult.employer.id)
+  
   const jobCounts = {
-    active: activeJobsCount,
-    hidden: hiddenJobsCount,
-    archived: archivedJobsCount,
+    active: employerJobs.length,
+    hidden: 0,
+    archived: 0,
   }
 
   return (
@@ -70,13 +52,12 @@ export default async function EmployerLayout({ children }: { children: ReactNode
       <div className="py-10">
         <div className="container-responsive space-y-10">
 
-          {/* ⭐ SAME HEADER AS EMPLOYER DASHBOARD ⭐ */}
           <EmployerPageHero
             title={
               <span>
                 Welcome back,{' '}
                 <span className="gradient-text">
-                  {entity.employer.companyName || 'Company'}
+                  {authResult.employer.companyName || 'Company'}
                 </span>
               </span>
             }
@@ -90,7 +71,6 @@ export default async function EmployerLayout({ children }: { children: ReactNode
             bottomSlot={<EmployerNav jobCounts={jobCounts} />}
           />
 
-          {/* ⭐ CHILD PAGE CONTENT BELOW HEADER ⭐ */}
           {children}
 
         </div>

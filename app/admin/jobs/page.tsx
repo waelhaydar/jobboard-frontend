@@ -1,22 +1,27 @@
 export const dynamic = 'force-dynamic'
 
-import { prisma } from '../../../lib/prismaClient'
-import { getEntityFromToken } from '../../../lib/auth'
-import { cookies } from 'next/headers'
+import { jobStorage, employerStorage } from '../../../lib/jsonStorage'
+import { getServerAuthContext } from '../../../lib/serverAuth'
 import { redirect } from 'next/navigation'
 import AdminSidebar from '../../../components/AdminSidebar'
 
 export default async function AdminJobsPage() {
-  const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
+  const { entity } = await getServerAuthContext()
   if (!entity || entity.type !== 'admin') {
     redirect('/auth/login')
   }
 
-  const jobs = await prisma.job.findMany({
-    include: { employer: true },
-    orderBy: { createdAt: 'desc' },
-  })
+  const [jobs, employers] = await Promise.all([
+    jobStorage.findAll(),
+    employerStorage.findAll()
+  ])
+
+  const jobsWithEmployers = jobs
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .map(job => ({
+      ...job,
+      employer: employers.find(emp => emp.id === job.employerId)
+    }))
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40 lg:flex-row">
@@ -31,14 +36,14 @@ export default async function AdminJobsPage() {
           </p>
         </div>
 
-        {jobs.length === 0 ? (
+        {jobsWithEmployers.length === 0 ? (
           <p className="rounded-xl border border-border bg-card/80 px-4 py-6 text-sm text-muted-foreground shadow-sm">
             No job posts found.
           </p>
         ) : (
           <div className="rounded-xl border border-border bg-card/80 shadow-sm">
             <ul className="divide-y divide-border">
-              {jobs.map((job) => (
+              {jobsWithEmployers.map((job) => (
                 <li key={job.id} className="p-6 hover:bg-muted/60 transition-colors">
                   <div className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-center gap-2">

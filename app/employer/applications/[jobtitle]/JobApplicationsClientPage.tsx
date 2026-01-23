@@ -26,7 +26,8 @@ import {
   Link2,
   Copy,
 } from 'lucide-react'
-import { ApplicationStatus } from '@prisma/client'
+// import { ApplicationStatus } from '@prisma/client'
+type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected' | 'ACCEPTED' | 'HIRED' | 'REJECTED' | 'PENDING' | 'VIEWED'
 import EmployerPageHero from '../../../../components/EmployerPageHero'
 import { toast } from 'sonner'
 import type { InterviewRecord } from '@/types/interview'

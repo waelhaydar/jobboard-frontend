@@ -1,14 +1,15 @@
 'use server'
 
 import { cookies } from 'next/headers'
-import { getEntityFromToken } from './auth'
+import { verifyToken } from './auth'
+import { adminStorage, candidateStorage, employerStorage } from './jsonStorage'
 import { logger } from './logger'
 
 type ServerUserType = 'employer' | 'employer_pending' | 'candidate' | 'admin' | null
 
 interface ServerAuthContext {
   token?: string
-  entity: Awaited<ReturnType<typeof getEntityFromToken>> | null
+  entity: any | null
   isSignedIn: boolean
   userType: ServerUserType
   employerApproved: boolean | null
@@ -31,7 +32,23 @@ export async function getServerAuthContext(): Promise<ServerAuthContext> {
       return { ...defaultContext }
     }
 
-    const entity = await getEntityFromToken(token)
+    const data = verifyToken(token)
+    if (!data) {
+      return { ...defaultContext, token }
+    }
+
+    let entity = null
+    if (data.type === 'admin') {
+      const admins = await adminStorage.findAll()
+      entity = { type: 'admin', admin: admins.find(a => a.id === Number(data.id)) }
+    } else if (data.type === 'candidate') {
+      const candidates = await candidateStorage.findAll()
+      entity = { type: 'candidate', candidate: candidates.find(c => c.id === Number(data.id)) }
+    } else if (data.type === 'employer' || data.type === 'employer_pending') {
+      const employers = await employerStorage.findAll()
+      entity = { type: data.type, employer: employers.find(e => e.id === Number(data.id)) }
+    }
+
     if (!entity) {
       return { ...defaultContext, token }
     }

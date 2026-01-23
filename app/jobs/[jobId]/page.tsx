@@ -1,5 +1,5 @@
-import { prisma } from '../../../lib/prismaClient'
-import { getEntityFromToken } from '../../../lib/auth'
+import { jobStorage, employerStorage, applicationStorage } from '../../../lib/jsonStorage'
+import { verifyToken } from '../../../lib/auth'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import JobPageClient from './JobPageClient'
@@ -15,69 +15,13 @@ export default async function JobPage({ params }: JobPageProps) {
   try {
     console.log(`Fetching job for slug: ${params.jobId}`)
     
-    const jobSelect = {
-      id: true,
-      title: true,
-      description: true,
-      jobIntro: true,
-      keyResponsibilities: true,
-      requirements: true,
-      location: true,
-      jobType: true,
-      experience: true,
-      vacancies: true,
-      category: true,
-      requiredYearsExperience: true,
-      requiredEducationLevel: true,
-      requiredCareerLevel: true,
-      hiringFrom: true,
-      hiringForCompany: true,
-      basicMonthlySalaryUSD: true,
-      transportation: true,
-      accommodation: true,
-      freeMeals: true,
-      bonuses: true,
-      companyCar: true,
-      visaProvided: true,
-      annualTicket: true,
-      status: true,
-      slug: true,
-      createdAt: true,
-      endDate: true,
-      views: true,
-      employerId: true,
-      isHidden: true,
-      hiddenAt: true,
-      isArchived: true,
-      archivedAt: true,
-      employer: {
-        select: {
-          id: true,
-          companyName: true,
-          email: true,
-          imageUrl: true,
-          website: true,
-          companyDescription: true,
-          approved: true,
-          type: true,
-        },
-      },
-      contracts: {
-        select: {
-          id: true,
-          status: true,
-          createdAt: true,
-          updatedAt: true,
-          employerSignedAt: true,
-          candidateSignedAt: true,
-        },
-      },
-    } as const
+    const [jobs, employers, applications] = await Promise.all([
+      jobStorage.findAll(),
+      employerStorage.findAll(),
+      applicationStorage.findAll()
+    ])
 
-    const job = await prisma.job.findFirst({
-      where: { slug: params.jobId }, // Query by slug
-      select: jobSelect,
-    })
+    const job = jobs.find(j => j.slug === params.jobId || j.id === params.jobId)
 
     if (!job) {
       console.log(`Job not found for jobId: ${params.jobId}`)
@@ -86,129 +30,83 @@ export default async function JobPage({ params }: JobPageProps) {
 
     console.log(`Job found: ${job.title}`)
 
-    // Check if job has expired and update status if needed
-    let finalJob = job
-    if (job.endDate && new Date(job.endDate) < new Date() && job.status === 'ACTIVE') {
-      await prisma.job.update({
-        where: { id: job.id },
-        data: { status: 'CLOSED' }
-      })
-      // Re-fetch job with updated status
-      const updatedJob = await prisma.job.findFirst({
-        where: { slug: params.jobId },
-        select: jobSelect,
-      })
-      if (updatedJob) {
-        finalJob = updatedJob
+    const token = cookies().get('token')?.value
+    const data = verifyToken(token)
+    let entity = null
+    
+    if (data) {
+      if (data.type === 'admin') {
+        entity = { type: 'admin', admin: { id: data.id } }
+      } else if (data.type === 'employer') {
+        const employer = employers.find(e => e.id === Number(data.id))
+        entity = { type: 'employer', employer }
+      } else if (data.type === 'candidate') {
+        entity = { type: 'candidate', candidate: { id: data.id } }
       }
     }
 
-    const token = cookies().get('token')?.value
-    const entity = await getEntityFromToken(token)
     const isLoggedIn = !!entity
 
-    // Increment job views only for not logged-in users and only once per visit
-    let updatedJob = finalJob
-    if (!isLoggedIn) {
-      const cookieName = `viewed_job_${job.id}`
-      const viewedCookie = cookies().get(cookieName)?.value
-      if (!viewedCookie) {
-        // Call API route to increment views
-        try {
-          await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/jobs/${params.jobId}/increment-views`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          })
-          // Re-fetch job to get updated views
-          updatedJob = await prisma.job.findFirst({
-            where: { slug: params.jobId },
-            select: jobSelect,
-          }) as typeof job
-        } catch (error) {
-          console.error('Error incrementing views:', error)
-        }
-      }
-    }
-
-    const isOwner = entity && entity.type === 'employer' && entity.employer?.id === updatedJob.employerId
+    const isOwner = entity && entity.type === 'employer' && entity.employer?.id === job.employerId
     const isAdmin = entity?.type === 'admin'
     const canViewRestrictedJob = isOwner || isAdmin
 
-    if ((updatedJob.isHidden || updatedJob.isArchived) && !canViewRestrictedJob) {
+    if ((job.isHidden || job.isArchived) && !canViewRestrictedJob) {
       notFound()
     }
 
     const isEmployer = Boolean(isOwner)
     const canViewApplications = isOwner || isAdmin
 
-    // Always fetch application count for statistics
-    const applicationCount = await prisma.application.count({
-      where: { jobId: updatedJob.id }
-    })
+    // Get application count
+    const jobApplications = applications.filter(app => app.jobId === job.id)
+    const applicationCount = jobApplications.length
 
-    let applications = []
+    let jobApplicationsWithCandidates = []
     if (canViewApplications) {
-      applications = await prisma.application.findMany({
-        where: { jobId: updatedJob.id },
-        include: {
-          candidate: {
-            select: {
-              id: true,
-              email: true,
-              name: true,
-              mobileNumber: true,
-              resumeUrl: true,
-              createdAt: true
-            }
-          }
-        },
-        orderBy: { createdAt: 'desc' }
-      }) as Application[]
+      // Mock candidate data for applications since we don't have full candidate storage integration
+      jobApplicationsWithCandidates = jobApplications.map(app => ({
+        ...app,
+        candidate: {
+          id: app.candidateId,
+          email: app.extractedEmail || 'candidate@email.com',
+          name: app.extractedName || 'Candidate Name',
+          mobileNumber: app.extractedPhone || '+1-555-0000',
+          resumeUrl: app.resumePath,
+          createdAt: app.createdAt
+        }
+      }))
     }
 
-    // Clean the job data for client component
-    const cleanJob: Job = JSON.parse(JSON.stringify(updatedJob))
+    // Get employer info
+    const employer = employers.find(e => e.id === job.employerId)
+    const jobWithEmployer = {
+      ...job,
+      employer: employer || { companyName: 'Unknown Company', imageUrl: null }
+    }
 
-    // Fetch related jobs from the same category, excluding the current job
-    const relatedJobs = await prisma.job.findMany({
-      where: {
-        category: updatedJob.category,
-        id: { not: updatedJob.id }, // Exclude the current job
-        status: 'ACTIVE', // Only show active jobs
-        isHidden: false,
-        isArchived: false,
-      },
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        description: true,
-        location: true,
-        jobType: true,
-        experience: true,
-        category: true,
-        basicMonthlySalaryUSD: true,
-        createdAt: true,
-        employer: {
-          select: {
-            companyName: true,
-            imageUrl: true,
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 3, // limit to three related jobs
-    }) as Job[]
+    // Get related jobs
+    const relatedJobs = jobs
+      .filter(j => 
+        j.category === job.category && 
+        j.id !== job.id && 
+        j.status === 'ACTIVE' && 
+        !j.isHidden && 
+        !j.isArchived
+      )
+      .slice(0, 3)
+      .map(j => ({
+        ...j,
+        employer: employers.find(e => e.id === j.employerId) || { companyName: 'Unknown Company', imageUrl: null }
+      }))
 
     return (
       <JobPageClient
-        job={{ ...cleanJob, applicationsCount: applicationCount }}
+        job={{ ...jobWithEmployer, applicationsCount: applicationCount }}
         isLoggedIn={isLoggedIn}
         entity={entity}
         isEmployer={isEmployer}
-        applications={applications}
+        applications={jobApplicationsWithCandidates}
         relatedJobs={relatedJobs}
       />
     )

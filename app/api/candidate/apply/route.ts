@@ -5,17 +5,8 @@ import path from 'path'
 
 import mammoth from 'mammoth'
 import pdfParse from 'pdf-parse'
-import { prisma } from '../../../../lib/prismaClient'
+import { jobStorage, applicationStorage, notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
-import { Job, JobStatus, Prisma } from '@prisma/client'
-
-type JobWithApplicationsCount = Prisma.JobGetPayload<{
-  include: {
-    _count: {
-      select: { applications: true }
-    }
-  }
-}>
 
 
 
@@ -189,14 +180,7 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
     }
 
     console.log('Looking for job with ID:', jobId)
-    const job: JobWithApplicationsCount | null = await prisma.job.findUnique({
-      where: { id: jobId },
-      include: {
-        _count: {
-          select: { applications: true },
-        },
-      },
-    });
+    const job = await jobStorage.findById(jobId)
 
     if (!job) {
       console.error('Job not found with ID:', jobId)
@@ -207,18 +191,20 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       return NextResponse.json({ error: 'This job is not accepting new applications.' }, { status: 400 })
     }
 
+    // Get application count for this job
+    const allApplications = await applicationStorage.findAll()
+    const jobApplications = allApplications.filter(app => app.jobId === jobId)
+    const applicationCount = jobApplications.length
+
     // Check job status and applicant limit
     if (job.status === 'CLOSED') {
       return NextResponse.json({ error: 'This job is closed and cannot accept new applications.' }, { status: 400 })
     }
 
-    if (job.applicantLimit && job._count.applications >= job.applicantLimit) {
-      // Optionally update job status to LIMIT_REACHED if not already
+    if (job.applicantLimit && applicationCount >= job.applicantLimit) {
+      // Update job status to LIMIT_REACHED if not already
       if (job.status !== 'LIMIT_REACHED') {
-        await prisma.job.update({
-          where: { id: jobId },
-          data: { status: 'LIMIT_REACHED' },
-        });
+        await jobStorage.update(jobId, { ...job, status: 'LIMIT_REACHED' })
       }
       return NextResponse.json({ error: 'Applications limit reached for this job.' }, { status: 400 })
     }
@@ -238,12 +224,9 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
     }
 
     // Check if candidate has already applied for this job
-    const existingApplication = await prisma.application.findFirst({
-      where: {
-        candidateId: (authResult as any).user.id,
-        jobId: jobId
-      }
-    })
+    const existingApplication = jobApplications.find(app => 
+      app.candidateId === (authResult as any).user.id
+    )
 
     if (existingApplication) {
       return NextResponse.json(
@@ -263,46 +246,42 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       score
     })
 
-    const app = await prisma.application.create({
-      data: {
-        jobId,
-        employerId,
-        resumePath: resumePath,
-        extractedText: extracted,
-        extractedName: parsed.name,
-        extractedEmail: email || parsed.email,
-        extractedPhone: parsed.phone,
-        extractedSkills: parsed.skills.join(', '),
-        score,
-        candidateId: (authResult as any).user.id,
-        status: 'PENDING',
-      },
+    const app = await applicationStorage.create({
+      jobId,
+      employerId,
+      resumePath: resumePath,
+      extractedText: extracted,
+      extractedName: parsed.name,
+      extractedEmail: email || parsed.email,
+      extractedPhone: parsed.phone,
+      extractedSkills: parsed.skills.join(', '),
+      score,
+      candidateId: (authResult as any).user.id,
+      status: 'PENDING',
+      createdAt: new Date().toISOString(),
     })
 
     // Increment applicationsCount after successful application
-    await prisma.job.update({
-      where: { id: jobId },
-      data: { applicationsCount: { increment: 1 } },
-    });
+    const updatedJob = { ...job, applicationsCount: (job.applicationsCount || 0) + 1 }
+    await jobStorage.update(jobId, updatedJob)
 
     console.log('Application created with ID:', app.id)
 
-    await prisma.notification.createMany({
-      data: [
-        {
-          title: 'New application',
-          body: `New application for job ${job.title}`,
-          employerId,
-          admin: false,
-          actionUrl: `/employer/${encodeURIComponent(job.title)}`,
-        },
-        {
-          title: 'New application',
-          body: `New application for job ${job.title}`,
-          admin: true,
-          actionUrl: '/admin/applications',
-        },
-      ],
+    await notificationStorage.create({
+      title: 'New application',
+      body: `New application for job ${job.title}`,
+      employerId,
+      admin: false,
+      actionUrl: `/employer/${encodeURIComponent(job.title)}`,
+      createdAt: new Date().toISOString(),
+    })
+    
+    await notificationStorage.create({
+      title: 'New application',
+      body: `New application for job ${job.title}`,
+      admin: true,
+      actionUrl: '/admin/applications',
+      createdAt: new Date().toISOString(),
     })
 
     console.log('Notifications created')

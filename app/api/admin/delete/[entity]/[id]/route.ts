@@ -1,11 +1,9 @@
-import { prisma } from 'lib/prismaClient'
-import { getEntityFromToken } from 'lib/auth'
-import { cookies } from 'next/headers'
+import { candidateStorage, employerStorage, jobStorage, adminStorage, applicationStorage, notificationStorage } from '../../../../../../lib/jsonStorage'
+import { getServerAuthContext } from '../../../../../../lib/serverAuth'
 
 export const dynamic = 'force-dynamic'
 export async function DELETE(request: Request, { params }: { params: { entity: string, id: string } }) {
-  const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
+  const { entity } = await getServerAuthContext()
 
   if (!entity || entity.type !== 'admin') {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 })
@@ -15,28 +13,34 @@ export async function DELETE(request: Request, { params }: { params: { entity: s
   const id = parseInt(idString)
 
   try {
+    let success = false
     switch (entityType) {
       case 'candidate':
-        await prisma.candidate.delete({ where: { id } })
+        success = await candidateStorage.delete(id)
         break
       case 'employer':
-        await prisma.employer.delete({ where: { id } })
+        success = await employerStorage.delete(id)
         break
       case 'job':
-        await prisma.job.delete({ where: { id: idString } })
+        success = await jobStorage.delete(idString)
         break
       case 'admin':
-        await prisma.admin.delete({ where: { id } })
+        success = await adminStorage.delete(id)
         break
       case 'application':
-        await prisma.application.delete({ where: { id } })
+        success = await applicationStorage.delete(id)
         break
       case 'notification':
-        await prisma.notification.delete({ where: { id } })
+        success = await notificationStorage.delete(id)
         break
       default:
         return new Response(JSON.stringify({ error: 'Invalid entity type' }), { status: 400 })
     }
+    
+    if (!success) {
+      return new Response(JSON.stringify({ error: `${entityType} not found` }), { status: 404 })
+    }
+    
     return new Response(JSON.stringify({ message: `${entityType} with ID ${id} deleted successfully` }), { status: 200 })
   } catch (error) {
     console.error(`Error deleting ${entityType} with ID ${id}:`, error)

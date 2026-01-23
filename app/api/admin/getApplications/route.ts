@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { applicationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const applications = await prisma.application.findMany()
+    const applications = await applicationStorage.findAll()
     return NextResponse.json(applications)
   } catch (error) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })

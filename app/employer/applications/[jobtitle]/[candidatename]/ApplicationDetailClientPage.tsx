@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react'
-import { ApplicationStatus } from '@prisma/client'
+// import { ApplicationStatus } from '@prisma/client'
+type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected' | 'ACCEPTED' | 'HIRED' | 'REJECTED' | 'PENDING' | 'VIEWED'
 import { Calendar, Download, MapPin, Building, CheckCircle, Clock, XCircle, AlertCircle, ShieldCheck, FileText } from 'lucide-react'
 import { toast } from 'sonner'
 import EmployerPageHero from '../../../../../components/EmployerPageHero'
@@ -218,7 +219,7 @@ export default function ApplicationDetailClientPage({
     [application, jobFitDetails],
   )
 
-  const canHireCandidate = applicationStatus === ApplicationStatus.ACCEPTED && !contractState && Boolean(application.candidate?.id)
+  const canHireCandidate = applicationStatus === 'ACCEPTED' && !contractState && Boolean(application.candidate?.id)
   const contractTerms = useMemo(() => {
     if (!contractState?.termsSnapshot) return null
     const snapshot = contractState.termsSnapshot
@@ -354,7 +355,7 @@ export default function ApplicationDetailClientPage({
             {hireError}
           </div>
         )}
-        {!application.candidate?.id && applicationStatus === ApplicationStatus.ACCEPTED && (
+        {!application.candidate?.id && applicationStatus === 'ACCEPTED' && (
           <div className="rounded-lg border border-border/60 bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
             The candidate needs a PhoenixHired profile to sign agreements. Ask them to complete registration before hiring.
           </div>

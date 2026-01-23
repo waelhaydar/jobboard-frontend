@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { AuthResult } from '../../../../lib/types'
 
@@ -21,28 +21,12 @@ export async function GET(req: Request) {
     const takeParam = Number(url.searchParams.get('take') ?? '50')
     const take = Number.isFinite(takeParam) ? Math.min(Math.max(Math.trunc(takeParam), 1), 200) : 50
 
-    const cursorParam = url.searchParams.get('cursor')
-    const cursor = cursorParam ? Number(cursorParam) : undefined
+    const notifications = await notificationStorage.findAll()
+    const sortedNotifications = notifications
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, take)
 
-    const queryArgs: Parameters<typeof prisma.notification.findMany>[0] = {
-      orderBy: { createdAt: 'desc' },
-      take
-    }
-
-    if (Number.isFinite(cursor)) {
-      queryArgs.skip = 1
-      queryArgs.cursor = { id: Math.trunc(cursor as number) }
-    }
-
-    const notifications = await prisma.notification.findMany(queryArgs)
-
-    const nextCursor =
-      notifications.length === take ? notifications[notifications.length - 1]?.id ?? null : null
-
-    const response = NextResponse.json(notifications)
-    if (nextCursor) {
-      response.headers.set('x-next-cursor', String(nextCursor))
-    }
+    const response = NextResponse.json(sortedNotifications)
     return response
   } catch (error) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { getEntityFromToken } from '../../../../../lib/auth';
+import { verifyToken } from '../../../../../lib/auth';
 import path from 'path';
 import fs from 'fs/promises';
 
@@ -36,8 +36,8 @@ export async function POST(request: NextRequest) {
     const cookieToken = request.cookies.get('token')?.value ?? cookies().get('token')?.value ?? undefined;
     const token = bearerToken || cookieToken;
 
-    const entity = await getEntityFromToken(token);
-    if (!entity || entity.type !== 'admin') {
+    const data = verifyToken(token);
+    if (!data || data.type !== 'admin') {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 

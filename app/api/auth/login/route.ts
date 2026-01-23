@@ -1,7 +1,6 @@
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
-import bcrypt from 'bcryptjs'
-import { prisma } from '../../../../lib/prismaClient'
+import { adminStorage, candidateStorage, employerStorage } from '../../../../lib/jsonStorage'
 import jwt from 'jsonwebtoken';
 import { verifyRecaptchaToken } from '../../../../lib/recaptcha'
 export const dynamic = 'force-dynamic'
@@ -26,9 +25,10 @@ export async function POST(req: Request){
 
   const normalizedEmail = String(email).toLowerCase().trim()
 
-  const admin = await prisma.admin.findUnique({ where: { email: normalizedEmail } })
+  const admins = await adminStorage.findAll()
+  const admin = admins.find(a => a.email === normalizedEmail)
   if(admin){
-    if(await bcrypt.compare(password, admin.password)){
+    if(password === admin.password){
       const token = jwt.sign({ id: admin.id, type: 'admin' }, SECRET, { expiresIn: '7d' })
       const res = NextResponse.json({ success: true, userType: 'admin' })
       res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60*60*24*7 })
@@ -38,9 +38,10 @@ export async function POST(req: Request){
     }
   }
 
-  const candidate = await prisma.candidate.findUnique({ where: { email: normalizedEmail } })
+  const candidates = await candidateStorage.findAll()
+  const candidate = candidates.find(c => c.email === normalizedEmail)
   if(candidate){
-    if(await bcrypt.compare(password, candidate.password)){
+    if(password === candidate.password){
       const token = jwt.sign({ id: candidate.id, type: 'candidate' }, SECRET, { expiresIn: '7d' })
       const res = NextResponse.json({ success: true, userType: 'candidate' })
       res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60*60*24*7 })
@@ -50,9 +51,10 @@ export async function POST(req: Request){
     }
   }
 
-  const emp = await prisma.employer.findUnique({ where: { email: normalizedEmail } })
+  const employers = await employerStorage.findAll()
+  const emp = employers.find(e => e.email === normalizedEmail)
   if(emp){
-    if(await bcrypt.compare(password, emp.password)){
+    if(password === emp.password){
       if (!emp.approved) {
         const pendingToken = jwt.sign({ id: emp.id, type: 'employer_pending' }, SECRET, { expiresIn: '7d' })
         const pendingRes = NextResponse.json({

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '../../../../lib/prismaClient';
+import { resetTokens } from '../../../../lib/authStorage';
 
 export async function POST(request: Request) {
   try {
@@ -9,17 +9,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Token is required.' }, { status: 400 });
     }
 
-    const admin = await prisma.admin.findFirst({ where: { resetToken: token } });
-    const employer = await prisma.employer.findFirst({ where: { resetToken: token } });
-    const candidate = await prisma.candidate.findFirst({ where: { resetToken: token } });
-
-    const foundUser = admin || employer || candidate;
-
-    if (!foundUser) {
+    const resetData = resetTokens.get(token)
+    if (!resetData) {
       return NextResponse.json({ error: 'Invalid reset token.' }, { status: 400 });
     }
 
-    if (foundUser.resetTokenExpiry && foundUser.resetTokenExpiry < new Date()) {
+    if (resetData.expiry < Date.now()) {
+      resetTokens.delete(token)
       return NextResponse.json({ error: 'Reset token has expired.' }, { status: 400 });
     }
 

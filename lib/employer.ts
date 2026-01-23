@@ -1,46 +1,18 @@
-import { prisma } from './prismaClient'
-import { getEntityFromToken } from './auth'
+import { employerStorage } from './jsonStorage'
+import { authMiddleware } from './authMiddleware'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 export async function getEmployer() {
   const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-
-  if (!entity || entity.type !== 'employer') {
+  if (!token) {
     redirect('/auth/login')
   }
 
-  const employer = await prisma.employer.findUnique({
-    where: { id: entity.employer.id },
-    select: {
-      id: true,
-      companyName: true,
-      email: true,
-      approved: true,
-      type: true,
-      approvalStatus: true,
-      rejectionReason: true,
-      rejectedAt: true,
-      imageUrl: true,
-      companyDescription: true,
-      website: true,
-      phone: true,
-      address: true,
-      industry: true,
-      companySize: true,
-      createdAt: true,
-      hrName: true,
-      hrEmail: true,
-      hrTitle: true,
-      hrWhatsPhone: true,
-      phoenixFlames: true,
-    },
-  })
-
-  if (!employer) {
+  const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
+  if ('status' in authResult || authResult.type !== 'employer') {
     redirect('/auth/login')
   }
 
-  return employer
+  return authResult.employer
 }

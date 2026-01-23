@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { employerStorage, notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 
 export const dynamic = 'force-dynamic'
@@ -26,37 +26,36 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Rejection reason must be 1000 characters or fewer' }, { status: 400 })
     }
 
-    const employer = await prisma.employer.findUnique({ where: { id } })
+    const employer = await employerStorage.findById(id)
     if (!employer) {
       return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
     }
 
-    await prisma.employer.update({
-      where: { id },
-      data: {
-        approved: false,
-        approvalStatus: 'rejected',
-        rejectionReason: reason,
-        rejectedAt: new Date(),
-      },
-    })
+    const updatedEmployer = {
+      ...employer,
+      approved: false,
+      approvalStatus: 'rejected',
+      rejectionReason: reason,
+      rejectedAt: new Date().toISOString(),
+    }
+    
+    await employerStorage.update(id, updatedEmployer)
 
-    await prisma.notification.createMany({
-      data: [
-        {
-          title: 'Employer application rejected',
-          body: `Employer "${employer.companyName}" (${employer.email}) was rejected by an administrator.`,
-          admin: true,
-          actionUrl: `/admin/employers/${employer.id}`,
-        },
-        {
-          title: 'Application update',
-          body: `Your employer account was rejected. Reason: ${reason}`,
-          employerId: employer.id,
-          admin: false,
-          actionUrl: '/employer/profile',
-        },
-      ],
+    await notificationStorage.create({
+      title: 'Employer application rejected',
+      body: `Employer "${employer.companyName}" (${employer.email}) was rejected by an administrator.`,
+      admin: true,
+      actionUrl: `/admin/employers/${employer.id}`,
+      createdAt: new Date().toISOString(),
+    })
+    
+    await notificationStorage.create({
+      title: 'Application update',
+      body: `Your employer account was rejected. Reason: ${reason}`,
+      employerId: employer.id,
+      admin: false,
+      actionUrl: '/employer/profile',
+      createdAt: new Date().toISOString(),
     })
 
     return NextResponse.redirect(

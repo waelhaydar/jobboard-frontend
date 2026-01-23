@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { prisma } from '../../../../lib/prismaClient';
+import { employerStorage } from '../../../../lib/jsonStorage';
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,10 +13,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const employer = await prisma.employer.findUnique({
-      where: { email: session.user.email! },
-      select: { phoenixFlames: true }
-    });
+    const employers = await employerStorage.findAll();
+    const employer = employers.find(e => e.email === session.user.email);
 
     if (!employer) {
       return NextResponse.json(

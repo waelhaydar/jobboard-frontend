@@ -1,151 +1,53 @@
-import { ApplicationStatus } from '@prisma/client'
-import { prisma } from './prismaClient'
-import { getEntityFromToken } from './auth'
+import { applicationStorage, jobStorage, candidateStorage } from './jsonStorage'
+import { authMiddleware } from './authMiddleware'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 export async function getApplicationData(jobtitle: string, candidatename: string) {
   const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-
-  // Check if user is logged in and is an approved employer
-  if (!entity || entity.type !== 'employer') {
+  if (!token) {
     redirect('/auth/login')
   }
 
-  if (!entity.employer?.approved) {
-    redirect('/employer/join?status=pending')
+  const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
+  if ('status' in authResult || authResult.type !== 'employer') {
+    redirect('/auth/login')
   }
 
   const decodedJobTitle = decodeURIComponent(jobtitle)
   const decodedCandidateName = decodeURIComponent(candidatename)
 
-  const applicationSelect: any = {
-    id: true,
-    status: true,
-    createdAt: true,
-    score: true,
-    resumePath: true,
-    experienceRelatedToJob: true,
-    extractedName: true,
-    extractedEmail: true,
-    extractedPhone: true,
-    extractedLinkedIn: true,
-    extractedSkills: true,
-    extractedText: true,
-    textPreview: true,
-    yearsExperience: true,
-    careerLevel: true,
-    educationLevel: true,
-    last3Positions: true,
-    totalSkills: true,
-    hardSkills: true,
-    softSkills: true,
-    topKeywords: true,
-    semanticMatch: true,
-    semanticScore: true,
-    semanticNotes: true,
-    accomplishmentScore: true,
-    accomplishmentsData: true,
-    taxonomyHits: true,
-    taxonomyAlignment: true,
-    recommendationsData: true,
-    roleAlignment: true,
+  const allApplications = await applicationStorage.findAll()
+  const allJobs = await jobStorage.findAll()
+  const allCandidates = await candidateStorage.findAll()
+
+  const job = allJobs.find(j => j.title === decodedJobTitle && j.employerId === authResult.employer.id)
+  if (!job) return null
+
+  const application = allApplications.find(app => 
+    app.jobId === job.id && 
+    (app.extractedName === decodedCandidateName || app.candidateId)
+  )
+
+  if (!application) return null
+
+  const candidate = allCandidates.find(c => c.id === application.candidateId)
+
+  return {
+    ...application,
     job: {
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        salary: true,
-        salaryType: true,
-        salaryRange: true,
-        jobIntro: true,
-        keyResponsibilities: true,
-        requirements: true,
-        location: true,
-        jobType: true,
-        category: true,
-        hiringForCompany: true,
-        hiringFrom: true,
-        basicMonthlySalaryUSD: true,
-        transportation: true,
-        accommodation: true,
-        freeMeals: true,
-        bonuses: true,
-        companyCar: true,
-        visaProvided: true,
-        annualTicket: true,
-        status: true,
-        requiredYearsExperience: true,
-        requiredEducationLevel: true,
-        requiredCareerLevel: true,
-        employerId: true,
-        employer: {
-          select: {
-            id: true,
-            companyName: true,
-            type: true,
-          },
-        },
-      },
+      ...job,
+      employer: { id: authResult.employer.id, companyName: authResult.employer.companyName, type: authResult.employer.type }
     },
-    contract: {
-      select: {
-        id: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        employerSignedAt: true,
-        candidateSignedAt: true,
-        termsSnapshot: true,
-      },
-    },
-    candidate: {
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        mobileNumber: true,
-        address: true,
-        lastJobPosition: true,
-        lastJobLocation: true,
-      },
-    },
+    candidate: candidate ? {
+      id: candidate.id,
+      name: candidate.name,
+      email: candidate.email,
+      mobileNumber: candidate.mobileNumber,
+      address: candidate.address,
+      lastJobPosition: candidate.lastJobPosition,
+      lastJobLocation: candidate.lastJobLocation
+    } : null,
+    contract: null
   }
-
-  let application = await prisma.application.findFirst({
-    where: {
-      job: {
-        title: {
-          equals: decodedJobTitle
-        },
-        employerId: entity.employer?.id,
-      },
-      OR: [
-        {
-          candidate: {
-            name: {
-              equals: decodedCandidateName
-            },
-          },
-        },
-        {
-          extractedName: {
-            equals: decodedCandidateName
-          },
-        },
-      ],
-    },
-    select: applicationSelect,
-  })
-
-  if (application && application.status === ApplicationStatus.PENDING) {
-    application = await prisma.application.update({
-      where: { id: application.id },
-      data: { status: ApplicationStatus.VIEWED },
-      select: applicationSelect,
-    })
-  }
-
-  return application
 }

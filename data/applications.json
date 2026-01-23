@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1,
+    "candidateId": 1,
+    "employerId": 1,
+    "jobId": "job1",
+    "status": "PENDING",
+    "resumePath": "/resumes/john-doe-resume.pdf",
+    "extractedName": "John Doe",
+    "extractedEmail": "john.doe@email.com",
+    "extractedPhone": "+1-555-0789",
+    "createdAt": "2024-01-17T14:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "candidateId": 2,
+    "employerId": 2,
+    "jobId": "job2",
+    "status": "VIEWED",
+    "resumePath": "/resumes/jane-smith-resume.pdf",
+    "extractedName": "Jane Smith",
+    "extractedEmail": "jane.smith@email.com",
+    "extractedPhone": "+1-555-0321",
+    "createdAt": "2024-01-23T16:30:00.000Z"
+  }
+]

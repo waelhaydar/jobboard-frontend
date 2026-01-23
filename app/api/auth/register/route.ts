@@ -1,9 +1,11 @@
 import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
-import { prisma } from '../../../../lib/prismaClient'
+import { candidateStorage } from '../../../../lib/jsonStorage'
 import { sendEmail } from '../../../../lib/mailer'
 import { verifyRecaptchaToken } from '../../../../lib/recaptcha'
+
+import { pendingCandidates } from '../../../../lib/authStorage'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,7 +34,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
   }
 
-  const existingCandidate = await prisma.candidate.findUnique({ where: { email: normalizedEmail } })
+  const candidates = await candidateStorage.findAll()
+  const existingCandidate = candidates.find(c => c.email === normalizedEmail)
   if (existingCandidate) {
     return NextResponse.json({ error: 'User already exists' }, { status: 400 })
   }
@@ -41,18 +44,11 @@ export async function POST(req: Request) {
   const codeHash = await bcrypt.hash(code, 10)
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
 
-  await prisma.pendingCandidate.upsert({
-    where: { email: normalizedEmail },
-    update: {
-      verificationCodeHash: codeHash,
-      verificationExpiresAt: expiresAt,
-      attempts: 0,
-    },
-    create: {
-      email: normalizedEmail,
-      verificationCodeHash: codeHash,
-      verificationExpiresAt: expiresAt,
-    },
+  pendingCandidates.set(normalizedEmail, {
+    email: normalizedEmail,
+    verificationCodeHash: codeHash,
+    verificationExpiresAt: expiresAt,
+    attempts: 0,
   })
 
   try {
@@ -85,3 +81,4 @@ export async function POST(req: Request) {
 function generateVerificationCode() {
   return Math.floor(100000 + Math.random() * 900000).toString()
 }
+

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { authMiddleware } from 'lib/authMiddleware'
-import { prisma } from 'lib/prismaClient'
+import { authMiddleware } from '../../../../lib/authMiddleware'
+import { applicationStorage } from '../../../../lib/jsonStorage'
 export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   try {
@@ -17,18 +17,13 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Job ID is required' }, { status: 400 })
     }
 
-    const application = await prisma.application.findFirst({
-      where: {
-        candidateId: auth.user.id,
-        jobId: jobId,
-      },
-      select: {
-        createdAt: true,
-      },
-    })
+    const applications = await applicationStorage.findAll()
+    const application = applications.find(app => 
+      app.candidateId === auth.user.id && app.jobId === jobId
+    )
 
     if (application) {
-      return NextResponse.json({ hasApplied: true, applicationDate: application.createdAt.toISOString() })
+      return NextResponse.json({ hasApplied: true, applicationDate: application.createdAt })
     } else {
       return NextResponse.json({ hasApplied: false })
     }

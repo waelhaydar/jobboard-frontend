@@ -1,5 +1,5 @@
-import { prisma } from '../../../../lib/prismaClient'
-import { getEntityFromToken } from '../../../../lib/auth'
+import { jobStorage, applicationStorage } from '../../../../lib/jsonStorage'
+import { authMiddleware } from '../../../../lib/authMiddleware'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import JobApplicationsClientPage from './JobApplicationsClientPage'
@@ -12,78 +12,38 @@ export default async function JobApplicationsPage({
   params: { jobtitle: string }
 }) {
   const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-
-  // Check if user is logged in and is an approved employer
-  if (!entity || entity.type !== 'employer') {
+  if (!token) {
     redirect('/auth/login')
   }
 
-  if (!entity.employer?.approved) {
-    redirect('/employer/join?status=pending')
+  const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
+  if ('status' in authResult || authResult.type !== 'employer') {
+    redirect('/auth/login')
   }
 
   const jobTitle = decodeURIComponent(params.jobtitle)
-
-  // Find the job by slug (assuming slug is the title for simplicity, or adjust if needed)
-  const job = await prisma.job.findFirst({
-    where: {
-      title: jobTitle,
-      employerId: entity.employer.id,
-    },
-  })
+  const jobs = await jobStorage.findAll()
+  const job = jobs.find(j => j.title === jobTitle && j.employerId === authResult.employer.id)
 
   if (!job) {
     redirect('/employer')
   }
 
-  // Fetch applications for this job
-  const applications = await prisma.application.findMany({
-    where: {
-      jobId: job.id,
-      employerId: entity.employer.id,
-    },
-    include: {
-      candidate: {
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          mobileNumber: true,
-        },
-      },
-      job: {
-        select: {
-          title: true,
-          location: true,
-        },
-      },
-      interview: true,
-    },
-    orderBy: {
-      score: 'desc',
-    },
-  })
+  const applications = await applicationStorage.findAll()
+  const jobApplications = applications.filter(app => app.jobId === job.id)
 
-  // Transform applications to match client component types
-  const transformedApplications = applications.map(app => ({
+  const transformedApplications = jobApplications.map(app => ({
     ...app,
-    createdAt: app.createdAt.toISOString(),
-    interview: app.interview
-      ? {
-          ...app.interview,
-          scheduledFor: app.interview.scheduledFor.toISOString(),
-          createdAt: app.interview.createdAt.toISOString(),
-          updatedAt: app.interview.updatedAt.toISOString(),
-        }
-      : null,
+    candidate: { id: '', name: 'Candidate', email: '', mobileNumber: '' },
+    job: { title: job.title, location: job.location },
+    interview: null
   }))
 
   return (
     <JobApplicationsClientPage
       applications={transformedApplications}
       job={job}
-      employer={entity.employer}
+      employer={authResult.employer}
     />
   )
 }

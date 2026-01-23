@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { applicationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 export const dynamic = 'force-dynamic'
 export async function DELETE(req: Request) {
@@ -22,7 +22,10 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Invalid application id' }, { status: 400 })
     }
 
-    await prisma.application.delete({ where: { id } })
+    const success = await applicationStorage.delete(id)
+    if (!success) {
+      return NextResponse.json({ error: 'Application not found' }, { status: 404 })
+    }
 
     return NextResponse.json({ message: 'Application deleted successfully' })
   } catch (error) {

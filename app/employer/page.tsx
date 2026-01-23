@@ -1,84 +1,62 @@
-import { prisma } from '../../lib/prismaClient'
-import { getEntityFromToken } from '../../lib/auth'
+import { jobStorage, applicationStorage } from '../../lib/jsonStorage'
+import { authMiddleware } from '../../lib/authMiddleware'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import EmployerDashboardClient from './EmployerDashboardClient'
 
 export const dynamic = 'force-dynamic'
 
-export default async function EmployerDashboard() {
+export default async function EmployerPage() {
   const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-
-  // Check if user is logged in and is an approved employer
-  if (!entity || entity.type !== 'employer') {
+  if (!token) {
     redirect('/auth/login')
   }
 
-  if (!entity.employer?.approved) {
-    const status = entity.employer?.approvalStatus ?? 'pending'
-    redirect(`/employer/join?status=${encodeURIComponent(status)}`)
+  const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
+  if ('status' in authResult || authResult.type !== 'employer') {
+    redirect('/auth/login')
   }
 
-  // Fetch employer's jobs
-  const jobs = await prisma.job.findMany({
-    where: { employerId: entity.employer.id },
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      location: true,
-      slug: true,
-      status: true,
-      createdAt: true,
-      isHidden: true,
-      hiddenAt: true,
-      isArchived: true,
-      archivedAt: true,
-      _count: { select: { applications: true } },
-    },
-  })
+  const allJobs = await jobStorage.findAll()
+  const jobs = allJobs.filter(job => job.employerId === authResult.employer.id)
 
-  // Fetch employer's applications
-  const applications = await prisma.application.findMany({
-    where: { employerId: entity.employer.id },
-    include: {
-      job: { select: { title: true } },
-      candidate: { select: { id: true, name: true, email: true, mobileNumber: true } },
-      interview: true,
-    },
-  })
-
-  const serializedApplications = applications.map((application) => ({
-    ...application,
-    createdAt: application.createdAt.toISOString(),
-    interview: application.interview
-      ? {
-          ...application.interview,
-          scheduledFor: application.interview.scheduledFor.toISOString(),
-          createdAt: application.interview.createdAt.toISOString(),
-          updatedAt: application.interview.updatedAt.toISOString(),
-        }
-      : null,
-  }))
-
-  const dashboardJobs = jobs.map(({ _count, ...job }) => ({
-    ...job,
-    applicationsCount: _count.applications,
-  }))
-
-  const serializedJobs = dashboardJobs.map((job) => ({
-    ...job,
-    createdAt: job.createdAt?.toISOString?.() ?? job.createdAt,
-    hiddenAt: job.hiddenAt ? job.hiddenAt.toISOString() : null,
-    archivedAt: job.archivedAt ? job.archivedAt.toISOString() : null,
-  }))
+  const allApplications = await applicationStorage.findAll()
+  const applications = allApplications.filter(app => app.employerId === authResult.employer.id)
 
   return (
-    <EmployerDashboardClient
-      employer={entity.employer}
-      jobs={serializedJobs}
-      applications={serializedApplications}
-    />
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h3 className="text-lg font-semibold mb-2">Active Jobs</h3>
+          <p className="text-3xl font-bold text-blue-600">{jobs.length}</p>
+        </div>
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h3 className="text-lg font-semibold mb-2">Applications</h3>
+          <p className="text-3xl font-bold text-green-600">{applications.length}</p>
+        </div>
+        <div className="bg-white p-6 rounded-lg shadow">
+          <h3 className="text-lg font-semibold mb-2">Phoenix Flames</h3>
+          <p className="text-3xl font-bold text-orange-600">{authResult.employer.phoenixFlames || 0}</p>
+        </div>
+      </div>
+      
+      <div className="bg-white p-6 rounded-lg shadow">
+        <h3 className="text-lg font-semibold mb-4">Recent Jobs</h3>
+        {jobs.length > 0 ? (
+          <div className="space-y-3">
+            {jobs.slice(0, 5).map(job => (
+              <div key={job.id} className="flex justify-between items-center p-3 border rounded">
+                <div>
+                  <h4 className="font-medium">{job.title}</h4>
+                  <p className="text-sm text-gray-600">{job.location}</p>
+                </div>
+                <span className="text-sm text-gray-500">{job.createdAt}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-gray-500">No jobs posted yet.</p>
+        )}
+      </div>
+    </div>
   )
 }

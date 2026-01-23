@@ -29,7 +29,7 @@ const CATEGORY_ICONS: Record<string, string> = {
   SCHOOLS: 'GraduationCap',
 }
 
-// Update the interface to match your Prisma model
+// Update the interface to match JSON storage model
 interface Job {
   id: string
   slug: string

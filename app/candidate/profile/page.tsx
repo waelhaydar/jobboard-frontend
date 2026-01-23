@@ -285,7 +285,7 @@ export default function CandidateProfile() {
       // Prepare the data with proper date formatting
       const submitData = {
         ...formData,
-        // Convert date string to ISO format for Prisma
+        // Convert date string to ISO format for JSON storage
         dob: formData.dob ? new Date(formData.dob).toISOString() : null,
       }
 

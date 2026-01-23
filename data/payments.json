@@ -1,0 +1,24 @@
+[
+  {
+    "id": 1,
+    "employerId": 1,
+    "packageType": "Starter Pack",
+    "phoenixFlames": 25,
+    "amount": 99.99,
+    "currency": "USD",
+    "status": "completed",
+    "createdAt": "2024-01-18T15:30:00.000Z",
+    "updatedAt": "2024-01-18T15:30:00.000Z"
+  },
+  {
+    "id": 2,
+    "employerId": 2,
+    "packageType": "Pro Pack",
+    "phoenixFlames": 50,
+    "amount": 199.99,
+    "currency": "USD",
+    "status": "completed",
+    "createdAt": "2024-01-25T10:15:00.000Z",
+    "updatedAt": "2024-01-25T10:15:00.000Z"
+  }
+]

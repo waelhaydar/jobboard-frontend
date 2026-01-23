@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 import { formatDistanceToNow } from 'date-fns'
 import AccessDenied from '../../components/AccessDenied'
 import AdminSidebar from '../../components/AdminSidebar'
-import { prisma } from '../../lib/prismaClient'
+import { candidateStorage, employerStorage, jobStorage, paymentStorage, notificationStorage } from '../../lib/jsonStorage'
 import { getServerAuthContext } from '../../lib/serverAuth'
 
 export default async function AdminPage() {
@@ -16,74 +16,46 @@ export default async function AdminPage() {
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
 
-  const [
-    totalCandidates,
-    totalEmployers,
-    totalJobs,
-    newCandidatesLastSeven,
-    newCandidatesLastThirty,
-    newJobsLastSeven,
-    newEmployersLastThirty,
-    paymentTotals,
-    paymentLastThirty,
-    flamesOutstandingAggregate,
-    recentPayments,
-    unreadAdminNotifications,
-  ] = await Promise.all([
-    prisma.candidate.count(),
-    prisma.employer.count(),
-    prisma.job.count(),
-    prisma.candidate.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
-    prisma.candidate.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
-    prisma.job.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
-    prisma.employer.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
-    prisma.payment.aggregate({
-      where: { status: 'completed' },
-      _sum: { amount: true, phoenixFlames: true },
-      _count: { _all: true },
-    }),
-    prisma.payment.aggregate({
-      where: { status: 'completed', createdAt: { gte: thirtyDaysAgo } },
-      _sum: { amount: true, phoenixFlames: true },
-      _count: { _all: true },
-    }),
-    prisma.employer.aggregate({
-      _sum: { phoenixFlames: true },
-    }),
-    prisma.payment.findMany({
-      where: { status: 'completed' },
-      orderBy: { createdAt: 'desc' },
-      take: 5,
-      select: {
-        id: true,
-        packageType: true,
-        amount: true,
-        currency: true,
-        phoenixFlames: true,
-        createdAt: true,
-        employer: {
-          select: {
-            id: true,
-            companyName: true,
-          },
-        },
-      },
-    }),
-    prisma.notification.count({ where: { admin: true, read: false } }),
+  const [candidates, employers, jobs, payments, notifications] = await Promise.all([
+    candidateStorage.findAll(),
+    employerStorage.findAll(),
+    jobStorage.findAll(),
+    paymentStorage.findAll(),
+    notificationStorage.findAll()
   ])
 
-  const totalRevenue = paymentTotals._sum.amount ?? 0
-  const totalFlamesSold = paymentTotals._sum.phoenixFlames ?? 0
-  const totalOrders = paymentTotals._count._all ?? 0
+  const totalCandidates = candidates.length
+  const totalEmployers = employers.length
+  const totalJobs = jobs.length
+  const newCandidatesLastSeven = candidates.filter(c => new Date(c.createdAt) >= sevenDaysAgo).length
+  const newCandidatesLastThirty = candidates.filter(c => new Date(c.createdAt) >= thirtyDaysAgo).length
+  const newJobsLastSeven = jobs.filter(j => new Date(j.createdAt) >= sevenDaysAgo).length
+  const newEmployersLastThirty = employers.filter(e => new Date(e.createdAt) >= thirtyDaysAgo).length
+
+  const completedPayments = payments.filter(p => p.status === 'completed')
+  const totalRevenue = completedPayments.reduce((sum, p) => sum + p.amount, 0)
+  const totalFlamesSold = completedPayments.reduce((sum, p) => sum + p.phoenixFlames, 0)
+  const totalOrders = completedPayments.length
   const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0
 
-  const revenueLastThirty = paymentLastThirty._sum.amount ?? 0
-  const flamesSoldLastThirty = paymentLastThirty._sum.phoenixFlames ?? 0
-  const ordersLastThirty = paymentLastThirty._count._all ?? 0
+  const recentPayments = completedPayments
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+    .slice(0, 5)
+    .map(p => ({
+      ...p,
+      employer: employers.find(e => e.id === p.employerId)
+    }))
 
-  const totalOutstandingFlames = flamesOutstandingAggregate._sum.phoenixFlames ?? 0
+  const paymentLastThirty = completedPayments.filter(p => new Date(p.createdAt) >= thirtyDaysAgo)
+  const revenueLastThirty = paymentLastThirty.reduce((sum, p) => sum + p.amount, 0)
+  const flamesSoldLastThirty = paymentLastThirty.reduce((sum, p) => sum + p.phoenixFlames, 0)
+  const ordersLastThirty = paymentLastThirty.length
+
+  const totalOutstandingFlames = employers.reduce((sum, e) => sum + (e.phoenixFlames || 0), 0)
   const flamesConsumed = Math.max(totalFlamesSold - totalOutstandingFlames, 0)
   const flamesUsageRate = totalFlamesSold > 0 ? Math.round((flamesConsumed / totalFlamesSold) * 100) : 0
+
+  const unreadAdminNotifications = notifications.filter(n => n.admin && !n.read).length
 
   const formatCurrency = (value: number) =>
     new Intl.NumberFormat('en-US', {
@@ -232,7 +204,7 @@ export default async function AdminPage() {
                             <div className="text-right">
                               <p className="font-semibold text-foreground">{formatCurrency(payment.amount)}</p>
                               <p className="text-xs text-muted-foreground">
-                                {formatDistanceToNow(payment.createdAt, { addSuffix: true })}
+                                {formatDistanceToNow(new Date(payment.createdAt), { addSuffix: true })}
                               </p>
                             </div>
                           </div>

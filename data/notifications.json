@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "title": "New Employer Registration",
+    "body": "TechCorp Solutions has registered and needs approval",
+    "read": false,
+    "admin": true,
+    "createdAt": "2024-01-15T09:00:00.000Z",
+    "employerId": 1
+  },
+  {
+    "id": 2,
+    "title": "Payment Received",
+    "body": "Green Energy Inc completed a payment of $199.99",
+    "read": true,
+    "admin": true,
+    "createdAt": "2024-01-25T10:15:00.000Z",
+    "employerId": 2
+  }
+]

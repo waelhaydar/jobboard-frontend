@@ -1,7 +1,7 @@
 // pages/api/apply.js
 import { NextResponse } from 'next/server';
 import { authMiddleware } from '../../../lib/authMiddleware';
-import { prisma } from '../../../lib/prismaClient';
+import { jobStorage, applicationStorage, candidateStorage } from '../../../lib/jsonStorage';
 import { verifyRecaptchaToken } from '../../../lib/recaptcha';
 import fs from 'fs/promises';
 import path from 'path';
@@ -115,18 +115,7 @@ export async function POST(req) {
     }
 
     // Check if job exists
-    const job = await prisma.job.findUnique({ 
-      where: { id: jobId },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        employerId: true,
-        requiredYearsExperience: true,
-        requiredEducationLevel: true,
-        requiredCareerLevel: true,
-      }
-    });
+    const job = await jobStorage.findById(jobId);
     
     if (!job) {
       return NextResponse.json({ 
@@ -144,9 +133,10 @@ export async function POST(req) {
     }
 
     // Check for existing application
-    const existingApplication = await prisma.application.findFirst({
-      where: { candidateId: userId, jobId }
-    });
+    const allApplications = await applicationStorage.findAll();
+    const existingApplication = allApplications.find(app => 
+      app.candidateId === userId && app.jobId === jobId
+    );
     
     if (existingApplication) {
       return NextResponse.json({ 
@@ -194,16 +184,13 @@ export async function POST(req) {
       filename = resumeFile.name;
 
       // Update candidate profile
-      await prisma.candidate.update({
-        where: { id: userId },
-        data: { resumeUrl: resumePath }
-      });
+      const candidate = await candidateStorage.findById(userId);
+      if (candidate) {
+        await candidateStorage.update(userId, { ...candidate, resumeUrl: resumePath });
+      }
     } else {
       // Use existing resume
-      const candidate = await prisma.candidate.findUnique({
-        where: { id: userId },
-        select: { resumeUrl: true }
-      });
+      const candidate = await candidateStorage.findById(userId);
 
       if (!candidate?.resumeUrl) {
         return NextResponse.json({
@@ -250,11 +237,10 @@ export async function POST(req) {
       taxonomyAlignment: null,
       recommendationsData: null,
       roleAlignment: null,
+      createdAt: new Date().toISOString(),
     };
 
-    const application = await prisma.application.create({
-      data: baseApplicationData,
-    });
+    const application = await applicationStorage.create(baseApplicationData);
 
     const resumeArrayBuffer = fileBuffer
       ? fileBuffer.buffer.slice(fileBuffer.byteOffset, fileBuffer.byteOffset + fileBuffer.byteLength)
@@ -356,9 +342,10 @@ async function processApplicationAnalysis({ applicationId, job, resumeArrayBuffe
     const finalScore = atsMatchScore ?? keywordMatchScore
     const roundedScore = finalScore !== null ? Math.round(finalScore) : null
 
-    await prisma.application.update({
-      where: { id: applicationId },
-      data: {
+    const existingApp = await applicationStorage.findById(applicationId);
+    if (existingApp) {
+      await applicationStorage.update(applicationId, {
+        ...existingApp,
         score: roundedScore,
         extractedText: extractedText ? extractedText.substring(0, 1000) : null,
         extractedName: parsed.basic_info?.name || null,
@@ -385,8 +372,8 @@ async function processApplicationAnalysis({ applicationId, job, resumeArrayBuffe
         taxonomyAlignment: parsed.analysis?.job_fit?.taxonomy_alignment ?? null,
         recommendationsData: parsed.analysis?.recommendations ?? null,
         roleAlignment: parsed.analysis?.job_fit?.role_alignment ?? null,
-      },
-    })
+      });
+    }
   } catch (error) {
     console.error(`Failed to process application ${applicationId}`, error)
   }

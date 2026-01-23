@@ -1,59 +1,24 @@
-import { prisma } from '../../../lib/prismaClient'
-import { getEntityFromToken } from '../../../lib/auth'
+import { authMiddleware } from '../../../lib/authMiddleware'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import JobPostForm from '../JobPostForm'
-import EmployerPageHero from '../../../components/EmployerPageHero'
 
 export const dynamic = 'force-dynamic'
 
 export default async function CreateJobPage() {
-  try {
-    const token = cookies().get('token')?.value
-    if (!token) {
-      redirect('/auth/login')
-    }
-
-    const entity = await getEntityFromToken(token)
-    if (!entity || entity.type !== 'employer' || !entity.employer) {
-      redirect('/auth/login')
-    }
-
-    const employer = await prisma.employer.findUnique({
-      where: { id: entity.employer.id },
-      select: {
-        id: true,
-        type: true,
-        approved: true,
-        phoenixFlames: true,
-      },
-    })
-
-    if (!employer) {
-      console.error('Employer not found in database')
-      redirect('/auth/login')
-    }
-
-    if (!employer.approved) {
-      redirect('/employer/join?status=pending')
-    }
-
-    return (
-      <div className="space-y-8">
-        <EmployerPageHero
-          breadcrumbs={[
-            { label: 'Dashboard', href: '/employer' },
-            { label: 'Create Job' },
-          ]}
-          title="Create New Job Post"
-          subtitle="Fill out the form below to publish a new opportunity for candidates."
-        />
-
-        <JobPostForm employerId={employer.id} employerType={employer.type} phoenixFlames={employer.phoenixFlames} />
-      </div>
-    )
-  } catch (error) {
-    console.error('Error loading create job page:', error)
+  const token = cookies().get('token')?.value
+  if (!token) {
     redirect('/auth/login')
   }
+
+  const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
+  if ('status' in authResult || authResult.type !== 'employer') {
+    redirect('/auth/login')
+  }
+
+  return (
+    <div className="p-8">
+      <h1 className="text-2xl font-bold mb-4">Create Job</h1>
+      <p>Job creation feature not implemented with JSON storage.</p>
+    </div>
+  )
 }

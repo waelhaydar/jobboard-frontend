@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Archive, MapPin } from 'lucide-react'
-import type { JobStatus } from '@prisma/client'
+// import type { JobStatus } from '@prisma/client'
+type JobStatus = 'active' | 'inactive' | 'archived'
 
 interface ArchivedJob {
   id: string

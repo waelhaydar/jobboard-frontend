@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { EyeOff, Archive, MapPin } from 'lucide-react'
-import type { JobStatus } from '@prisma/client'
+// import type { JobStatus } from '@prisma/client'
+type JobStatus = 'active' | 'inactive' | 'archived'
 
 interface HiddenJob {
   id: string

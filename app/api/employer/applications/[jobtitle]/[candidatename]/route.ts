@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../../../lib/prismaClient'
+import { applicationStorage, jobStorage, candidateStorage } from '../../../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../../../lib/authMiddleware'
 export const dynamic = 'force-dynamic'
 
@@ -19,70 +19,48 @@ export async function GET(req: Request, { params }: { params: { jobId: string; c
     const decodedCandidateName = decodeURIComponent(candidatename)
 
     // Find the application by matching job ID and candidate name
-    const application = await prisma.application.findFirst({
-      where: {
-        employerId: authData.employer?.id,
-        job: {
-          id: decodedJobId,
-        },
-        OR: [
-          {
-            candidate: {
-              name: {
-                equals: decodedCandidateName
-              }
-            }
-          },
-          {
-            extractedName: {
-              equals: decodedCandidateName
-            }
-          }
-        ]
-      },
-      select: {
-        id: true,
-        status: true,
-        resumePath: true,
-        extractedName: true,
-        extractedEmail: true,
-        extractedPhone: true,
-        extractedLinkedIn: true,
-        extractedSkills: true,
-        yearsExperience: true,
-        careerLevel: true,
-        experienceRelatedToJob: true,
-        extractedText: true,
-        score: true,
-        createdAt: true,
-        employerId: true,
-        last3Positions: true,
-        educationLevel: true,
-        totalSkills: true,
-        hardSkills: true,
-        softSkills: true,
-        topKeywords: true,
-        textPreview: true,
-        job: {
-          select: {
-            id: true,
-            title: true,
-            description: true,
-            location: true,
-            requiredYearsExperience: true,
-            requiredEducationLevel: true,
-            requiredCareerLevel: true,
-          }
-        },
-        candidate: { select: { name: true, email: true, mobileNumber: true, address: true, lastJobPosition: true, lastJobLocation: true } }
-      }
+    const allApplications = await applicationStorage.findAll()
+    const allJobs = await jobStorage.findAll()
+    const allCandidates = await candidateStorage.findAll()
+    
+    const application = allApplications.find(app => {
+      if (app.employerId !== authData.employer?.id) return false
+      if (app.jobId !== decodedJobId) return false
+      
+      const candidate = allCandidates.find(c => c.id === app.candidateId)
+      return candidate?.name === decodedCandidateName || app.extractedName === decodedCandidateName
     })
 
     if (!application) {
       return NextResponse.json({ error: 'Application not found' }, { status: 404 })
     }
 
-    return NextResponse.json({ application })
+    // Get related job and candidate data
+    const job = allJobs.find(j => j.id === application.jobId)
+    const candidate = allCandidates.find(c => c.id === application.candidateId)
+
+    const enrichedApplication = {
+      ...application,
+      job: job ? {
+        id: job.id,
+        title: job.title,
+        description: job.description,
+        location: job.location,
+        requiredYearsExperience: job.requiredYearsExperience,
+        requiredEducationLevel: job.requiredEducationLevel,
+        requiredCareerLevel: job.requiredCareerLevel,
+      } : null,
+      candidate: candidate ? {
+        name: candidate.name,
+        email: candidate.email,
+        mobileNumber: candidate.mobileNumber,
+        address: candidate.address,
+        lastJobPosition: candidate.lastJobPosition,
+        lastJobLocation: candidate.lastJobLocation
+      } : null
+    }
+
+    return NextResponse.json({ application: enrichedApplication })
   } catch (error) {
     console.error('Error fetching application:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

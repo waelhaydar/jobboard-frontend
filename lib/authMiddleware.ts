@@ -1,11 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from './auth';
-import { prisma } from './prismaClient';
+import { adminStorage, candidateStorage, employerStorage } from './jsonStorage';
 import { logger } from './logger';
 import { Admin, Candidate, Employer, AuthResult } from './types';
 
 export async function authMiddleware(req: NextRequest | Request) {
-  const token = (req as NextRequest).cookies.get('token')?.value;
+  let token: string | undefined;
+  
+  // Handle both NextRequest and Request objects
+  if ('cookies' in req && typeof req.cookies.get === 'function') {
+    token = (req as NextRequest).cookies.get('token')?.value;
+  } else {
+    // Fallback for regular Request objects
+    const cookieHeader = req.headers.get('cookie');
+    if (cookieHeader) {
+      const cookies = cookieHeader.split(';').map(c => c.trim());
+      const tokenCookie = cookies.find(c => c.startsWith('token='));
+      if (tokenCookie) {
+        token = tokenCookie.split('=')[1];
+      }
+    }
+  }
+  
   const data = await verifyToken(token);
 
   if (!data) {
@@ -18,20 +34,20 @@ export async function authMiddleware(req: NextRequest | Request) {
 
   try {
     if (data.type === 'admin') {
-      entity = await prisma.admin.findUnique({ where: { id: Number(data.id) } });
+      entity = await adminStorage.findById(Number(data.id));
       if (!entity) throw new Error('Admin not found');
       type = 'admin';
     } else if (data.type === 'candidate') {
-      entity = await prisma.candidate.findUnique({ where: { id: Number(data.id) } });
+      entity = await candidateStorage.findById(Number(data.id));
       if (!entity) throw new Error('Candidate not found');
       type = 'candidate';
     } else if (data.type === 'candidate_pending') {
       type = 'candidate_pending';
     } else if (data.type === 'employer') {
-      entity = await prisma.employer.findUnique({ where: { id: Number(data.id) } });
+      entity = await employerStorage.findById(Number(data.id));
       if (!entity) throw new Error('Employer not found');
     } else if (data.type === 'employer_pending') {
-      entity = await prisma.employer.findUnique({ where: { id: Number(data.id) } });
+      entity = await employerStorage.findById(Number(data.id));
       if (!entity) throw new Error('Employer not found');
       type = 'employer_pending';
     }

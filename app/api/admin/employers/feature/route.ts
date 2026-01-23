@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prismaClient'
-import { authMiddleware } from '@/lib/authMiddleware'
+import { employerStorage } from '../../../../../lib/jsonStorage'
+import { authMiddleware } from '../../../../../lib/authMiddleware'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,17 +21,21 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 })
     }
 
-    const updatedEmployer = await prisma.employer.update({
-      where: { id: employerId },
-      data: { featured },
-      select: {
-        id: true,
-        companyName: true,
-        featured: true,
-      },
-    })
+    const employer = await employerStorage.findById(employerId)
+    if (!employer) {
+      return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
+    }
 
-    return NextResponse.json({ employer: updatedEmployer })
+    const updatedEmployer = { ...employer, featured }
+    await employerStorage.update(employerId, updatedEmployer)
+
+    return NextResponse.json({ 
+      employer: {
+        id: updatedEmployer.id,
+        companyName: updatedEmployer.companyName,
+        featured: updatedEmployer.featured,
+      }
+    })
   } catch (error) {
     console.error('Error updating employer featured status:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

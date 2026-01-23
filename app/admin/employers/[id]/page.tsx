@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import AdminSidebar from '../../../../components/AdminSidebar'
-import { getEntityFromToken } from '../../../../lib/auth'
-import { prisma } from '../../../../lib/prismaClient'
+import { employerStorage, jobStorage, applicationStorage } from '../../../../lib/jsonStorage'
+import { verifyToken } from '../../../../lib/auth'
 import { cookies } from 'next/headers'
 import PhoenixFlamesManager from '../../../../components/PhoenixFlamesManager'
 
@@ -14,8 +14,8 @@ export default async function AdminEmployerDetailPage({
   params: { id: string }
 }) {
   const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
-  if (!entity || entity.type !== 'admin') {
+  const data = verifyToken(token)
+  if (!data || data.type !== 'admin') {
     redirect('/auth/login')
   }
 
@@ -24,33 +24,27 @@ export default async function AdminEmployerDetailPage({
     redirect('/admin/employers')
   }
 
-  const employer = await prisma.employer.findUnique({
-    where: { id: employerId },
-    include: {
-      jobs: {
-        orderBy: { createdAt: 'desc' },
-      },
-      applications: {
-        orderBy: { createdAt: 'desc' },
-        include: {
-          job: { select: { title: true } },
-          candidate: { select: { name: true, email: true } },
-        },
-        take: 10,
-      },
-    },
-  })
-
+  const employer = await employerStorage.findById(employerId)
   if (!employer) {
     redirect('/admin/employers')
   }
+
+  // Get jobs for this employer
+  const allJobs = await jobStorage.findAll()
+  const employerJobs = allJobs.filter(job => job.employerId === employerId)
+
+  // Get applications for this employer's jobs
+  const allApplications = await applicationStorage.findAll()
+  const employerApplications = allApplications.filter(app => 
+    employerJobs.some(job => job.id === app.jobId)
+  ).slice(0, 10) // Take latest 10
 
   const stats = [
     { label: 'Status', value: employer.approved ? 'Approved' : 'Pending approval' },
     { label: 'Phoenix Flames', value: employer.phoenixFlames.toString() },
     { label: 'Industry', value: employer.industry ?? 'Not provided' },
     { label: 'Company size', value: employer.companySize ?? 'Not provided' },
-    { label: 'Jobs posted', value: employer.jobs.length.toString() },
+    { label: 'Jobs posted', value: employerJobs.length.toString() },
   ]
 
   return (
@@ -166,14 +160,14 @@ export default async function AdminEmployerDetailPage({
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-foreground">Recent job posts</h2>
             <span className="text-xs text-muted-foreground">
-              Showing {employer.jobs.length} job{employer.jobs.length === 1 ? '' : 's'}
+              Showing {employerJobs.length} job{employerJobs.length === 1 ? '' : 's'}
             </span>
           </div>
-          {employer.jobs.length === 0 ? (
+          {employerJobs.length === 0 ? (
             <p className="text-sm text-muted-foreground">No job posts from this employer yet.</p>
           ) : (
             <div className="space-y-3">
-              {employer.jobs.map((job) => (
+              {employerJobs.map((job) => (
                 <div
                   key={job.id}
                   className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground"
@@ -192,33 +186,36 @@ export default async function AdminEmployerDetailPage({
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-foreground">Recent applications</h2>
             <span className="text-xs text-muted-foreground">
-              Latest {Math.min(employer.applications.length, 10)} of {employer.applications.length}
+              Latest {Math.min(employerApplications.length, 10)} of {employerApplications.length}
             </span>
           </div>
-          {employer.applications.length === 0 ? (
+          {employerApplications.length === 0 ? (
             <p className="text-sm text-muted-foreground">No applications yet.</p>
           ) : (
             <div className="space-y-3">
-              {employer.applications.map((application) => (
-                <div
-                  key={application.id}
-                  className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground"
-                >
-                  <p>
-                    <span className="font-semibold text-foreground">
-                      {application.candidate?.name ?? 'Unnamed candidate'}
-                    </span>{' '}
-                    applied for{' '}
-                    <span className="font-semibold text-foreground">
-                      {application.job?.title ?? 'Unknown role'}
-                    </span>
-                  </p>
-                  <p className="text-xs mt-1">
-                    Submitted {new Date(application.createdAt).toLocaleDateString()} •{' '}
-                    {application.candidate?.email ?? 'no email on record'}
-                  </p>
-                </div>
-              ))}
+              {employerApplications.map((application) => {
+                const job = employerJobs.find(j => j.id === application.jobId)
+                return (
+                  <div
+                    key={application.id}
+                    className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground"
+                  >
+                    <p>
+                      <span className="font-semibold text-foreground">
+                        {application.candidateName ?? 'Unnamed candidate'}
+                      </span>{' '}
+                      applied for{' '}
+                      <span className="font-semibold text-foreground">
+                        {job?.title ?? 'Unknown role'}
+                      </span>
+                    </p>
+                    <p className="text-xs mt-1">
+                      Submitted {new Date(application.createdAt).toLocaleDateString()} •{' '}
+                      {application.candidateEmail ?? 'no email on record'}
+                    </p>
+                  </div>
+                )
+              })}
             </div>
           )}
         </section>

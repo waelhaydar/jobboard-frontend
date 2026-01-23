@@ -1,7 +1,6 @@
 import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { getEntityFromToken, signToken, verifyToken } from '../../../../lib/auth';
-import { prisma } from '../../../../lib/prismaClient';
+import { adminStorage, candidateStorage, employerStorage } from '../../../../lib/jsonStorage';
 import bcrypt from 'bcryptjs';
 export const dynamic = 'force-dynamic'
 declare module 'next-auth' {
@@ -39,17 +38,20 @@ const handler = NextAuth({
         const { email, password, type } = credentials;
 
         if (type === 'admin') {
-          const admin = await prisma.admin.findUnique({ where: { email } });
+          const admins = await adminStorage.findAll();
+          const admin = admins.find(a => a.email === email);
           if (admin && bcrypt.compareSync(password, admin.password)) {
             return { id: admin.id.toString(), email: admin.email, role: 'ADMIN', type: 'admin' };
           }
         } else if (type === 'candidate') {
-          const candidate = await prisma.candidate.findUnique({ where: { email } });
+          const candidates = await candidateStorage.findAll();
+          const candidate = candidates.find(c => c.email === email);
           if (candidate && bcrypt.compareSync(password, candidate.password)) {
             return { id: candidate.id.toString(), email: candidate.email, role: 'CANDIDATE', type: 'candidate' };
           }
         } else if (type === 'employer') {
-          const employer = await prisma.employer.findUnique({ where: { email } });
+          const employers = await employerStorage.findAll();
+          const employer = employers.find(e => e.email === email);
           if (employer && bcrypt.compareSync(password, employer.password)) {
             return { id: employer.id.toString(), email: employer.email, role: 'EMPLOYER', type: 'employer' };
           }

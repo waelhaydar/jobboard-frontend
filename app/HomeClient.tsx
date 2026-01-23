@@ -25,6 +25,12 @@ interface HomeClientProps {
     content?: string | null
     imageUrl?: string | null
   }>
+  bannerAds?: Array<{
+    id: number
+    title: string
+    content?: string | null
+    imageUrl?: string | null
+  }>
   jobsByCategory?: Array<{
     category: string
     count: number
@@ -46,6 +52,7 @@ export default function HomeClient({
   isEmployer = false,
   isSignedIn = false,
   paidAds = [],
+  bannerAds = [],
   jobsByCategory = [],
   featuredEmployers = [],
 }: HomeClientProps) {
@@ -103,6 +110,31 @@ export default function HomeClient({
           onOpenJoinEmployerModal={() => setIsJoinEmployerModalOpen(true)}
         />
       </div>
+
+      {/* Banner Ads Section */}
+      {bannerAds.length > 0 && (
+        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 py-8">
+          <div className="container-responsive">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {bannerAds.map((ad) => (
+                <div key={ad.id} className="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+                  {ad.imageUrl && (
+                    <img 
+                      src={ad.imageUrl} 
+                      alt={ad.title} 
+                      className="w-full h-32 object-cover rounded-md mb-4"
+                    />
+                  )}
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{ad.title}</h3>
+                  {ad.content && (
+                    <p className="text-gray-600 text-sm">{ad.content}</p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="relative bg-background">
         <StatsSection

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '../../../lib/prismaClient'
-import { getEntityFromToken } from '../../../lib/auth'
+import { applicationStorage, jobStorage, candidateStorage } from '../../../lib/jsonStorage'
+import { verifyToken } from '../../../lib/auth'
 import { cookies } from 'next/headers'
 export const dynamic = 'force-dynamic'
 export async function GET(request: NextRequest) {
@@ -10,22 +10,27 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const entity = await getEntityFromToken(token)
-    if (!entity || entity.type !== 'employer' || !entity.employer) {
+    const data = verifyToken(token)
+    if (!data || data.type !== 'employer') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const { searchParams } = new URL(request.url)
     const sortBy = searchParams.get('sort') || 'createdAt_desc'
 
-    const apps = await prisma.application.findMany({
-      where: {
-        job: {
-          employerId: entity.employer.id
-        }
-      },
-      include: { job: true, employer: true, candidate: true }
-    })
+    const allApplications = await applicationStorage.findAll()
+    const allJobs = await jobStorage.findAll()
+    const allCandidates = await candidateStorage.findAll()
+
+    const employerJobs = allJobs.filter(job => job.employerId === data.id)
+    const employerJobIds = employerJobs.map(job => job.id)
+    
+    const apps = allApplications.filter(app => employerJobIds.includes(app.jobId))
+      .map(app => {
+        const job = allJobs.find(j => j.id === app.jobId)
+        const candidate = allCandidates.find(c => c.id === app.candidateId)
+        return { ...app, job, candidate }
+      })
 
     // Group by job
     const jobsMap: { [key: string]: { job: any, applications: any[] } } = {}

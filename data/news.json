@@ -1,0 +1,43 @@
+[
+  {
+    "id": 1,
+    "title": "Featured Job Opportunity",
+    "content": "Join our growing team at TechCorp Solutions",
+    "priority": "HIGH",
+    "category": "Jobs",
+    "expiresAt": "2025-12-31T00:00:00.000Z",
+    "targetAudience": "ALL",
+    "displayPosition": "PAID_AD",
+    "imageUrl": "/default-company-logo.png",
+    "active": true,
+    "createdAt": "2024-01-15T10:00:00.000Z",
+    "updatedAt": "2024-01-15T10:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "title": "Green Energy Careers",
+    "content": "Build the future of sustainable energy with Green Energy Inc",
+    "priority": "MEDIUM",
+    "category": "Careers",
+    "expiresAt": "2025-12-31T00:00:00.000Z",
+    "targetAudience": "ALL",
+    "displayPosition": "PAID_AD",
+    "imageUrl": "/default-company-logo.png",
+    "active": true,
+    "createdAt": "2024-01-20T14:30:00.000Z",
+    "updatedAt": "2024-01-20T14:30:00.000Z"
+  },
+  {
+    "title": "hvj",
+    "content": "jjj",
+    "priority": "MEDIUM",
+    "category": "ads",
+    "expiresAt": null,
+    "targetAudience": "ALL",
+    "displayPosition": "PAID_AD",
+    "imageUrl": "/uploads/news/1769205327813-kapk8kps7es.webp",
+    "active": true,
+    "createdAt": "2026-01-23T21:55:31.761Z",
+    "id": "1769205331762"
+  }
+]

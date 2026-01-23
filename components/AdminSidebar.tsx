@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { FiBarChart2, FiUsers, FiBriefcase, FiLayers, FiDatabase, FiFileText } from 'react-icons/fi'
+import { FiBarChart2, FiUsers, FiBriefcase, FiLayers, FiDatabase, FiFileText, FiMail } from 'react-icons/fi'
 
 interface AdminSidebarProps {
   currentPath?: string

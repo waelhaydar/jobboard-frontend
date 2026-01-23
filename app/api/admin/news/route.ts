@@ -1,40 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '../../../../lib/prismaClient';
-import { NewsPosition } from '@prisma/client';
+import { newsStorage } from '../../../../lib/jsonStorage';
 import { authMiddleware } from '../../../../lib/authMiddleware';
 export const dynamic = 'force-dynamic'
-type ExtendedNewsPosition = (typeof NewsPosition)[keyof typeof NewsPosition] | 'PAID_AD'
-
-const supportsPaidAdPosition = (Object.values(NewsPosition) as string[]).includes('PAID_AD')
-
-class PaidAdUnsupportedError extends Error {
-  constructor() {
-    super('PAID_AD_UNSUPPORTED')
-    this.name = 'PaidAdUnsupportedError'
-  }
-}
-
-const parseDisplayPosition = (value: unknown): ExtendedNewsPosition => {
-  if (value === 'PAID_AD') {
-    if (supportsPaidAdPosition) {
-      return 'PAID_AD'
-    }
-    throw new PaidAdUnsupportedError()
-  }
-  if (typeof value === 'string' && Object.values(NewsPosition).includes(value as NewsPosition)) {
-    return value as NewsPosition
-  }
-  return NewsPosition.BANNER
-}
-
-const handleUnsupportedPaidAd = () =>
-  NextResponse.json(
-    {
-      message:
-        'Paid ads are not enabled yet. Run the latest Prisma migration to add the PAID_AD news position, then try again.',
-    },
-    { status: 400 },
-  )
 
 export async function POST(req: NextRequest) {
   try {
@@ -54,28 +21,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: 'Title and content are required' }, { status: 400 });
     }
 
-    let parsedPosition: ExtendedNewsPosition
-    try {
-      parsedPosition = parseDisplayPosition(displayPosition)
-    } catch (error) {
-      if (error instanceof PaidAdUnsupportedError) {
-        return handleUnsupportedPaidAd()
-      }
-      throw error
-    }
-
-    const newsItem = await prisma.newsItem.create({
-      data: {
-        title,
-        content,
-        priority: (priority as 'HIGH' | 'MEDIUM' | 'LOW') || 'MEDIUM',
-        category: category || null,
-        expiresAt: expiresAt ? new Date(expiresAt) : null,
-        targetAudience: (targetAudience as 'ALL' | 'CANDIDATES' | 'EMPLOYERS') || 'ALL',
-        displayPosition: parsedPosition as any,
-        imageUrl: imageUrl || null,
-        active,
-      },
+    const newsItem = await newsStorage.create({
+      title,
+      content,
+      priority: (priority as 'HIGH' | 'MEDIUM' | 'LOW') || 'MEDIUM',
+      category: category || null,
+      expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+      targetAudience: (targetAudience as 'ALL' | 'CANDIDATES' | 'EMPLOYERS') || 'ALL',
+      displayPosition: displayPosition || 'BANNER',
+      imageUrl: imageUrl || null,
+      active: active ?? true,
+      createdAt: new Date().toISOString(),
     });
 
     return NextResponse.json({ message: 'News item created successfully' });
@@ -96,10 +52,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const newsItems = await prisma.newsItem.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
-    return NextResponse.json(newsItems);
+    const newsItems = await newsStorage.findAll();
+    const sortedNews = newsItems.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return NextResponse.json(sortedNews);
   } catch (error) {
     console.error('Error fetching news items:', error);
     return NextResponse.json({ message: 'Internal Server Error' }, { status: 500 });
@@ -134,30 +89,25 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ message: 'ID, title, and content are required' }, { status: 400 });
     }
 
-    let parsedPosition: ExtendedNewsPosition
-    try {
-      parsedPosition = parseDisplayPosition(displayPosition)
-    } catch (error) {
-      if (error instanceof PaidAdUnsupportedError) {
-        return handleUnsupportedPaidAd()
-      }
-      throw error
+    const existingNews = await newsStorage.findById(id);
+    if (!existingNews) {
+      return NextResponse.json({ message: 'News item not found' }, { status: 404 });
     }
 
-    const updatedNewsItem = await prisma.newsItem.update({
-      where: { id: parseInt(id) },
-      data: {
-        title,
-        content,
-        priority: (priority as 'HIGH' | 'MEDIUM' | 'LOW') || 'MEDIUM',
-        category: category || null,
-        expiresAt: expiresAt ? new Date(expiresAt) : null,
-        targetAudience: (targetAudience as 'ALL' | 'CANDIDATES' | 'EMPLOYERS') || 'ALL',
-        displayPosition: parsedPosition as any,
-        imageUrl: imageUrl || null,
-        active,
-      },
-    });
+    const updatedNewsItem = {
+      ...existingNews,
+      title,
+      content,
+      priority: (priority as 'HIGH' | 'MEDIUM' | 'LOW') || 'MEDIUM',
+      category: category || null,
+      expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+      targetAudience: (targetAudience as 'ALL' | 'CANDIDATES' | 'EMPLOYERS') || 'ALL',
+      displayPosition: displayPosition || 'BANNER',
+      imageUrl: imageUrl || null,
+      active,
+    };
+    
+    await newsStorage.update(id, updatedNewsItem);
     return NextResponse.json({ message: 'News item updated successfully' });
   } catch (error) {
     console.error('Error updating news item:', error);
@@ -181,9 +131,11 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ message: 'ID is required' }, { status: 400 });
     }
 
-    await prisma.newsItem.delete({
-      where: { id: parseInt(id) },
-    });
+    const success = await newsStorage.delete(id);
+    if (!success) {
+      return NextResponse.json({ message: 'News item not found' }, { status: 404 });
+    }
+    
     return NextResponse.json({ message: 'News item deleted successfully' });
   } catch (error) {
     console.error('Error deleting news item:', error);

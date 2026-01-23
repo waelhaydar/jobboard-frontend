@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { applicationStorage, jobStorage, notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 export const dynamic = 'force-dynamic'
 export async function PATCH(req: Request) {
@@ -25,13 +25,7 @@ export async function PATCH(req: Request) {
     }
 
     // Verify the application belongs to the employer
-    const application = await prisma.application.findUnique({
-      where: { id: parseInt(applicationId) },
-      include: {
-        employer: true,
-        contract: true,
-      },
-    })
+    const application = await applicationStorage.findById(parseInt(applicationId))
 
     if (!application) {
       return NextResponse.json({ error: 'Application not found' }, { status: 404 })
@@ -41,34 +35,26 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    if (
-      newStatus === 'ACCEPTED' &&
-      application.contract &&
-      application.contract.candidateSignedAt
-    ) {
-      return NextResponse.json(
-        { error: 'Candidate already signed the agreement. Status cannot be changed to shortlisted.' },
-        { status: 400 },
-      )
+    const updatedApplication = {
+      ...application,
+      status: newStatus
     }
-
-    const updatedApplication = await prisma.application.update({
-      where: { id: parseInt(applicationId) },
-      data: { status: newStatus },
-      include: { job: true, candidate: true }
-    })
+    
+    await applicationStorage.update(parseInt(applicationId), updatedApplication)
 
     // Send notification to candidate if status is VIEWED
     if (newStatus === 'VIEWED' && updatedApplication.candidateId) {
-      await prisma.notification.create({
-        data: {
+      const job = await jobStorage.findById(updatedApplication.jobId)
+      if (job) {
+        await notificationStorage.create({
           title: 'Application Viewed',
-          body: `Your application for ${updatedApplication.job.title} has been viewed by the employer.`,
+          body: `Your application for ${job.title} has been viewed by the employer.`,
           candidateId: updatedApplication.candidateId,
           jobId: updatedApplication.jobId,
-          actionUrl: updatedApplication.job?.slug ? `/jobs/${updatedApplication.job.slug}` : undefined,
-        },
-      })
+          actionUrl: job?.slug ? `/jobs/${job.slug}` : undefined,
+          createdAt: new Date().toISOString(),
+        })
+      }
     }
 
     return NextResponse.json({ application: updatedApplication })

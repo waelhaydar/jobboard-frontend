@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
-import { prisma } from '../../../../lib/prismaClient'
+import { pendingCandidates } from '../../../../lib/authStorage'
 
 const SECRET = process.env.JWT_SECRET || 'devsecret'
 export const dynamic = 'force-dynamic'
@@ -15,16 +15,14 @@ export async function POST(req: Request) {
     }
 
     const normalizedEmail = String(email).toLowerCase().trim()
-    const pending = await prisma.pendingCandidate.findUnique({
-      where: { email: normalizedEmail },
-    })
+    const pending = pendingCandidates.get(normalizedEmail)
 
     if (!pending) {
       return NextResponse.json({ error: 'No pending verification found for this email' }, { status: 400 })
     }
 
     if (pending.verificationExpiresAt < new Date()) {
-      await prisma.pendingCandidate.delete({ where: { email: normalizedEmail } })
+      pendingCandidates.delete(normalizedEmail)
       return NextResponse.json({ error: 'Verification code expired. Please register again.' }, { status: 400 })
     }
 
@@ -34,14 +32,11 @@ export async function POST(req: Request) {
 
     const codeMatches = await bcrypt.compare(code.trim(), pending.verificationCodeHash)
     if (!codeMatches) {
-      await prisma.pendingCandidate.update({
-        where: { email: normalizedEmail },
-        data: { attempts: { increment: 1 } },
-      })
+      pending.attempts += 1
       return NextResponse.json({ error: 'Invalid verification code' }, { status: 400 })
     }
 
-    await prisma.pendingCandidate.delete({ where: { email: normalizedEmail } })
+    pendingCandidates.delete(normalizedEmail)
 
     const token = jwt.sign({ email: normalizedEmail, type: 'candidate_pending' }, SECRET, { expiresIn: '7d' })
     const res = NextResponse.json({

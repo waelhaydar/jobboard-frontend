@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server'
 import { Buffer } from 'buffer'
-import { prisma } from '../../../../lib/prismaClient'
+import { employerStorage, notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
-import { EmployerType } from '@prisma/client'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -56,11 +55,12 @@ export async function PUT(req: Request){
       string
     >
 
-    let nextType: EmployerType | undefined
+    let nextType: string | undefined
     if (typeof typeRaw === 'string' && typeRaw.trim()) {
       const normalized = typeRaw.trim().toUpperCase()
-      if (normalized in EmployerType) {
-        nextType = EmployerType[normalized as keyof typeof EmployerType]
+      const validTypes = ['STARTUP', 'SME', 'ENTERPRISE', 'GOVERNMENT', 'NGO']
+      if (validTypes.includes(normalized)) {
+        nextType = normalized
       } else {
         return NextResponse.json({ error: 'Invalid employer type' }, { status: 400 })
       }
@@ -86,32 +86,31 @@ export async function PUT(req: Request){
 
     const wasRejected = employerEntity.approvalStatus === 'rejected'
 
-    const updatedEmployer = await prisma.employer.update({
-      where: { id: employerEntity.id },
-      data: {
-        ...fields,
-        ...(imageUrl && { imageUrl }),
-        ...(nextType ? { type: nextType } : {}),
-        ...(wasRejected
-          ? {
-              approvalStatus: 'pending',
-              approved: false,
-              rejectionReason: null,
-              rejectedAt: null,
-            }
-          : {})
-      }
-    })
+    const updatedEmployer = {
+      ...employerEntity,
+      ...fields,
+      ...(imageUrl && { imageUrl }),
+      ...(nextType ? { type: nextType } : {}),
+      ...(wasRejected
+        ? {
+            approvalStatus: 'pending',
+            approved: false,
+            rejectionReason: null,
+            rejectedAt: null,
+          }
+        : {})
+    }
+    
+    await employerStorage.update(employerEntity.id, updatedEmployer)
 
     if (wasRejected) {
-      await prisma.notification.create({
-        data: {
-          title: 'Employer profile resubmitted',
-          body: `Employer "${updatedEmployer.companyName}" updated their profile for re-review.`,
-          admin: true,
-          employerId: updatedEmployer.id,
-          actionUrl: `/admin/employers/${updatedEmployer.id}`,
-        },
+      await notificationStorage.create({
+        title: 'Employer profile resubmitted',
+        body: `Employer "${updatedEmployer.companyName}" updated their profile for re-review.`,
+        admin: true,
+        employerId: updatedEmployer.id,
+        actionUrl: `/admin/employers/${updatedEmployer.id}`,
+        createdAt: new Date().toISOString(),
       })
     }
 

@@ -211,8 +211,12 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
               : data?.userType === 'employer_pending'
                 ? '/employer/profile?complete=true'
                 : null
+          const adminRedirect = data?.userType === 'admin' ? '/admin' : null
+          
           if (redirectPath) {
             setTimeout(() => router.push(redirectPath), 100)
+          } else if (adminRedirect) {
+            setTimeout(() => router.push(adminRedirect), 100)
           } else if (employerRedirect) {
             setTimeout(() => router.push(employerRedirect), 100)
           } else {

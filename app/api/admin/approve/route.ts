@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { employerStorage, notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 
 export const dynamic = 'force-dynamic'
@@ -16,29 +16,32 @@ export async function POST(req: Request) {
     const id = Number(form.get('id')?.toString())
     if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
 
-    const emp = await prisma.employer.update({
-      where: { id },
-      data: {
-        approved: true,
-        approvalStatus: 'approved',
-        rejectionReason: null,
-        rejectedAt: null,
-      },
-    })
+    const emp = await employerStorage.findById(id)
+    if (!emp) return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
 
-    await prisma.notification.create({
-      data: {
-        title: 'Account approved',
-        body: 'Congratulations! Your employer account is now approved.',
-        employerId: emp.id,
-        admin: false,
-        actionUrl: '/employer/profile',
-      },
+    const updatedEmp = {
+      ...emp,
+      approved: true,
+      approvalStatus: 'approved',
+      rejectionReason: null,
+      rejectedAt: null,
+    }
+    
+    await employerStorage.update(id, updatedEmp)
+
+    await notificationStorage.create({
+      title: 'Account approved',
+      body: 'Congratulations! Your employer account is now approved.',
+      employerId: emp.id,
+      admin: false,
+      actionUrl: '/employer/profile',
+      createdAt: new Date().toISOString(),
     })
+    
     return NextResponse.json({
       success: true,
       employerId: emp.id,
-      approvalStatus: emp.approvalStatus,
+      approvalStatus: updatedEmp.approvalStatus,
     })
   } catch (error) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })

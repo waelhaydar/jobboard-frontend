@@ -1,21 +1,17 @@
-import { prisma } from '../../../lib/prismaClient'
-import { getEntityFromToken } from '../../../lib/auth'
-import { cookies } from 'next/headers'
+import { candidateStorage } from '../../../lib/jsonStorage'
+import { getServerAuthContext } from '../../../lib/serverAuth'
 import { redirect } from 'next/navigation'
 import AdminSidebar from '../../../components/AdminSidebar'
 
 export const dynamic = 'force-dynamic'
 
 export default async function AdminCandidatesPage() {
-  const token = cookies().get('token')?.value
-  const entity = await getEntityFromToken(token)
+  const { entity } = await getServerAuthContext()
   if (!entity || entity.type !== 'admin') {
     redirect('/auth/login')
   }
 
-  const candidates = await prisma.candidate.findMany({
-    orderBy: { createdAt: 'desc' },
-  })
+  const candidates = await candidateStorage.findAll()
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40 lg:flex-row">

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { AuthResult } from '../../../../lib/types'
 
@@ -26,7 +26,10 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Invalid notification id' }, { status: 400 })
     }
 
-    await prisma.notification.delete({ where: { id: Math.trunc(id) } })
+    const success = await notificationStorage.delete(Math.trunc(id))
+    if (!success) {
+      return NextResponse.json({ error: 'Notification not found' }, { status: 404 })
+    }
 
     return NextResponse.json({ message: 'Notification deleted successfully' })
   } catch (error) {

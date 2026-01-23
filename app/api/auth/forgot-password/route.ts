@@ -1,19 +1,38 @@
 import { NextResponse } from 'next/server';
-import { prisma } from '../../../../lib/prismaClient';
+import { adminStorage, employerStorage, candidateStorage } from '../../../../lib/jsonStorage';
 import crypto from 'crypto';
 import Mailjet from 'node-mailjet';
+
+import { resetTokens } from '../../../../lib/authStorage'
 
 export async function POST(request: Request) {
   try {
     const { email } = await request.json();
 
-    const admin = await prisma.admin.findUnique({ where: { email } });
-    const employer = await prisma.employer.findUnique({ where: { email } });
-    const candidate = await prisma.candidate.findUnique({ where: { email } });
+    const admins = await adminStorage.findAll()
+    const employers = await employerStorage.findAll()
+    const candidates = await candidateStorage.findAll()
+
+    const admin = admins.find(a => a.email === email)
+    const employer = employers.find(e => e.email === email)
+    const candidate = candidates.find(c => c.email === email)
 
     let foundUser = admin || employer || candidate;
+    let userType: 'admin' | 'employer' | 'candidate' | null = null
+    let userId: number | null = null
 
-    if (!foundUser) {
+    if (admin) {
+      userType = 'admin'
+      userId = admin.id
+    } else if (employer) {
+      userType = 'employer'
+      userId = employer.id
+    } else if (candidate) {
+      userType = 'candidate'
+      userId = candidate.id
+    }
+
+    if (!foundUser || !userType || !userId) {
       // For security, always return a success message even if the email doesn't exist
       return NextResponse.json({ message: 'If an account with that email exists, a password reset link has been sent.' }, { status: 200 });
     }
@@ -21,23 +40,14 @@ export async function POST(request: Request) {
     const resetToken = crypto.randomBytes(32).toString('hex');
     const resetTokenExpiry = Date.now() + 3600000; // 1 hour from now
 
-    // Update the admin/employer/candidate with the reset token and expiry
-    if (admin) {
-      await prisma.admin.update({
-        where: { id: admin.id },
-        data: { resetToken, resetTokenExpiry: new Date(resetTokenExpiry) },
-      });
-    } else if (employer) {
-      await prisma.employer.update({
-        where: { id: employer.id },
-        data: { resetToken, resetTokenExpiry: new Date(resetTokenExpiry) },
-      });
-    } else if (candidate) {
-      await prisma.candidate.update({
-        where: { id: candidate.id },
-        data: { resetToken, resetTokenExpiry: new Date(resetTokenExpiry) },
-      });
-    }
+    // Store reset token in memory
+    resetTokens.set(resetToken, {
+      email,
+      token: resetToken,
+      expiry: resetTokenExpiry,
+      userType,
+      userId
+    })
 
     // Send email with reset link
     const resetUrl = `${process.env.NEXT_PUBLIC_BASE_URL}/auth/reset-password?token=${resetToken}`;
@@ -76,3 +86,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+
+

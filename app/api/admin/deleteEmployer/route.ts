@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { employerStorage, notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 export const dynamic = 'force-dynamic'
 export async function DELETE(req: Request) {
@@ -22,23 +22,22 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Invalid employer id' }, { status: 400 })
     }
 
-    // Get employer details before deletion for notification
-    const employer = await prisma.employer.findUnique({ where: { id } })
-
+    const employer = await employerStorage.findById(id)
     if (!employer) {
       return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
     }
 
-    await prisma.employer.delete({ where: { id } })
+    const success = await employerStorage.delete(id)
+    if (!success) {
+      return NextResponse.json({ error: 'Failed to delete employer' }, { status: 500 })
+    }
 
-    // Create notification for admins when an employer is deleted
-    await prisma.notification.create({
-      data: {
-        title: 'Employer Deleted',
-        body: `Employer "${employer.companyName}" was deleted by an administrator`,
-        admin: true,
-        actionUrl: '/admin/employers'
-      }
+    await notificationStorage.create({
+      title: 'Employer Deleted',
+      body: `Employer "${employer.companyName}" was deleted by an administrator`,
+      admin: true,
+      actionUrl: '/admin/employers',
+      createdAt: new Date().toISOString(),
     })
 
     return NextResponse.json({ message: 'Employer deleted successfully' })

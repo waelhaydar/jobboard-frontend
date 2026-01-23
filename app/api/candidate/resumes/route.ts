@@ -1,7 +1,6 @@
-// pages/api/resumes.js
 import { NextResponse } from 'next/server';
 import { authMiddleware } from '../../../../lib/authMiddleware';
-import { prisma } from '../../../../lib/prismaClient';
+import { candidateStorage } from '../../../../lib/jsonStorage';
 export const dynamic = 'force-dynamic'
 export async function GET(req) {
   try {
@@ -17,13 +16,7 @@ export async function GET(req) {
     const candidateId = authResult.user.id;
 
     // Get candidate's profile resume
-    const candidate = await prisma.candidate.findUnique({
-      where: { id: candidateId },
-      select: {
-        resumeUrl: true,
-        updatedAt: true
-      },
-    });
+    const candidate = await candidateStorage.findById(candidateId);
 
     const resumes = [];
 
@@ -34,7 +27,7 @@ export async function GET(req) {
 
       resumes.push({
         path: candidate.resumeUrl,
-        uploadedAt: candidate.updatedAt.toISOString(),
+        uploadedAt: candidate.updatedAt || candidate.createdAt,
         name: nameWithoutTimestamp,
         type: 'profile',
         isProfile: true

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '../../../../lib/prismaClient'
+import { jobStorage, notificationStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 
 export const dynamic = 'force-dynamic'
@@ -20,25 +20,23 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Missing job id' }, { status: 400 })
     }
 
-    const job = await prisma.job.findUnique({
-      where: { id },
-      include: { employer: true },
-    })
-
+    const job = await jobStorage.findById(id)
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 })
     }
 
-    await prisma.job.delete({ where: { id } })
+    const success = await jobStorage.delete(id)
+    if (!success) {
+      return NextResponse.json({ error: 'Failed to delete job' }, { status: 500 })
+    }
 
-    await prisma.notification.create({
-      data: {
-        title: 'Job Deleted',
-        body: `Your job "${job.title}" was deleted by an administrator`,
-        employerId: job.employerId,
-        admin: false,
-        actionUrl: '/employer',
-      },
+    await notificationStorage.create({
+      title: 'Job Deleted',
+      body: `Your job "${job.title}" was deleted by an administrator`,
+      employerId: job.employerId,
+      admin: false,
+      actionUrl: '/employer',
+      createdAt: new Date().toISOString(),
     })
 
     return NextResponse.json({ message: 'Job deleted successfully' })
