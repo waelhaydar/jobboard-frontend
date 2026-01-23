@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react'
-// import { ApplicationStatus } from '@prisma/client'
 type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected' | 'ACCEPTED' | 'HIRED' | 'REJECTED' | 'PENDING' | 'VIEWED'
 import { Calendar, Download, MapPin, Building, CheckCircle, Clock, XCircle, AlertCircle, ShieldCheck, FileText } from 'lucide-react'
 import { toast } from 'sonner'

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Briefcase, MapPin } from 'lucide-react'
 import type { InterviewRecord } from '@/types/interview'
-// import type { ApplicationStatus } from '@prisma/client'
 type ApplicationStatus = 'pending' | 'reviewed' | 'accepted' | 'rejected'
 
 interface Job {

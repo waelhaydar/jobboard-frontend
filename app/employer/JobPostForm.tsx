@@ -13,7 +13,6 @@ import {
   AlertCircle,
   Info
 } from 'lucide-react'
-// import type { EmployerType } from '@prisma/client'
 type EmployerType = 'startup' | 'company' | 'agency' | 'AGENCY'
 
 interface Job {
