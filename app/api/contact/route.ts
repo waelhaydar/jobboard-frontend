@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 
     // Try to send email (don't fail if this fails)
     try {
-      const transporter = nodemailer.createTransporter({
+      const transporter = nodemailer.createTransport({
         host: process.env.SMTP_HOST,
         port: parseInt(process.env.SMTP_PORT || '587'),
         secure: process.env.SMTP_PORT === '465',
