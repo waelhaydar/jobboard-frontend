@@ -6,5 +6,21 @@
     "subject": "hi",
     "message": "i need to ask about",
     "timestamp": "2026-01-23T13:55:50.445Z"
+  },
+  {
+    "id": "1769211169388",
+    "name": "dude",
+    "email": "wael.leb@gmail.com",
+    "subject": "hi",
+    "message": "Started reading the Next.js docs, and I was sure it somehow naturally works with some other backend language (I thought maybe JS and Node.js), but then realized it's still a frontend framework with backend rendering - unless I miss something. I just thought it's a full stack framework in the style of Laravel where it's based on a specific language.\n\nI currently work with PHP+Laravel so was thinking to simply use Laravel as the API for Next.js.\n\nJust curious, what you guys use for backend with Next.js, and is there a recommended one for it (For new projects of course)?",
+    "timestamp": "2026-01-23T23:32:49.388Z"
+  },
+  {
+    "id": "1769211316356",
+    "name": "uu",
+    "email": "wael.leb@gmail.com",
+    "subject": "hi",
+    "message": "Message sent successfully!",
+    "timestamp": "2026-01-23T23:35:16.356Z"
   }
 ]
