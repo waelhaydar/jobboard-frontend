@@ -1,4 +1,4 @@
-import type { ApplicationStatus } from '@prisma/client'
+import type { ApplicationStatus } from '@/lib/types'
 import type { InterviewRecord } from '@/types/interview'
 
 export interface DashboardJob {
