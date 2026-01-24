@@ -4,16 +4,17 @@ import Header from '../components/Header'
 import ClientWrapper from '../components/ClientWrapper'
 import { PreloaderProvider } from '../components/PreloaderContext'
 import { ApplicationFormProvider } from '../components/ApplicationFormContext'
+
 import GlobalPreloader from '../components/GlobalPreloader'
+import ImagePreloader from '../components/ImagePreloader'
 import Preloader from '../components/Preloader'
 import nextDynamic from 'next/dynamic'
 import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
 import { getServerAuthContext } from '../lib/serverAuth'
 import { getEmployer } from '../lib/employer'
-import MainContent from '../components/MainContent'
 
-export const dynamic = 'force-dynamic'
+import MainContent from '../components/MainContent'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://phoenixhired.com'
 const socialImagePath = '/opengraph-image'
@@ -131,6 +132,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
             {/* Global Components */}
             <GlobalPreloader />
+            <ImagePreloader />
 
             {/* Client-side Handler */}
             <Suspense fallback={null}>
