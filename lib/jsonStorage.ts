@@ -1,26 +1,110 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 
+// GitHub storage configuration
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+const GITHUB_REPO = process.env.GITHUB_REPO; // format: "username/repo-name"
+const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
+
 // Generic JSON storage utility
 export class JsonStorage<T extends { id: string | number }> {
   private filePath: string;
+  private filename: string;
+  private useGitHub: boolean;
 
   constructor(filename: string) {
     this.filePath = path.join(process.cwd(), 'data', filename);
+    this.filename = filename;
+    this.useGitHub = !!(GITHUB_TOKEN && GITHUB_REPO && process.env.NODE_ENV === 'production');
   }
 
   async readData(): Promise<T[]> {
+    if (this.useGitHub) {
+      try {
+        const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/data/${this.filename}`;
+        const response = await fetch(url, {
+          headers: {
+            'Authorization': `token ${GITHUB_TOKEN}`,
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+        
+        if (!response.ok) return [];
+        
+        const data = await response.json();
+        const content = Buffer.from(data.content, 'base64').toString('utf8');
+        return JSON.parse(content);
+      } catch {
+        return [];
+      }
+    }
+
     try {
       const fileContents = await fs.readFile(this.filePath, 'utf8');
       return JSON.parse(fileContents);
-    } catch (error) {
-      // File doesn't exist or is empty, return empty array
+    } catch {
       return [];
     }
   }
 
   async writeData(data: T[]): Promise<void> {
-    await fs.writeFile(this.filePath, JSON.stringify(data, null, 2));
+    if (this.useGitHub) {
+      try {
+        const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/data/${this.filename}`;
+        
+        // Get current file SHA
+        let sha = '';
+        try {
+          const getResponse = await fetch(url, {
+            headers: {
+              'Authorization': `token ${GITHUB_TOKEN}`,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+          if (getResponse.ok) {
+            const fileData = await getResponse.json();
+            sha = fileData.sha;
+          }
+        } catch {}
+
+        // Update file
+        await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `token ${GITHUB_TOKEN}`,
+            'Accept': 'application/vnd.github.v3+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Update ${this.filename}`,
+            content: Buffer.from(JSON.stringify(data, null, 2)).toString('base64'),
+            branch: GITHUB_BRANCH,
+            ...(sha && { sha })
+          })
+        });
+      } catch (error) {
+        console.error('GitHub write failed:', error);
+      }
+      return;
+    }
+
+    try {
+      const jsonData = JSON.stringify(data, null, 2);
+      await fs.writeFile(this.filePath, jsonData, { 
+        mode: 0o666,
+        flag: 'w'
+      });
+    } catch (error: any) {
+      if (error.code === 'ENOENT') {
+        await fs.mkdir(path.dirname(this.filePath), { recursive: true, mode: 0o755 });
+        await fs.writeFile(this.filePath, JSON.stringify(data, null, 2), { 
+          mode: 0o666,
+          flag: 'w'
+        });
+      } else {
+        throw error;
+      }
+    }
   }
 
   async findAll(): Promise<T[]> {
