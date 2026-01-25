@@ -224,11 +224,24 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
     }
 
     // Check if candidate has already applied for this job
-    const existingApplication = jobApplications.find(app => 
-      app.candidateId === (authResult as any).user.id
-    )
+    const candidateId = (authResult as any).user.id
+    console.log('Checking for existing application:', {
+      candidateId,
+      jobId,
+      totalApplicationsForJob: jobApplications.length
+    })
+    
+    const existingApplication = jobApplications.find(app => {
+      console.log('Comparing application:', {
+        appCandidateId: app.candidateId,
+        currentCandidateId: candidateId,
+        match: app.candidateId == candidateId // Use == for loose comparison
+      })
+      return app.candidateId == candidateId // Use == to handle string/number differences
+    })
 
     if (existingApplication) {
+      console.log('Found existing application:', existingApplication.id)
       return NextResponse.json(
         { error: 'You have already applied for this job.' },
         { status: 400 }

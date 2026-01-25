@@ -15,7 +15,15 @@ export async function GET(
       )
     }
 
-    const job = await jobStorage.findById(jobId)
+    // Try to find job by ID first, then by slug
+    let job = await jobStorage.findById(jobId)
+    
+    if (!job) {
+      // If not found by ID, try to find by slug
+      const allJobs = await jobStorage.findAll()
+      job = allJobs.find(j => j.slug === jobId)
+    }
+    
     if (!job) {
       return NextResponse.json(
         { error: 'Job not found' },

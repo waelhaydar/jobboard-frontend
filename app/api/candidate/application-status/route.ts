@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
 
     const applications = await applicationStorage.findAll()
     const application = applications.find(app => 
-      app.candidateId === auth.user.id && app.jobId === jobId
+      app.candidateId == auth.user.id && app.jobId == jobId // Use == for loose comparison
     )
 
     if (application) {

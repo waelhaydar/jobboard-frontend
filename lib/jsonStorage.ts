@@ -50,6 +50,7 @@ export class JsonStorage<T extends { id: string | number }> {
   async writeData(data: T[]): Promise<void> {
     if (this.useGitHub) {
       try {
+        console.log(`Writing to GitHub: ${this.filename}`);
         const url = `https://api.github.com/repos/${GITHUB_REPO}/contents/data/${this.filename}`;
         
         // Get current file SHA
@@ -64,11 +65,14 @@ export class JsonStorage<T extends { id: string | number }> {
           if (getResponse.ok) {
             const fileData = await getResponse.json();
             sha = fileData.sha;
+            console.log(`Got SHA for ${this.filename}:`, sha);
           }
-        } catch {}
+        } catch (shaError) {
+          console.log(`No existing file for ${this.filename}, creating new`);
+        }
 
         // Update file
-        await fetch(url, {
+        const updateResponse = await fetch(url, {
           method: 'PUT',
           headers: {
             'Authorization': `token ${GITHUB_TOKEN}`,
@@ -82,8 +86,17 @@ export class JsonStorage<T extends { id: string | number }> {
             ...(sha && { sha })
           })
         });
+        
+        if (!updateResponse.ok) {
+          const errorText = await updateResponse.text();
+          console.error(`GitHub write failed for ${this.filename}:`, updateResponse.status, errorText);
+          throw new Error(`GitHub API error: ${updateResponse.status}`);
+        }
+        
+        console.log(`Successfully wrote to GitHub: ${this.filename}`);
       } catch (error) {
-        console.error('GitHub write failed:', error);
+        console.error(`GitHub write failed for ${this.filename}:`, error);
+        throw error; // Re-throw to let the caller know it failed
       }
       return;
     }

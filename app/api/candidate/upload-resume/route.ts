@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { authMiddleware } from '../../../../lib/authMiddleware';
 import { candidateStorage } from '../../../../lib/jsonStorage';
-import fs from 'fs/promises';
-import path from 'path';
 export const dynamic = 'force-dynamic'
+
 export async function POST(req) {
   try {
     // Authentication check
@@ -49,26 +48,30 @@ export async function POST(req) {
       }, { status: 400 });
     }
 
-    // Create uploads directory if it doesn't exist
-    const uploadDir = path.join(process.cwd(), 'public/uploads');
-    await fs.mkdir(uploadDir, { recursive: true });
-    
-    // Generate unique filename
-    const filename = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
-    const filePath = path.join(uploadDir, filename);
-
-    // Save file
+    // Convert file to base64 for storage
     const arrayBuffer = await file.arrayBuffer();
-    await fs.writeFile(filePath, new Uint8Array(arrayBuffer));
+    const base64Data = Buffer.from(arrayBuffer).toString('base64');
+    const filename = `${Date.now()}-${file.name.replace(/\s+/g, '-')}`;
+    
+    // Create resume data object
+    const resumeData = {
+      filename,
+      originalName: file.name,
+      mimeType: file.type,
+      size: file.size,
+      base64Data,
+      uploadedAt: new Date().toISOString()
+    };
 
-    const resumePath = `/uploads/${filename}`;
+    const resumePath = `data:${file.type};base64,${base64Data}`;
 
-    // Save resume path to candidate profile
+    // Save resume to candidate profile
     const candidate = await candidateStorage.findById(candidateId);
     if (candidate) {
       const updatedCandidate = {
         ...candidate,
         resumeUrl: resumePath,
+        resumeData,
         updatedAt: new Date().toISOString()
       };
       await candidateStorage.update(candidateId, updatedCandidate);

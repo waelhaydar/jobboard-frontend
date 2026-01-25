@@ -34,20 +34,20 @@ export async function authMiddleware(req: NextRequest | Request) {
 
   try {
     if (data.type === 'admin') {
-      entity = await adminStorage.findById(Number(data.id));
+      entity = await adminStorage.findById(data.id);
       if (!entity) throw new Error('Admin not found');
       type = 'admin';
     } else if (data.type === 'candidate') {
-      entity = await candidateStorage.findById(Number(data.id));
+      entity = await candidateStorage.findById(data.id);
       if (!entity) throw new Error('Candidate not found');
       type = 'candidate';
     } else if (data.type === 'candidate_pending') {
       type = 'candidate_pending';
     } else if (data.type === 'employer') {
-      entity = await employerStorage.findById(Number(data.id));
+      entity = await employerStorage.findById(data.id);
       if (!entity) throw new Error('Employer not found');
     } else if (data.type === 'employer_pending') {
-      entity = await employerStorage.findById(Number(data.id));
+      entity = await employerStorage.findById(data.id);
       if (!entity) throw new Error('Employer not found');
       type = 'employer_pending';
     }

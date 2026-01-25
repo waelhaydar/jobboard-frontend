@@ -31,9 +31,9 @@ export async function GET(req: Request) {
     if (candidate) {
       const allApplications = await applicationStorage.findAll()
       const allJobs = await jobStorage.findAll()
-      const candidateApplications = allApplications.filter(app => app.candidateId === candidate.id)
+      const candidateApplications = allApplications.filter(app => app.candidateId == candidate.id) // Use == for loose comparison
         .map(app => {
-          const job = allJobs.find(j => j.id === app.jobId)
+          const job = allJobs.find(j => j.id == app.jobId) // Use == for loose comparison
           return { ...app, job }
         })
       candidate.applications = candidateApplications

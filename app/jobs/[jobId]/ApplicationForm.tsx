@@ -196,13 +196,18 @@ const useApplicationStatus = (jobId: string) => {
 
     setLoading(true)
     try {
+      console.log('Fetching application status for jobId:', jobId)
       const res = await fetch(`/api/candidate/application-status?jobId=${jobId}`)
+      console.log('Application status response:', res.status)
       if (res.ok) {
         const data = await res.json()
+        console.log('Application status data:', data)
         if (data.hasApplied) {
           setHasApplied(true)
           setApplicationDate(data.applicationDate)
         }
+      } else {
+        console.error('Application status request failed:', res.status)
       }
     } catch (err) {
       console.error('Error fetching application status:', err)
@@ -732,7 +737,15 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       
     } catch (err) {
       console.error('Application submission error:', err)
-      setError(err instanceof Error ? err.message : 'Network error: Please check your connection and try again.')
+      const errorMessage = err instanceof Error ? err.message : 'Network error: Please check your connection and try again.'
+      
+      // If the error is about already applying, set hasApplied to true
+      if (errorMessage.includes('already applied')) {
+        setHasApplied(true)
+        setApplicationDate(new Date().toISOString())
+      }
+      
+      setError(errorMessage)
     } finally {
       setLoading(false)
       setIsSubmitting(false)
@@ -788,7 +801,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
         </div>
         
         <div className="card-content">
-          {hasApplied ? (
+          {hasApplied || (error && error.includes('already applied')) ? (
             <AlreadyAppliedMessage applicationDate={applicationDate} />
           ) : (
             <form onSubmit={handleSubmit} encType="multipart/form-data" className="space-y-6">
@@ -821,57 +834,62 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
                 </div>
               )}
 
-              {/* reCAPTCHA Note */}
-              <p className="text-xs text-muted-foreground text-center">
-                This site is protected by reCAPTCHA and the Google{' '}
-                <a
-                  href="https://policies.google.com/privacy"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline"
-                >
-                  Privacy Policy
-                </a>{' '}
-                and{' '}
-                <a
-                  href="https://policies.google.com/terms"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline"
-                >
-                  Terms of Service
-                </a>{' '}
-                apply.
-              </p>
+              {/* Hide form if already applied */}
+              {!error?.includes('already applied') && (
+                <>
+                  {/* reCAPTCHA Note */}
+                  <p className="text-xs text-muted-foreground text-center">
+                    This site is protected by reCAPTCHA and the Google{' '}
+                    <a
+                      href="https://policies.google.com/privacy"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      Privacy Policy
+                    </a>{' '}
+                    and{' '}
+                    <a
+                      href="https://policies.google.com/terms"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      Terms of Service
+                    </a>{' '}
+                    apply.
+                  </p>
 
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isSubmitting || (!uploadedResumePath && !selectedResumePath)}
-                className="btn btn-primary btn-lg w-full disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-              >
-                {isSubmitting ? (
-                  <span className="flex items-center space-x-2">
-                    <div className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
-                    <span>Submitting Application...</span>
-                  </span>
-                ) : (
-                  'Submit Application'
-                )}
-              </button>
+                  {/* Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || (!uploadedResumePath && !selectedResumePath)}
+                    className="btn btn-primary btn-lg w-full disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                  >
+                    {isSubmitting ? (
+                      <span className="flex items-center space-x-2">
+                        <div className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
+                        <span>Submitting Application...</span>
+                      </span>
+                    ) : (
+                      'Submit Application'
+                    )}
+                  </button>
 
-              {/* Footer Note */}
-              <p className="text-xs text-muted-foreground text-center">
-                By submitting this application, you agree to our{' '}
-                <a href="/privacy-policy" className="underline" target="_blank" rel="noreferrer">
-                  Privacy Policy
-                </a>{' '}
-                and{' '}
-                <a href="/terms" className="underline" target="_blank" rel="noreferrer">
-                  Terms of Service
-                </a>
-                .
-              </p>
+                  {/* Footer Note */}
+                  <p className="text-xs text-muted-foreground text-center">
+                    By submitting this application, you agree to our{' '}
+                    <a href="/privacy-policy" className="underline" target="_blank" rel="noreferrer">
+                      Privacy Policy
+                    </a>{' '}
+                    and{' '}
+                    <a href="/terms" className="underline" target="_blank" rel="noreferrer">
+                      Terms of Service
+                    </a>
+                    .
+                  </p>
+                </>
+              )}
             </form>
           )}
         </div>

@@ -135,7 +135,7 @@ export async function POST(req) {
     // Check for existing application
     const allApplications = await applicationStorage.findAll();
     const existingApplication = allApplications.find(app => 
-      app.candidateId === userId && app.jobId === jobId
+      app.candidateId == userId && app.jobId == jobId // Use == for loose comparison
     );
     
     if (existingApplication) {
