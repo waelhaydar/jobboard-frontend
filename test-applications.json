@@ -1,0 +1,16 @@
+[
+  {
+    "id": "test-app-1",
+    "jobId": "data-scientist-greenenergy",
+    "employerId": 1,
+    "candidateId": "1769298407059",
+    "resumePath": "/test-resume.pdf",
+    "status": "PENDING",
+    "score": 85,
+    "extractedText": "Test application",
+    "extractedName": "Wael Haydar",
+    "extractedEmail": "wael.leb@live.com",
+    "extractedPhone": "+961 3 875 220",
+    "createdAt": "2026-01-25T12:00:00.000Z"
+  }
+]

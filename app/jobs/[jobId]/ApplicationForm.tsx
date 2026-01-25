@@ -738,13 +738,6 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
     } catch (err) {
       console.error('Application submission error:', err)
       const errorMessage = err instanceof Error ? err.message : 'Network error: Please check your connection and try again.'
-      
-      // If the error is about already applying, set hasApplied to true
-      if (errorMessage.includes('already applied')) {
-        setHasApplied(true)
-        setApplicationDate(new Date().toISOString())
-      }
-      
       setError(errorMessage)
     } finally {
       setLoading(false)
