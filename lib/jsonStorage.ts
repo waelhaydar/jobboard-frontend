@@ -15,7 +15,7 @@ export class JsonStorage<T extends { id: string | number }> {
   constructor(filename: string) {
     this.filePath = path.join(process.cwd(), 'data', filename);
     this.filename = filename;
-    this.useGitHub = !!(GITHUB_TOKEN && GITHUB_REPO && process.env.NODE_ENV === 'production');
+    this.useGitHub = !!(GITHUB_TOKEN && GITHUB_REPO);
   }
 
   async readData(): Promise<T[]> {

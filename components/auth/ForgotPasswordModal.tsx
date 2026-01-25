@@ -38,10 +38,7 @@ export default function ForgotPasswordModal({ isOpen, onClose }: ForgotPasswordM
           type: 'success',
           message: data.message || 'We sent you a password reset link. Check your inbox.',
         })
-        // Close modal after successful submission with animation
-        setTimeout(() => {
-          handleClose()
-        }, 2000)
+        // Keep modal open so user can see the success message
       } else {
         setStatus({
           type: 'error',

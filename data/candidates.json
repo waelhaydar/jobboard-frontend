@@ -2,11 +2,23 @@
   {
     "id": 1,
     "email": "john.doe@email.com",
-    "password": "$2b$10$hashedpassword3",
+    "password": "password123",
     "name": "John Doe",
     "address": "789 Main St, New York, NY",
     "mobileNumber": "+1-555-0789",
     "createdAt": "2024-01-10T08:00:00.000Z",
     "updatedAt": "2024-01-10T08:00:00.000Z"
+  },
+  {
+"email": "wael.leb@live.com",
+    "password": "mypassword123",
+    "name": "Wael Haydar",
+    "dob": "1988-03-25T00:00:00.000Z",
+    "address": "Choueifat, Lebanon",
+    "lastJobPosition": "purchasing manager",
+    "lastJobLocation": "Beirut, Lebanon",
+    "mobileNumber": "+961 3 875 220",
+    "createdAt": "2026-01-24T23:46:46.916Z",
+    "id": "1769298407059"
   }
 ]

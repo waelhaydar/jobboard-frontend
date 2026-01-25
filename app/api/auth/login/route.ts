@@ -2,6 +2,7 @@ import { headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { adminStorage, candidateStorage, employerStorage } from '../../../../lib/jsonStorage'
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
 import { verifyRecaptchaToken } from '../../../../lib/recaptcha'
 export const dynamic = 'force-dynamic'
 const SECRET = process.env.JWT_SECRET || 'devsecret'
@@ -28,7 +29,11 @@ export async function POST(req: Request){
   const admins = await adminStorage.findAll()
   const admin = admins.find(a => a.email === normalizedEmail)
   if(admin){
-    if(password === admin.password){
+    const isValidPassword = admin.password.startsWith('$2a$') || admin.password.startsWith('$2b$') 
+      ? await bcrypt.compare(password, admin.password)
+      : password === admin.password
+    
+    if(isValidPassword){
       const token = jwt.sign({ id: admin.id, type: 'admin' }, SECRET, { expiresIn: '7d' })
       const res = NextResponse.json({ success: true, userType: 'admin' })
       res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60*60*24*7 })
@@ -41,7 +46,11 @@ export async function POST(req: Request){
   const candidates = await candidateStorage.findAll()
   const candidate = candidates.find(c => c.email === normalizedEmail)
   if(candidate){
-    if(password === candidate.password){
+    const isValidPassword = candidate.password.startsWith('$2a$') || candidate.password.startsWith('$2b$') 
+      ? await bcrypt.compare(password, candidate.password)
+      : password === candidate.password
+    
+    if(isValidPassword){
       const token = jwt.sign({ id: candidate.id, type: 'candidate' }, SECRET, { expiresIn: '7d' })
       const res = NextResponse.json({ success: true, userType: 'candidate' })
       res.cookies.set('token', token, { httpOnly: true, path: '/', maxAge: 60*60*24*7 })
@@ -54,7 +63,11 @@ export async function POST(req: Request){
   const employers = await employerStorage.findAll()
   const emp = employers.find(e => e.email === normalizedEmail)
   if(emp){
-    if(password === emp.password){
+    const isValidPassword = emp.password.startsWith('$2a$') || emp.password.startsWith('$2b$') 
+      ? await bcrypt.compare(password, emp.password)
+      : password === emp.password
+    
+    if(isValidPassword){
       if (!emp.approved) {
         const pendingToken = jwt.sign({ id: emp.id, type: 'employer_pending' }, SECRET, { expiresIn: '7d' })
         const pendingRes = NextResponse.json({
