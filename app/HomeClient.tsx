@@ -137,16 +137,19 @@ export default function HomeClient({
       )}
 
       <div className="relative bg-background">
-        <StatsSection
-          totalJobs={totalJobs}
-          totalEmployers={totalEmployers}
-          totalCandidates={totalCandidates}
-          prefersReducedMotion={prefersReducedMotion}
-          motionProps={statsMotionProps}
-          itemVariants={itemVariants}
-        />
+     <StatsSection
+  totalJobs={totalJobs}
+  totalEmployers={totalEmployers}
+  totalCandidates={totalCandidates}
+  prefersReducedMotion={prefersReducedMotion}
+  motionProps={sectionMotionProps}
+  gridVariants={gridVariants}
+  itemVariants={itemVariants}
+/>
 
-        <NewsSection audience={newsAudience} motionProps={sectionMotionProps} />
+
+
+        <NewsSection audience={newsAudience} />
 
         <LatestJobsSection
           jobs={jobs}

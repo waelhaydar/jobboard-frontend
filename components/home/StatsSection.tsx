@@ -10,6 +10,7 @@ interface StatsSectionProps {
   totalCandidates: number
   prefersReducedMotion: boolean
   motionProps: Record<string, unknown>
+  gridVariants: Variants
   itemVariants: Variants
 }
 
@@ -37,16 +38,53 @@ const StatCard = ({
   return (
     <motion.div
       variants={prefersReducedMotion ? undefined : itemVariants}
-      className="bg-card/80 border border-border rounded-2xl p-8 text-center transition-transform duration-500"
-      animate={prefersReducedMotion ? undefined : { y: 0, opacity: 1 }}
-      initial={prefersReducedMotion ? undefined : { y: 12, opacity: 0 }}
-      whileHover={prefersReducedMotion ? undefined : { y: -6 }}
+      {...(!prefersReducedMotion && {
+        whileHover: {
+          y: -8,
+          scale: 1.02,
+        },
+        whileTap: {
+          scale: 0.98,
+        },
+      })}
+      transition={{
+        type: 'spring',
+        stiffness: 320,
+        damping: 24,
+      }}
+      className="
+        bg-card/80
+        border border-border
+        rounded-2xl
+        p-8
+        text-center
+      "
     >
-      <div className={`w-16 h-16 ${colorClasses[color]} rounded-2xl flex items-center justify-center mx-auto mb-4`}>
-        <Icon className="w-8 h-8" />
+      <div
+        className={`
+          w-16 h-16
+          ${colorClasses[color]}
+          rounded-2xl
+          flex
+          items-center
+          justify-center
+          mx-auto
+          mb-4
+        `}
+      >
+        <Icon
+          className="w-8 h-8"
+          aria-hidden="true"
+        />
       </div>
-      <h3 className="text-4xl font-bold mb-2 text-foreground">{value.toLocaleString()}+</h3>
-      <p className="text-lg font-medium text-muted-foreground">{label}</p>
+
+      <h3 className="text-4xl font-bold mb-2 text-foreground">
+        {value.toLocaleString()}+
+      </h3>
+
+      <p className="text-lg font-medium text-muted-foreground">
+        {label}
+      </p>
     </motion.div>
   )
 }
@@ -57,28 +95,40 @@ export function StatsSection({
   totalCandidates,
   prefersReducedMotion,
   motionProps,
+  gridVariants,
   itemVariants,
 }: StatsSectionProps) {
   const stats = [
-    { label: 'Active Jobs', value: totalJobs, icon: Briefcase, color: 'primary' as const },
-    { label: 'PhoenixVerified™ Employers', value: totalEmployers, icon: Building2, color: 'secondary' as const },
-    { label: 'Active Candidates', value: totalCandidates, icon: Users, color: 'accent' as const },
+    {
+      label: 'Active Jobs',
+      value: totalJobs,
+      icon: Briefcase,
+      color: 'primary' as const,
+    },
+    {
+      label: 'PhoenixVerified™ Employers',
+      value: totalEmployers,
+      icon: Building2,
+      color: 'secondary' as const,
+    },
+    {
+      label: 'Active Candidates',
+      value: totalCandidates,
+      icon: Users,
+      color: 'accent' as const,
+    },
   ]
-
-  // Remove opacity from container variants so bg doesn't fade
-  const modifiedMotionProps = { ...motionProps }
-  if (modifiedMotionProps.variants) {
-    modifiedMotionProps.variants = {
-      ...modifiedMotionProps.variants,
-      hidden: { ...modifiedMotionProps.variants.hidden, opacity: 1 },
-      visible: { ...modifiedMotionProps.variants.visible, opacity: 1 }
-    }
-  }
 
   return (
     <section className="relative z-0 py-8 bg-secondary-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-8" {...modifiedMotionProps}>
+      <motion.div
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+        {...motionProps}
+      >
+        <motion.div
+          className="grid grid-cols-1 md:grid-cols-3 gap-8"
+          variants={prefersReducedMotion ? undefined : gridVariants}
+        >
           {stats.map((stat) => (
             <StatCard
               key={stat.label}
@@ -91,7 +141,7 @@ export function StatsSection({
             />
           ))}
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   )
 }
