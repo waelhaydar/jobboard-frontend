@@ -65,10 +65,20 @@ export function StatsSection({
     { label: 'Active Candidates', value: totalCandidates, icon: Users, color: 'accent' as const },
   ]
 
+  // Remove opacity from container variants so bg doesn't fade
+  const modifiedMotionProps = { ...motionProps }
+  if (modifiedMotionProps.variants) {
+    modifiedMotionProps.variants = {
+      ...modifiedMotionProps.variants,
+      hidden: { ...modifiedMotionProps.variants.hidden, opacity: 1 },
+      visible: { ...modifiedMotionProps.variants.visible, opacity: 1 }
+    }
+  }
+
   return (
     <section className="relative z-0 py-8 bg-secondary-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-8" {...motionProps}>
+        <motion.div className="grid grid-cols-1 md:grid-cols-3 gap-8" {...modifiedMotionProps}>
           {stats.map((stat) => (
             <StatCard
               key={stat.label}
