@@ -1,10 +1,8 @@
+import { JsonStorage } from './jsonStorage'
+
 // Shared storage for auth-related temporary data
-export const pendingCandidates = new Map<string, {
-  email: string
-  verificationCodeHash: string
-  verificationExpiresAt: Date
-  attempts: number
-}>()
+export const pendingCandidates = new JsonStorage<any>('pendingCandidates.json')
+export const pendingEmployers = new JsonStorage<any>('pendingEmployers.json')
 
 export const resetTokens = new Map<string, {
   email: string

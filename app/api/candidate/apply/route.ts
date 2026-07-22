@@ -67,16 +67,23 @@ function calculateScore(extractedSkills: string[], jobTitle: string, jobDescript
   return score
 }
 
-export async function POST(req: NextRequest) { // Change Request to NextRequest{
+export async function POST(req: NextRequest) {
   console.log('POST request received for /api/candidate/apply');
   
   try {
+    console.log('Step 1: Starting auth middleware');
     const authResult = await authMiddleware(req)
-    if ('status' in authResult) return authResult
+    if ('status' in authResult) {
+      console.log('Auth failed:', authResult);
+      return authResult;
+    }
     if ((authResult as any).type !== 'candidate') {
+      console.log('User type not candidate:', (authResult as any).type);
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
+    console.log('Step 2: Auth successful, user ID:', (authResult as any).user.id);
 
+    console.log('Step 3: Parsing form data');
     const form = await req.formData()
     const jobId = form.get('jobId')?.toString() || ''
     const employerId = Number(form.get('employerId')?.toString() || '0')
@@ -179,7 +186,7 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       return NextResponse.json({ error: 'Resume path could not be determined.' }, { status: 500 })
     }
 
-    console.log('Looking for job with ID:', jobId)
+    console.log('Step 4: Looking for job with ID:', jobId)
     const job = await jobStorage.findById(jobId)
 
     if (!job) {
@@ -191,10 +198,12 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       return NextResponse.json({ error: 'This job is not accepting new applications.' }, { status: 400 })
     }
 
-    // Get application count for this job
+    console.log('Step 5: Getting applications for job');
     const allApplications = await applicationStorage.findAll()
+    console.log('Total applications found:', allApplications.length);
     const jobApplications = allApplications.filter(app => app.jobId === jobId)
     const applicationCount = jobApplications.length
+    console.log('Applications for this job:', applicationCount);
 
     // Check job status and applicant limit
     if (job.status === 'CLOSED') {
@@ -259,7 +268,8 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       score
     })
 
-    const app = await applicationStorage.create({
+    console.log('Step 6: Creating application');
+    const applicationData = {
       jobId,
       employerId,
       resumePath: resumePath,
@@ -272,14 +282,17 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       candidateId: (authResult as any).user.id,
       status: 'PENDING',
       createdAt: new Date().toISOString(),
-    })
+    };
+    console.log('Application data to create:', applicationData);
+    const app = await applicationStorage.create(applicationData)
 
-    // Increment applicationsCount after successful application
+    console.log('Step 7: Updating job application count');
     const updatedJob = { ...job, applicationsCount: (job.applicationsCount || 0) + 1 }
     await jobStorage.update(jobId, updatedJob)
 
     console.log('Application created with ID:', app.id)
 
+    console.log('Step 8: Creating notifications');
     await notificationStorage.create({
       title: 'New application',
       body: `New application for job ${job.title}`,
@@ -305,9 +318,11 @@ export async function POST(req: NextRequest) { // Change Request to NextRequest{
       applicationId: app.id 
     })
   } catch (e) {
-    console.error("Application submission error:", e)
+    console.error("Application submission error at step:", e)
+    console.error("Error stack:", e instanceof Error ? e.stack : 'No stack trace')
     return NextResponse.json({ 
-      error: e instanceof Error ? e.message : String(e) 
+      error: e instanceof Error ? e.message : String(e),
+      details: e instanceof Error ? e.stack : 'Unknown error type'
     }, { status: 500 })
   }
 }

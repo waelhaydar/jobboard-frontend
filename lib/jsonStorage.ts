@@ -66,9 +66,11 @@ export class JsonStorage<T extends { id: string | number }> {
             const fileData = await getResponse.json();
             sha = fileData.sha;
             console.log(`Got SHA for ${this.filename}:`, sha);
+          } else {
+            console.log(`File ${this.filename} doesn't exist, will create new. Status:`, getResponse.status);
           }
         } catch (shaError) {
-          console.log(`No existing file for ${this.filename}, creating new`);
+          console.log(`Error getting SHA for ${this.filename}:`, shaError);
         }
 
         // Update file
@@ -89,13 +91,25 @@ export class JsonStorage<T extends { id: string | number }> {
         
         if (!updateResponse.ok) {
           const errorText = await updateResponse.text();
-          console.error(`GitHub write failed for ${this.filename}:`, updateResponse.status, errorText);
-          throw new Error(`GitHub API error: ${updateResponse.status}`);
+          console.error(`GitHub write failed for ${this.filename}:`, {
+            status: updateResponse.status,
+            statusText: updateResponse.statusText,
+            error: errorText,
+            url,
+            hasToken: !!GITHUB_TOKEN,
+            repo: GITHUB_REPO
+          });
+          throw new Error(`GitHub API error: ${updateResponse.status} - ${errorText}`);
         }
         
         console.log(`Successfully wrote to GitHub: ${this.filename}`);
       } catch (error) {
-        console.error(`GitHub write failed for ${this.filename}:`, error);
+        console.error(`GitHub write failed for ${this.filename}:`, {
+          error: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : 'No stack',
+          hasToken: !!GITHUB_TOKEN,
+          repo: GITHUB_REPO
+        });
         throw error; // Re-throw to let the caller know it failed
       }
       return;

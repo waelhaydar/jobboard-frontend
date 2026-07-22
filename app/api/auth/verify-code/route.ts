@@ -15,14 +15,14 @@ export async function POST(req: Request) {
     }
 
     const normalizedEmail = String(email).toLowerCase().trim()
-    const pending = pendingCandidates.get(normalizedEmail)
+    const pending = await pendingCandidates.findById(normalizedEmail)
 
     if (!pending) {
       return NextResponse.json({ error: 'No pending verification found for this email' }, { status: 400 })
     }
 
-    if (pending.verificationExpiresAt < new Date()) {
-      pendingCandidates.delete(normalizedEmail)
+    if (new Date(pending.verificationExpiresAt) < new Date()) {
+      await pendingCandidates.delete(normalizedEmail)
       return NextResponse.json({ error: 'Verification code expired. Please register again.' }, { status: 400 })
     }
 
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid verification code' }, { status: 400 })
     }
 
-    pendingCandidates.delete(normalizedEmail)
+    await pendingCandidates.delete(normalizedEmail)
 
     const token = jwt.sign({ email: normalizedEmail, type: 'candidate_pending' }, SECRET, { expiresIn: '7d' })
     const res = NextResponse.json({

@@ -44,10 +44,12 @@ export async function POST(req: Request) {
   const codeHash = await bcrypt.hash(code, 10)
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
 
-  pendingCandidates.set(normalizedEmail, {
+  await pendingCandidates.create({
+    id: normalizedEmail,
     email: normalizedEmail,
+    password,
     verificationCodeHash: codeHash,
-    verificationExpiresAt: expiresAt,
+    verificationExpiresAt: expiresAt.toISOString(),
     attempts: 0,
   })
 

@@ -16,6 +16,11 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showVerificationStep, setShowVerificationStep] = useState(false)
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null)
+  const [verificationCode, setVerificationCode] = useState('')
+  const [verificationMessage, setVerificationMessage] = useState('')
+  const [isVerifying, setIsVerifying] = useState(false)
   const firstInputRef = useRef<HTMLInputElement>(null)
   const modalRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
@@ -27,6 +32,10 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
     setCompanyName('')
     setEmail('')
     setPassword('')
+    setShowVerificationStep(false)
+    setPendingEmail(null)
+    setVerificationCode('')
+    setVerificationMessage('')
   }
 
   useEffect(() => {
@@ -68,7 +77,17 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
       if (res.ok) {
         setSuccess('Registration successful! Let’s complete your company profile next.')
         closeModal()
-        router.push('/employer/profile?complete=true')
+        if (data.requiresVerification) {
+          setSuccess(data.message)
+          setShowVerificationStep(true)
+          setPendingEmail(email)
+          setVerificationMessage(data.message || 'We sent a verification code to your email.')
+          setVerificationCode('')
+          // Don't close modal, show verification step
+        } else {
+          closeModal()
+          router.push('/employer/profile?complete=true')
+        }
       } else {
         setError(data.error || 'Registration failed')
       }
@@ -173,6 +192,70 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
             )}
           </button>
         </form>
+
+        {/* Toggle between Sign In/Sign Up */}
+        <div className="mt-4 text-center">
+          <button
+            onClick={() => {
+              // Add logic to switch to sign in or close modal
+            }}
+            className="text-sm text-primary hover:text-primary/80 transition-colors duration-200 underline underline-offset-2"
+          >
+            Already have an account? Sign In
+          </button>
+        </div>
+
+        {showVerificationStep && pendingEmail && (
+          <div className="mt-6 space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+            <p className="text-sm text-foreground">
+              We sent a verification code to <strong>{pendingEmail}</strong>. Enter it below to complete registration.
+            </p>
+            {verificationMessage && (
+              <p className="text-xs text-muted-foreground">{verificationMessage}</p>
+            )}
+            <input
+              type="text"
+              value={verificationCode}
+              onChange={(e) => setVerificationCode(e.target.value)}
+              placeholder="Enter verification code"
+              className="w-full px-4 py-2 rounded-lg border border-input bg-background text-foreground"
+            />
+            <button
+              onClick={async (e) => {
+                e.preventDefault()
+                if (!pendingEmail || !verificationCode.trim()) {
+                  setError('Enter the verification code from your email.')
+                  return
+                }
+                setError('')
+                setIsVerifying(true)
+                try {
+                  const res = await fetch('/api/auth/verify-employer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: pendingEmail, code: verificationCode.trim() }),
+                  })
+                  const data = await res.json()
+                  if (res.ok) {
+                    setSuccess('Registration complete! Please sign in.')
+                    closeModal()
+                    router.push('/signin?message=Registration complete. Please sign in.')
+                  } else {
+                    setError(data.error || 'Invalid verification code.')
+                  }
+                } catch (error) {
+                  setError('Unable to verify code. Please try again.')
+                } finally {
+                  setIsVerifying(false)
+                }
+              }}
+              disabled={isVerifying || verificationCode.trim().length < 4}
+              className="btn btn-primary w-full"
+            >
+              {isVerifying ? 'Verifying...' : 'Complete Registration'}
+            </button>
+          </div>
+        )}
       </div>
     </Portal>
   )
