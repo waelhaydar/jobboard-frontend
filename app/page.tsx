@@ -25,7 +25,7 @@ export default async function Home() {
   const activeJobs = allJobs.filter(job => 
     !job.isHidden && 
     !job.isArchived && 
-    job.status === 'ACTIVE'
+    job.status?.toUpperCase() === 'ACTIVE'
   )
 
   // Get recent jobs with employer info

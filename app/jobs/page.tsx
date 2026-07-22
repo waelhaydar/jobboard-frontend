@@ -38,7 +38,7 @@ export default async function JobsPage() {
     ])
 
     const activeJobs = jobs.filter(job => 
-      job.status === 'ACTIVE' && 
+      job.status?.toUpperCase() === 'ACTIVE' && 
       !job.isHidden && 
       !job.isArchived
     )
