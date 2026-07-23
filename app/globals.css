@@ -627,7 +627,7 @@ h1 {
 }
 
 .main-content-phoenix-bg {
-  background-image: url('/Phoenix.png');
+  background-image: url('/Phoenix.webp');
   background-repeat: no-repeat;
   background-position: bottom right;
   background-size: clamp(240px, 45vw, 640px);
@@ -636,7 +636,7 @@ h1 {
 }
 
 .mobile-menu-panel {
-  background-image: url('/Phoenix.png');
+  background-image: url('/Phoenix.webp');
   background-repeat: no-repeat;
   background-position: right 12px bottom 110px;
   background-size: clamp(160px, 55%, 260px);

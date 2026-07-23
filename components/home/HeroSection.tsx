@@ -80,7 +80,7 @@ export default function HeroSection({
             <motion.div
               className="absolute top-9 md:top-0 right-0 h-full w-full bg-no-repeat "
               style={{
-                backgroundImage: 'url("/Phoenix.png")',
+                backgroundImage: 'url("/Phoenix.webp")',
                 backgroundSize: '60%',
                 backgroundPosition: 'top right',
               }}

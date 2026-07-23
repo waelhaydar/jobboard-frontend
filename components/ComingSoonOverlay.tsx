@@ -58,7 +58,7 @@ export default function ComingSoonOverlay() {
           className="mb-8"
         >
           <Image
-            src="/Phoenix.png"
+            src="/Phoenix.webp"
             alt="Phoenix Bird"
             width={200}
             height={200}

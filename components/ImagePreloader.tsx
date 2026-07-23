@@ -12,7 +12,7 @@ export default function ImagePreloader() {
     const img = new Image()
     img.onload = () => hidePreloader()
     img.onerror = () => hidePreloader()
-    img.src = '/Phoenix.png'
+    img.src = '/Phoenix.webp'
   }, [showPreloader, hidePreloader])
 
   return null
