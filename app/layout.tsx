@@ -2,12 +2,9 @@ import './globals.css'
 import { ReactNode, Suspense } from 'react'
 import Header from '../components/Header'
 import ClientWrapper from '../components/ClientWrapper'
-import { PreloaderProvider } from '../components/PreloaderContext'
 import { ApplicationFormProvider } from '../components/ApplicationFormContext'
 
-import GlobalPreloader from '../components/GlobalPreloader'
-import ImagePreloader from '../components/ImagePreloader'
-import Preloader from '../components/Preloader'
+// Preloader components removed
 import nextDynamic from 'next/dynamic'
 import type { Metadata, Viewport } from 'next'
 import Footer from '../components/Footer'
@@ -101,8 +98,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased bg-background text-foreground">
-        <PreloaderProvider>
-          <ClientWrapper isSignedIn={isSignedIn}>
+        <ClientWrapper isSignedIn={isSignedIn}>
             <ApplicationFormProvider>
               {/* Main Layout Structure */}
               <div className="min-h-dvh flex flex-col">
@@ -117,11 +113,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
                 {/* Main Content - NO padding here, let the header handle it */}
                 <MainContent>
-                  <Suspense fallback={
-                    <div className="flex items-center justify-center min-h-[400px]">
-                      <Preloader isLoading={true} size="lg" text="Loading..." />
-                    </div>
-                  }>
+                  <Suspense fallback={null}>
                     {children}
                   </Suspense>
                 </MainContent>
@@ -130,16 +122,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               </div>
             </ApplicationFormProvider>
 
-            {/* Global Components */}
-            <GlobalPreloader />
-            <ImagePreloader />
+            {/* Global preloader components removed */}
 
             {/* Client-side Handler */}
             <Suspense fallback={null}>
               <BrowserCloseHandler isSignedIn={isSignedIn} />
             </Suspense>
           </ClientWrapper>
-        </PreloaderProvider>
 
       </body>
     </html>

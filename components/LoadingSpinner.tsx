@@ -45,7 +45,7 @@ export function LoadingGrid({ count = 6 }: { count?: number }) {
 }
 
 // Additional loading components you might find useful:
-export function LoadingPage({ text = "Loading..." }: { text?: string }) {
+export function LoadingPage({ text = "" }: { text?: string }) {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="text-center">
@@ -55,7 +55,7 @@ export function LoadingPage({ text = "Loading..." }: { text?: string }) {
   )
 }
 
-export function LoadingButton({ text = "Loading..." }: { text?: string }) {
+export function LoadingButton({ text = "" }: { text?: string }) {
   return (
     <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
       <Loader2 className="w-4 h-4 animate-spin text-primary" />

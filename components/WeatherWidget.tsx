@@ -49,7 +49,7 @@ const WeatherWidget: FC = () => {
   }, [apiKey])
 
   if (loading) {
-    return <div className="p-4 bg-background rounded-lg text-foreground">Loading weather...</div>
+    return <div className="p-4 bg-background rounded-lg">&nbsp;</div>
   }
 
   if (error) {

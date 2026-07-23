@@ -36,7 +36,7 @@ export default function PhoenixFlamesData() {
   }
 
   if (loading) {
-    return <div className="p-8">Loading Phoenix Flames Data...</div>
+    return <div className="p-8"><div className="h-6" /></div>
   }
 
   if (error) {

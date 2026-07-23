@@ -59,7 +59,7 @@ export default function DataPage() {
   if (loading) {
     return (
       <AdminDataShell>
-        <p className="text-sm text-muted-foreground">Loading...</p>
+        <div className="h-6" />
       </AdminDataShell>
     )
   }

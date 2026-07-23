@@ -41,9 +41,7 @@ export default function NewsImage({
         onError={() => setError(true)}
       />
       {loading && (
-        <div className="absolute inset-0 bg-muted animate-pulse flex items-center justify-center">
-          <span className="text-muted-foreground text-lg">Loading...</span>
-        </div>
+        <div className="absolute inset-0 bg-muted animate-pulse" />
       )}
     </div>
   )

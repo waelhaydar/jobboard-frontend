@@ -537,7 +537,7 @@ export default function AdminNewsPage() {
             </span>
           </div>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">Loading news items...</p>
+            <div className="h-6" />
           ) : newsItems.length === 0 ? (
             <p className="text-sm text-muted-foreground">No news items found.</p>
           ) : (
