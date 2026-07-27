@@ -13,7 +13,7 @@ export default function VerifyPage() {
 
   useEffect(() => {
     if (!email) {
-      router.push('/signin')
+      router.push('/auth/login')
     }
   }, [email, router])
 
@@ -34,7 +34,7 @@ export default function VerifyPage() {
       
       if (res.ok) {
         if (type === 'employer') {
-          router.push('/signin?message=Registration complete. Please sign in.')
+          router.push('/employer')
         } else {
           router.push('/candidate/profile')
         }

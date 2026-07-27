@@ -21,6 +21,9 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   const [verificationCode, setVerificationCode] = useState('')
   const [verificationMessage, setVerificationMessage] = useState('')
   const [isVerifying, setIsVerifying] = useState(false)
+  const [recaptchaReady, setRecaptchaReady] = useState(false)
+  const [isRequestingCaptcha, setIsRequestingCaptcha] = useState(false)
+  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
   const firstInputRef = useRef<HTMLInputElement>(null)
   const modalRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
@@ -60,6 +63,66 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
     }
   }, [isOpen])
 
+  useEffect(() => {
+    if (!recaptchaSiteKey) return
+
+    const scriptId = 'google-recaptcha-script'
+    const existingScript = document.getElementById(scriptId) as HTMLScriptElement | null
+
+    const handleReady = () => {
+      if (!(window as any).grecaptcha) return
+      ;(window as any).grecaptcha.ready(() => setRecaptchaReady(true))
+    }
+
+    if ((window as any).grecaptcha) {
+      handleReady()
+      return
+    }
+
+    if (existingScript) {
+      existingScript.addEventListener('load', handleReady)
+      return () => existingScript.removeEventListener('load', handleReady)
+    }
+
+    const script = document.createElement('script')
+    script.id = scriptId
+    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`
+    script.async = true
+    script.defer = true
+    script.onload = handleReady
+    script.onerror = () => setError('Failed to load reCAPTCHA. Please refresh and try again.')
+    document.body.appendChild(script)
+
+    return () => {
+      script.onload = null
+    }
+  }, [recaptchaSiteKey])
+
+  const requestRecaptchaToken = async () => {
+    if (!recaptchaSiteKey || !(window as any).grecaptcha) {
+      setError('reCAPTCHA is not available. Please refresh and try again.')
+      return null
+    }
+
+    try {
+      setIsRequestingCaptcha(true)
+      return await new Promise<string | null>((resolve) => {
+        ;(window as any).grecaptcha.ready(() => {
+          ;(window as any).grecaptcha
+            .execute(recaptchaSiteKey, { action: 'employer_register' })
+            .then((token: string) => resolve(token))
+            .catch((captchaError: unknown) => {
+              console.error('reCAPTCHA execution error', captchaError)
+              setError('Unable to verify reCAPTCHA. Please try again.')
+              resolve(null)
+            })
+        })
+      })
+    } finally {
+      setIsRequestingCaptcha(false)
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
@@ -67,24 +130,39 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
     setLoading(true)
     
     try {
+      if (!recaptchaSiteKey) {
+        setError('reCAPTCHA is not configured. Please try again later.')
+        setLoading(false)
+        return
+      }
+      if (!recaptchaReady) {
+        setError('Verification challenge is still loading. Please wait a moment.')
+        setLoading(false)
+        return
+      }
+
+      const captchaToken = await requestRecaptchaToken()
+      if (!captchaToken) {
+        setLoading(false)
+        return
+      }
+
       const res = await fetch('/api/employer/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ companyName, email, password })
+        body: JSON.stringify({ companyName, email, password, captchaToken })
       })
       const data = await res.json()
       
       if (res.ok) {
-        setSuccess('Registration successful! Let’s complete your company profile next.')
-        closeModal()
         if (data.requiresVerification) {
-          setSuccess(data.message)
+          setSuccess(data.message || 'Registration successful! Check your email for a verification code.')
           setShowVerificationStep(true)
           setPendingEmail(email)
           setVerificationMessage(data.message || 'We sent a verification code to your email.')
           setVerificationCode('')
-          // Don't close modal, show verification step
         } else {
+          setSuccess('Registration successful! Let’s complete your company profile next.')
           closeModal()
           router.push('/employer/profile?complete=true')
         }
@@ -237,9 +315,9 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
                   })
                   const data = await res.json()
                   if (res.ok) {
-                    setSuccess('Registration complete! Please sign in.')
+                    setSuccess('Registration complete! Redirecting to your employer dashboard...')
                     closeModal()
-                    router.push('/signin?message=Registration complete. Please sign in.')
+                    router.push('/employer')
                   } else {
                     setError(data.error || 'Invalid verification code.')
                   }

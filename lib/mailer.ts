@@ -73,17 +73,20 @@ export async function sendEmail(to: string, subject: string, html: string) {
 
   const mailer = getTransporter()
   if (mailer) {
+    console.info(`Sending email via SMTP to ${to}`)
     await mailer.sendMail({
       from: fromEmail,
       to,
       subject,
       html,
     })
+    console.info(`SMTP email sent to ${to}`)
     return
   }
 
   const mailjet = getMailjetClient()
   if (mailjet) {
+    console.info(`Sending email via Mailjet to ${to}`)
     await mailjet
       .post('send', { version: 'v3.1' })
       .request({
@@ -99,10 +102,12 @@ export async function sendEmail(to: string, subject: string, html: string) {
           },
         ],
       })
+    console.info(`Mailjet email sent to ${to}`)
     return
   }
 
   if (process.env.NODE_ENV !== 'production') {
+    console.info('No SMTP/Mailjet transport configured; falling back to dev log email output.')
     devLogEmail(to, subject, html)
     return
   }

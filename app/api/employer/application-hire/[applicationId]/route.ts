@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { authMiddleware } from '../../../../../lib/authMiddleware'
-import { applicationStorage } from '../../../../../lib/jsonStorage'
+import { applicationStorage, paymentStorage } from '../../../../../lib/jsonStorage'
+import { getHireFee } from '../../../../../lib/utils'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,10 +33,19 @@ export async function POST(req: Request, { params }: { params: { applicationId: 
     const updatedApplication = { ...application, status: 'HIRED' }
     await applicationStorage.update(applicationId, updatedApplication)
 
-    // Since contracts are not implemented in JSON storage, return simplified response
+    const amount = getHireFee(application.hiringFrom)
+    await paymentStorage.create({
+      employerId: authResult.employer.id.toString(),
+      amount,
+      status: 'pending',
+      type: 'hire_fee',
+      createdAt: new Date().toISOString()
+    })
+
     return NextResponse.json({
       application: { id: application.id, status: 'HIRED' },
-      message: 'Application status updated to hired. Contract system not implemented in current storage.'
+      payment: { amount, status: 'pending', type: 'hire_fee' },
+      message: 'Application status updated to hired. A hire fee payment record has been created.'
     })
   } catch (error) {
     console.error('Failed to hire candidate', error)

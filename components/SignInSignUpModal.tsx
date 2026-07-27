@@ -160,6 +160,12 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
     }
   }
 
+  const redirectTo = async (path: string | null) => {
+    if (!path) return
+    await router.push(path)
+    router.refresh()
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -212,15 +218,15 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
                 ? '/employer/profile?complete=true'
                 : null
           const adminRedirect = data?.userType === 'admin' ? '/admin' : null
-          
+
           if (redirectPath) {
-            setTimeout(() => router.push(redirectPath), 100)
+            await redirectTo(redirectPath)
           } else if (adminRedirect) {
-            setTimeout(() => router.push(adminRedirect), 100)
+            await redirectTo(adminRedirect)
           } else if (employerRedirect) {
-            setTimeout(() => router.push(employerRedirect), 100)
+            await redirectTo(employerRedirect)
           } else {
-            setTimeout(() => router.refresh(), 100)
+            router.refresh()
           }
         } else {
           const normalizedEmail = email.trim().toLowerCase()

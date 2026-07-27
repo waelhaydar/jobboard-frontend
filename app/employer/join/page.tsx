@@ -10,6 +10,9 @@ export default function Join() {
   const [employerType, setEmployerType] = useState<'COMPANY' | 'AGENCY'>('COMPANY')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [recaptchaReady, setRecaptchaReady] = useState(false)
+  const [isRequestingCaptcha, setIsRequestingCaptcha] = useState(false)
+  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
   const [loading, setLoading] = useState(false)
   const [showVerificationStep, setShowVerificationStep] = useState(false)
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
@@ -32,6 +35,66 @@ export default function Join() {
 
   const router = useRouter()
   const searchParams = useSearchParams()
+
+  useEffect(() => {
+    if (!recaptchaSiteKey) return
+
+    const scriptId = 'google-recaptcha-script'
+    const existingScript = document.getElementById(scriptId) as HTMLScriptElement | null
+
+    const handleReady = () => {
+      if (!(window as any).grecaptcha) return
+      ;(window as any).grecaptcha.ready(() => setRecaptchaReady(true))
+    }
+
+    if ((window as any).grecaptcha) {
+      handleReady()
+      return
+    }
+
+    if (existingScript) {
+      existingScript.addEventListener('load', handleReady)
+      return () => existingScript.removeEventListener('load', handleReady)
+    }
+
+    const script = document.createElement('script')
+    script.id = scriptId
+    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`
+    script.async = true
+    script.defer = true
+    script.onload = handleReady
+    script.onerror = () => setError('Failed to load reCAPTCHA. Please refresh and try again.')
+    document.body.appendChild(script)
+
+    return () => {
+      script.onload = null
+    }
+  }, [recaptchaSiteKey])
+
+  const requestRecaptchaToken = async () => {
+    if (!recaptchaSiteKey || !(window as any).grecaptcha) {
+      setError('reCAPTCHA is not available. Please refresh and try again.')
+      return null
+    }
+
+    try {
+      setIsRequestingCaptcha(true)
+      return await new Promise<string | null>((resolve) => {
+        ;(window as any).grecaptcha.ready(() => {
+          ;(window as any).grecaptcha
+            .execute(recaptchaSiteKey, { action: 'employer_register' })
+            .then((token: string) => resolve(token))
+            .catch((captchaError: unknown) => {
+              console.error('reCAPTCHA execution error', captchaError)
+              setError('Unable to verify reCAPTCHA. Please try again.')
+              resolve(null)
+            })
+        })
+      })
+    } finally {
+      setIsRequestingCaptcha(false)
+    }
+  }
 
   useEffect(() => {
     const status = searchParams.get('status')
@@ -88,10 +151,28 @@ export default function Join() {
     setVerificationCode('')
     setLoading(true)
     try {
+      if (!recaptchaSiteKey) {
+        setError('reCAPTCHA is not configured. Please try again later.')
+        setLoading(false)
+        return
+      }
+
+      if (!recaptchaReady) {
+        setError('Verification challenge is still loading. Please wait a moment.')
+        setLoading(false)
+        return
+      }
+
+      const captchaToken = await requestRecaptchaToken()
+      if (!captchaToken) {
+        setLoading(false)
+        return
+      }
+
       const res = await fetch('/api/employer/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ companyName, email, password, employerType })
+        body: JSON.stringify({ companyName, email, password, employerType, captchaToken })
       })
       const data = await res.json()
       if (res.ok) {
@@ -124,7 +205,7 @@ export default function Join() {
     setError('')
     setIsVerifying(true)
     try {
-      const res = await fetch('/api/employer/verify-code', {
+      const res = await fetch('/api/auth/verify-employer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: pendingEmail, code: verificationCode.trim() }),
@@ -134,7 +215,7 @@ export default function Join() {
         setSuccess(data.message || 'Email verified successfully. Redirecting...')
         setError('')
         setTimeout(() => {
-          router.push('/employer/profile?complete=true')
+          router.push('/employer')
         }, 800)
       } else {
         setError(data.error || 'Unable to verify the code. Please try again.')

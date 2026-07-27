@@ -38,15 +38,16 @@ export async function getServerAuthContext(): Promise<ServerAuthContext> {
     }
 
     let entity = null
+    const id = String(data.id)
     if (data.type === 'admin') {
-      const admins = await adminStorage.findAll()
-      entity = { type: 'admin', admin: admins.find(a => a.id === Number(data.id)) }
+      const admin = await adminStorage.findById(id)
+      entity = { type: 'admin', admin }
     } else if (data.type === 'candidate') {
-      const candidates = await candidateStorage.findAll()
-      entity = { type: 'candidate', candidate: candidates.find(c => c.id === Number(data.id)) }
+      const candidate = await candidateStorage.findById(id)
+      entity = { type: 'candidate', candidate }
     } else if (data.type === 'employer' || data.type === 'employer_pending') {
-      const employers = await employerStorage.findAll()
-      entity = { type: data.type, employer: employers.find(e => e.id === Number(data.id)) }
+      const employer = await employerStorage.findById(id)
+      entity = { type: data.type, employer }
     }
 
     if (!entity) {

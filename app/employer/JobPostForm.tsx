@@ -13,7 +13,7 @@ import {
   AlertCircle,
   Info
 } from 'lucide-react'
-type EmployerType = 'startup' | 'company' | 'agency' | 'AGENCY'
+type EmployerType = 'startup' | 'company' | 'agency' | 'AGENCY' | 'STARTUP' | 'COMPANY'
 
 interface Job {
   id: string;
@@ -49,7 +49,6 @@ interface JobPostFormProps {
   job?: Job;
   onSuccess?: () => void;
   onCancel?: () => void;
-  phoenixFlames: number;
 }
 
 const EDUCATION_LABELS: Record<string, string> = {
@@ -76,7 +75,7 @@ const formatRequiredYears = (value: string) => {
   return `${years} year${years === 1 ? '' : 's'}`
 }
 
-export default function JobPostForm({ employerId, employerType, job, onSuccess, phoenixFlames }: JobPostFormProps) {
+export default function JobPostForm({ employerId, employerType, job, onSuccess }: JobPostFormProps) {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [formData, setFormData] = useState({
@@ -269,10 +268,6 @@ export default function JobPostForm({ employerId, employerType, job, onSuccess, 
   }
 
   const handleSubmit = async () => {
-    if (job === undefined && phoenixFlames <= 0) {
-      setMessage('You have no Phoenix Flames left to post a new job. Please purchase more to continue.');
-      return;
-    }
     setIsSubmitting(true)
     try {
       const descriptionParts = []

@@ -1,13 +1,15 @@
+import { headers } from 'next/headers'
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { employerStorage } from '../../../../lib/jsonStorage'
 import { sendEmail } from '../../../../lib/mailer'
+import { verifyRecaptchaToken } from '../../../../lib/recaptcha'
 import { pendingEmployers } from '../../../../lib/authStorage'
 
 export async function POST(request: NextRequest) {
   try {
     console.log('Employer registration started');
-    const { companyName, email, password, hrName, phone, website, industry, companySize } = await request.json()
+    const { companyName, email, password, hrName, phone, website, industry, companySize, captchaToken } = await request.json()
     console.log('Registration data:', { companyName, email: email ? 'provided' : 'missing' });
 
     if (!companyName || !email || !password) {
@@ -16,6 +18,22 @@ export async function POST(request: NextRequest) {
     }
 
     const normalizedEmail = String(email).toLowerCase().trim()
+    if (!captchaToken) {
+      return NextResponse.json({ error: 'CAPTCHA verification is required' }, { status: 400 })
+    }
+
+    const headerList = headers()
+    const remoteIp =
+      headerList.get('cf-connecting-ip') ||
+      headerList.get('x-real-ip') ||
+      headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      undefined
+
+    const captchaValid = await verifyRecaptchaToken(captchaToken, remoteIp)
+    if (!captchaValid) {
+      return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
+    }
+
     console.log('Checking existing employers');
     const employers = await employerStorage.findAll()
     const existingEmployer = employers.find(e => e.email === normalizedEmail)
@@ -24,10 +42,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Company already registered' }, { status: 400 })
     }
 
-    // Check for existing pending registration
-    const existingPending = await pendingEmployers.findById(normalizedEmail)
-    if (existingPending) {
-      await pendingEmployers.delete(normalizedEmail)
+    // Check for existing pending registration by email instead of using email as document ID
+    const existingPendings = await pendingEmployers.findMany({ email: normalizedEmail })
+    for (const pending of existingPendings) {
+      if (pending?.id) {
+        await pendingEmployers.delete(pending.id)
+      }
     }
 
     console.log('Creating verification code');
@@ -37,7 +57,6 @@ export async function POST(request: NextRequest) {
 
     console.log('Saving pending employer data');
     await pendingEmployers.create({
-      id: normalizedEmail,
       companyName,
       email: normalizedEmail,
       password,
@@ -49,6 +68,7 @@ export async function POST(request: NextRequest) {
       verificationCodeHash: codeHash,
       verificationExpiresAt: expiresAt.toISOString(),
       attempts: 0,
+      createdAt: new Date().toISOString(),
     })
     console.log('Pending employer data saved');
 

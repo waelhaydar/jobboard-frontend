@@ -10,6 +10,11 @@ type RecaptchaResponse = {
 }
 
 export async function verifyRecaptchaToken(token?: string | null, remoteIp?: string | null) {
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn('Skipping reCAPTCHA verification in non-production environment.')
+    return true
+  }
+
   if (!token) {
     return false
   }
@@ -17,7 +22,7 @@ export async function verifyRecaptchaToken(token?: string | null, remoteIp?: str
   const secret = process.env.RECAPTCHA_SECRET_KEY
   if (!secret) {
     console.warn('RECAPTCHA_SECRET_KEY is not set. Skipping verification.')
-    return process.env.NODE_ENV !== 'production'
+    return false
   }
 
   const params = new URLSearchParams()

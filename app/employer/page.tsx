@@ -12,7 +12,7 @@ export default async function EmployerPage() {
   }
 
   const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
-  if ('status' in authResult || authResult.type !== 'employer') {
+  if ('status' in authResult || (authResult.type !== 'employer' && authResult.type !== 'employer_pending')) {
     redirect('/auth/login')
   }
 

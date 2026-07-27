@@ -415,7 +415,6 @@ export default function JobPageClient({ job, isLoggedIn, entity, isEmployer, app
                     router.refresh()
                     setIsEditing(false)
                   }}
-                  phoenixFlames={entity?.employer?.phoenixFlames ?? 0}
                 />
               </div>
             )}

@@ -58,7 +58,7 @@ export async function PUT(req: Request){
     let nextType: string | undefined
     if (typeof typeRaw === 'string' && typeRaw.trim()) {
       const normalized = typeRaw.trim().toUpperCase()
-      const validTypes = ['STARTUP', 'SME', 'ENTERPRISE', 'GOVERNMENT', 'NGO']
+      const validTypes = ['STARTUP', 'SME', 'ENTERPRISE', 'GOVERNMENT', 'NGO', 'COMPANY', 'AGENCY']
       if (validTypes.includes(normalized)) {
         nextType = normalized
       } else {
