@@ -36,25 +36,16 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: 'Title and description are required' }, { status: 400 })
     }
 
-    // Update job with basic fields
+    // Appwrite jobs collection schema only allows specific fields
     const updatedJob: Record<string, any> = {
       ...job,
       title,
       description,
-      jobIntro: (formData.get('jobIntro') as string) || job.jobIntro || '',
-      keyResponsibilities: (formData.get('keyResponsibilities') as string) || job.keyResponsibilities || '',
-      requirements: (formData.get('requirements') as string) || job.requirements || '',
       location: (formData.get('location') as string) || job.location || '',
       jobType: (formData.get('jobType') as string) || job.jobType || 'FULL_TIME',
       category: (formData.get('category') as string) || job.category || 'FOOD_RETAIL',
-      basicMonthlySalaryUSD: formData.get('basicMonthlySalaryUSD') ? parseInt(formData.get('basicMonthlySalaryUSD') as string) : (job.basicMonthlySalaryUSD || 0),
-      transportation: formData.get('transportation') === 'true',
-      accommodation: formData.get('accommodation') === 'true',
-      freeMeals: formData.get('freeMeals') === 'true',
-      bonuses: formData.get('bonuses') === 'true',
-      companyCar: formData.get('companyCar') === 'true',
-      visaProvided: formData.get('visaProvided') === 'true',
-      annualTicket: formData.get('annualTicket') === 'true',
+      salary: formData.get('basicMonthlySalaryUSD') ? parseInt(formData.get('basicMonthlySalaryUSD') as string) : (job.salary || 0),
+      salaryType: job.salaryType || 'MONTHLY',
     }
 
     await jobStorage.update(jobId, updatedJob)

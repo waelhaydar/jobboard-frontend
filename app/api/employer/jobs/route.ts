@@ -33,7 +33,7 @@ export async function GET(req: Request) {
   }
 }
 
-export async function POST(req: Request){
+export async function POST(req: Request) {
   try {
     const authResult = await authMiddleware(req as any)
     
@@ -61,37 +61,26 @@ export async function POST(req: Request){
     // Get employer ID as string for Appwrite compatibility
     const employerId = String(authResult.employer.id)
 
+    // IMPORTANT: Appwrite "jobs" collection schema ONLY allows these attributes:
+    //   title, description, location, salary, salaryType, jobType, category,
+    //   experience, employerId, status, applicationsCount, slug, endDate, createdAt
+    //
+    // Sending ANY field not in this list will cause Appwrite to return 500.
+
     const jobData: Record<string, any> = {
       title,
-      slug,
       description,
-      jobIntro: form.get('jobIntro')?.toString() || '',
-      keyResponsibilities: form.get('keyResponsibilities')?.toString() || '',
-      requirements: form.get('requirements')?.toString() || '',
+      slug,
       location: form.get('location')?.toString() || '',
-      jobType: form.get('jobType')?.toString() || 'FULL_TIME',
       salary: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : 0,
       salaryType: 'MONTHLY',
-      vacancies: form.get('vacancies') ? parseInt(form.get('vacancies') as string) : 1,
+      jobType: form.get('jobType')?.toString() || 'FULL_TIME',
+      category: form.get('category')?.toString() || 'FOOD_RETAIL',
       experience: form.get('experience')?.toString() || 'ENTRY_LEVEL',
-      applicantLimit: 100,
+      employerId,
+      status: 'ACTIVE',
       applicationsCount: 0,
       endDate: twoWeeksFromNow.toISOString(),
-      employerId,
-      hiringFrom: form.get('hiringFrom')?.toString() || '',
-      basicMonthlySalaryUSD: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : 0,
-      transportation: form.get('transportation')?.toString() === 'true',
-      accommodation: form.get('accommodation')?.toString() === 'true',
-      freeMeals: form.get('freeMeals')?.toString() === 'true',
-      bonuses: form.get('bonuses')?.toString() === 'true',
-      companyCar: form.get('companyCar')?.toString() === 'true',
-      visaProvided: form.get('visaProvided')?.toString() === 'true',
-      annualTicket: form.get('annualTicket')?.toString() === 'true',
-      category: form.get('category')?.toString() || 'FOOD_RETAIL',
-      requiredYearsExperience: form.get('requiredYearsExperience') ? parseInt(form.get('requiredYearsExperience') as string) : 0,
-      requiredEducationLevel: form.get('requiredEducationLevel')?.toString() || 'HIGH_SCHOOL',
-      requiredCareerLevel: form.get('requiredCareerLevel')?.toString() || 'ENTRY_LEVEL',
-      status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     }
 

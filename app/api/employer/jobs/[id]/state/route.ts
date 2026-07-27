@@ -37,63 +37,47 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
       return NextResponse.json({ error: 'Job not found or unauthorized' }, { status: 404 })
     }
 
-    const now = new Date().toISOString()
-    let updatedJob: Record<string, any> = { ...job }
+    // Appwrite jobs schema only allows: status as a string field
+    // isHidden, isArchived, hiddenAt, archivedAt are NOT in the schema
+    let newStatus = (job.status || 'ACTIVE').toString()
 
     switch (action) {
       case 'hide':
         if (job.isHidden) {
           return NextResponse.json({ error: 'Job is already hidden.' }, { status: 400 })
         }
-        updatedJob = { ...job, isHidden: true, hiddenAt: now }
+        newStatus = 'HIDDEN'
         break
       case 'unhide':
         if (!job.isHidden) {
           return NextResponse.json({ error: 'Job is not hidden.' }, { status: 400 })
         }
-        updatedJob = { ...job, isHidden: false, hiddenAt: null }
+        newStatus = 'ACTIVE'
         break
       case 'archive':
         if (job.isArchived) {
           return NextResponse.json({ error: 'Job is already archived.' }, { status: 400 })
         }
-        updatedJob = {
-          ...job,
-          isArchived: true,
-          archivedAt: now,
-          status: 'FILLED',
-          isHidden: true,
-          hiddenAt: job.hiddenAt || now,
-        }
+        newStatus = 'FILLED'
         break
       case 'unarchive':
         if (!job.isArchived) {
           return NextResponse.json({ error: 'Job is not archived.' }, { status: 400 })
         }
-        updatedJob = {
-          ...job,
-          isArchived: false,
-          archivedAt: null,
-          status: job.status === 'FILLED' ? 'ACTIVE' : job.status,
-          isHidden: false,
-          hiddenAt: null,
-        }
+        newStatus = 'ACTIVE'
         break
       default:
         return NextResponse.json({ error: 'Unsupported action' }, { status: 400 })
     }
 
-    await jobStorage.update(jobId, updatedJob)
+    // Only update Appwrite-compatible fields
+    await jobStorage.update(jobId, { status: newStatus })
 
     return NextResponse.json({ 
       job: {
-        id: updatedJob.id,
-        title: updatedJob.title,
-        isHidden: updatedJob.isHidden,
-        isArchived: updatedJob.isArchived,
-        status: updatedJob.status,
-        archivedAt: updatedJob.archivedAt,
-        hiddenAt: updatedJob.hiddenAt,
+        id: job.id,
+        title: job.title,
+        status: newStatus,
       }
     })
   } catch (error) {
