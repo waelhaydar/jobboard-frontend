@@ -2,19 +2,29 @@ import { NextResponse } from 'next/server'
 import { jobStorage } from '../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../lib/authMiddleware'
 import { createSlug } from '../../../../lib/utils'
+import { AuthResult } from '../../../../lib/types'
 
 export const dynamic = 'force-dynamic'
+
+function isAuthResult(obj: any): obj is AuthResult {
+  return obj && typeof obj === 'object' && 'type' in obj && 'employer' in obj
+}
 
 export async function GET(req: Request) {
   try {
     const authResult = await authMiddleware(req as any)
-    if ('status' in authResult && authResult.status === 401) return authResult
-    if (authResult.type !== 'employer' || !authResult.employer) {
+    
+    // Check if authMiddleware returned a NextResponse (error)
+    if (authResult instanceof NextResponse) {
+      return authResult
+    }
+    
+    if (!isAuthResult(authResult) || authResult.type !== 'employer' || !authResult.employer) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const allJobs = await jobStorage.findAll()
-    const employerJobs = allJobs.filter(job => job.employerId === authResult.employer.id)
+    const employerJobs = (allJobs || []).filter(job => String(job.employerId) === String(authResult.employer!.id))
 
     return NextResponse.json({ jobs: employerJobs })
   } catch (error) {
@@ -26,8 +36,13 @@ export async function GET(req: Request) {
 export async function POST(req: Request){
   try {
     const authResult = await authMiddleware(req as any)
-    if ('status' in authResult && authResult.status === 401) return authResult
-    if (authResult.type !== 'employer' || !authResult.employer) {
+    
+    // Check if authMiddleware returned a NextResponse (error)
+    if (authResult instanceof NextResponse) {
+      return authResult
+    }
+    
+    if (!isAuthResult(authResult) || authResult.type !== 'employer' || !authResult.employer) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
@@ -43,9 +58,12 @@ export async function POST(req: Request){
     const twoWeeksFromNow = new Date()
     twoWeeksFromNow.setDate(twoWeeksFromNow.getDate() + 14)
 
-    const jobData = {
+    // Get employer ID as string for Appwrite compatibility
+    const employerId = String(authResult.employer.id)
+
+    const jobData: Record<string, any> = {
       title,
-      slug: slug,
+      slug,
       description,
       jobIntro: form.get('jobIntro')?.toString() || '',
       keyResponsibilities: form.get('keyResponsibilities')?.toString() || '',
@@ -54,15 +72,14 @@ export async function POST(req: Request){
       jobType: form.get('jobType')?.toString() || 'FULL_TIME',
       salary: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : 0,
       salaryType: 'MONTHLY',
-      salaryRange: null,
       vacancies: form.get('vacancies') ? parseInt(form.get('vacancies') as string) : 1,
       experience: form.get('experience')?.toString() || 'ENTRY_LEVEL',
       applicantLimit: 100,
       applicationsCount: 0,
       endDate: twoWeeksFromNow.toISOString(),
-      employerId: authResult.employer.id,
+      employerId,
       hiringFrom: form.get('hiringFrom')?.toString() || '',
-      basicMonthlySalaryUSD: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : null,
+      basicMonthlySalaryUSD: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : 0,
       transportation: form.get('transportation')?.toString() === 'true',
       accommodation: form.get('accommodation')?.toString() === 'true',
       freeMeals: form.get('freeMeals')?.toString() === 'true',
@@ -75,8 +92,6 @@ export async function POST(req: Request){
       requiredEducationLevel: form.get('requiredEducationLevel')?.toString() || 'HIGH_SCHOOL',
       requiredCareerLevel: form.get('requiredCareerLevel')?.toString() || 'ENTRY_LEVEL',
       status: 'ACTIVE',
-      isHidden: false,
-      isArchived: false,
       createdAt: new Date().toISOString(),
     }
 

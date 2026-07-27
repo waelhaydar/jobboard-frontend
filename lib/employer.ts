@@ -1,5 +1,5 @@
 import { employerStorage } from './jsonStorage'
-import { authMiddleware } from './authMiddleware'
+import { verifyToken } from './auth'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
@@ -9,10 +9,15 @@ export async function getEmployer() {
     redirect('/auth/login')
   }
 
-  const authResult = await authMiddleware({ headers: { get: () => `token=${token}` } } as any)
-  if ('status' in authResult || authResult.type !== 'employer') {
+  const data = verifyToken(token)
+  if (!data || (data.type !== 'employer' && data.type !== 'employer_pending')) {
     redirect('/auth/login')
   }
 
-  return authResult.employer
+  const employer = await employerStorage.findById(data.id)
+  if (!employer) {
+    redirect('/auth/login')
+  }
+
+  return employer
 }

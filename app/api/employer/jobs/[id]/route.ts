@@ -1,28 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { jobStorage, applicationStorage, notificationStorage } from '../../../../../lib/jsonStorage'
-import { verifyToken } from '../../../../../lib/auth'
+import { authMiddleware } from '../../../../../lib/authMiddleware'
+import { AuthResult } from '../../../../../lib/types'
 
 export const dynamic = 'force-dynamic'
 
+function isAuthResult(obj: any): obj is AuthResult {
+  return obj && typeof obj === 'object' && 'type' in obj && 'employer' in obj
+}
+
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const token = request.cookies.get('token')?.value
-    if (!token) {
+    const authResult = await authMiddleware(request)
+    if (authResult instanceof NextResponse) return authResult
+    if (!isAuthResult(authResult) || authResult.type !== 'employer' || !authResult.employer) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const data = verifyToken(token)
-    if (!data || data.type !== 'employer') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
+    const employerId = String(authResult.employer.id)
     const jobId = params.id
     if (!jobId) {
       return NextResponse.json({ error: 'Invalid job ID' }, { status: 400 })
     }
 
     const job = await jobStorage.findById(jobId)
-    if (!job || job.employerId !== data.id) {
+    if (!job || String(job.employerId) !== employerId) {
       return NextResponse.json({ error: 'Job not found or unauthorized' }, { status: 404 })
     }
 
@@ -35,17 +37,17 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 
     // Update job with basic fields
-    const updatedJob = {
+    const updatedJob: Record<string, any> = {
       ...job,
       title,
       description,
-      jobIntro: formData.get('jobIntro') as string || job.jobIntro,
-      keyResponsibilities: formData.get('keyResponsibilities') as string || job.keyResponsibilities,
-      requirements: formData.get('requirements') as string || job.requirements,
-      location: formData.get('location') as string || job.location,
-      jobType: formData.get('jobType') as string || job.jobType,
-      category: formData.get('category') as string || job.category,
-      basicMonthlySalaryUSD: formData.get('basicMonthlySalaryUSD') ? parseInt(formData.get('basicMonthlySalaryUSD') as string) : job.basicMonthlySalaryUSD,
+      jobIntro: (formData.get('jobIntro') as string) || job.jobIntro || '',
+      keyResponsibilities: (formData.get('keyResponsibilities') as string) || job.keyResponsibilities || '',
+      requirements: (formData.get('requirements') as string) || job.requirements || '',
+      location: (formData.get('location') as string) || job.location || '',
+      jobType: (formData.get('jobType') as string) || job.jobType || 'FULL_TIME',
+      category: (formData.get('category') as string) || job.category || 'FOOD_RETAIL',
+      basicMonthlySalaryUSD: formData.get('basicMonthlySalaryUSD') ? parseInt(formData.get('basicMonthlySalaryUSD') as string) : (job.basicMonthlySalaryUSD || 0),
       transportation: formData.get('transportation') === 'true',
       accommodation: formData.get('accommodation') === 'true',
       freeMeals: formData.get('freeMeals') === 'true',
@@ -66,36 +68,33 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
 export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const token = request.cookies.get('token')?.value
-    if (!token) {
+    const authResult = await authMiddleware(request)
+    if (authResult instanceof NextResponse) return authResult
+    if (!isAuthResult(authResult) || authResult.type !== 'employer' || !authResult.employer) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const data = verifyToken(token)
-    if (!data || data.type !== 'employer') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
-
+    const employerId = String(authResult.employer.id)
     const jobId = params.id
     if (!jobId) {
       return NextResponse.json({ error: 'Invalid job ID' }, { status: 400 })
     }
 
     const job = await jobStorage.findById(jobId)
-    if (!job || job.employerId !== data.id) {
+    if (!job || String(job.employerId) !== employerId) {
       return NextResponse.json({ error: 'Job not found or unauthorized' }, { status: 404 })
     }
 
     // Delete related applications first
     const allApplications = await applicationStorage.findAll()
-    const jobApplications = allApplications.filter(app => app.jobId === jobId)
+    const jobApplications = (allApplications || []).filter((app: any) => app.jobId === jobId)
     for (const app of jobApplications) {
       await applicationStorage.delete(app.id)
     }
 
     // Delete related notifications
     const allNotifications = await notificationStorage.findAll()
-    const jobNotifications = allNotifications.filter(notif => notif.jobId === jobId)
+    const jobNotifications = (allNotifications || []).filter((notif: any) => notif.jobId === jobId)
     for (const notif of jobNotifications) {
       await notificationStorage.delete(notif.id)
     }

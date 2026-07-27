@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from './auth';
 import { adminStorage, candidateStorage, employerStorage } from './jsonStorage';
-import { logger } from './logger';
 import { Admin, Candidate, Employer, AuthResult } from './types';
 
 export async function authMiddleware(req: NextRequest | Request) {
@@ -22,10 +21,10 @@ export async function authMiddleware(req: NextRequest | Request) {
     }
   }
   
-  const data = await verifyToken(token);
+  const data = verifyToken(token);
 
   if (!data) {
-    logger.warn('authMiddleware: Unauthorized request', { reason: 'missing or invalid token' });
+    console.warn('authMiddleware: Unauthorized request - missing or invalid token');
     return NextResponse.json({ error: 'Unauthorized or invalid token' }, { status: 401 });
   }
 
@@ -52,7 +51,7 @@ export async function authMiddleware(req: NextRequest | Request) {
       type = 'employer_pending';
     }
   } catch (error: any) {
-    logger.error('authMiddleware: Error retrieving entity', { message: error?.message });
+    console.error('authMiddleware: Error retrieving entity', error?.message || error);
     return NextResponse.json({ error: 'Entity not found' }, { status: 401 });
   }
 

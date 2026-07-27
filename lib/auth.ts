@@ -24,5 +24,20 @@ export function verifyToken(token?: string){
 export async function getEntityFromToken(token?: string) {
   const data = verifyToken(token);
   if (!data) return null;
+  
+  try {
+    const { adminStorage, candidateStorage, employerStorage } = await import('./jsonStorage');
+    
+    if (data.type === 'admin') {
+      return await adminStorage.findById(data.id);
+    } else if (data.type === 'candidate') {
+      return await candidateStorage.findById(data.id);
+    } else if (data.type === 'employer' || data.type === 'employer_pending') {
+      return await employerStorage.findById(data.id);
+    }
+  } catch (error) {
+    console.error('getEntityFromToken error:', error);
+  }
+  
   return null;
 }

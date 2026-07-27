@@ -3,7 +3,6 @@
 import { cookies } from 'next/headers'
 import { verifyToken } from './auth'
 import { adminStorage, candidateStorage, employerStorage } from './jsonStorage'
-import { logger } from './logger'
 
 type ServerUserType = 'employer' | 'employer_pending' | 'candidate' | 'admin' | null
 
@@ -79,7 +78,7 @@ export async function getServerAuthContext(): Promise<ServerAuthContext> {
       isPending,
     }
   } catch (error) {
-    logger.error('Failed to resolve server auth context', { error })
+    console.error('Failed to resolve server auth context', error)
     return { ...defaultContext }
   }
 }

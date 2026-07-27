@@ -1,17 +1,23 @@
 import { NextResponse } from 'next/server'
 import { applicationStorage, jobStorage, candidateStorage } from '../../../../../../lib/jsonStorage'
 import { authMiddleware } from '../../../../../../lib/authMiddleware'
+import { AuthResult } from '../../../../../../lib/types'
+
 export const dynamic = 'force-dynamic'
+
+function isAuthResult(obj: any): obj is AuthResult {
+  return obj && typeof obj === 'object' && 'type' in obj && 'employer' in obj
+}
 
 export async function GET(req: Request, { params }: { params: { jobId: string; candidatename: string } }) {
   try {
     const authResult = await authMiddleware(req as any)
     if (authResult instanceof NextResponse) return authResult
-    const authData = authResult
-    if (authData.type !== 'employer') {
+    if (!isAuthResult(authResult) || authResult.type !== 'employer' || !authResult.employer) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    const employerId = String(authResult.employer.id)
     const { jobId, candidatename } = params
 
     // Decode URL-encoded parameters
@@ -23,11 +29,11 @@ export async function GET(req: Request, { params }: { params: { jobId: string; c
     const allJobs = await jobStorage.findAll()
     const allCandidates = await candidateStorage.findAll()
     
-    const application = allApplications.find(app => {
-      if (app.employerId !== authData.employer?.id) return false
+    const application = (allApplications || []).find((app: any) => {
+      if (String(app.employerId) !== employerId) return false
       if (app.jobId !== decodedJobId) return false
       
-      const candidate = allCandidates.find(c => c.id === app.candidateId)
+      const candidate = (allCandidates || []).find((c: any) => String(c.id) === String(app.candidateId))
       return candidate?.name === decodedCandidateName || app.extractedName === decodedCandidateName
     })
 
@@ -36,8 +42,8 @@ export async function GET(req: Request, { params }: { params: { jobId: string; c
     }
 
     // Get related job and candidate data
-    const job = allJobs.find(j => j.id === application.jobId)
-    const candidate = allCandidates.find(c => c.id === application.candidateId)
+    const job = (allJobs || []).find((j: any) => j.id === application.jobId)
+    const candidate = (allCandidates || []).find((c: any) => String(c.id) === String(application.candidateId))
 
     const enrichedApplication = {
       ...application,
