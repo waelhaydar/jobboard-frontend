@@ -2,8 +2,9 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Building, Mail, User, Edit, Save, X, Upload, Camera, CheckCircle, AlertCircle } from 'lucide-react'
+import type { EmployerType } from '../../../lib/types'
 
-type EmployerTypeOption = 'COMPANY' | 'AGENCY'
+type EmployerTypeOption = EmployerType
 
 interface Employer {
   id: number
