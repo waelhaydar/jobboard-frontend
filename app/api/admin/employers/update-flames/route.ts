@@ -13,12 +13,14 @@ export async function POST(req: NextRequest) {
     }
 
     const { employerId, flames } = await req.json()
+    const employerIdValue =
+      typeof employerId === 'number' ? employerId : typeof employerId === 'string' ? employerId.trim() : null
 
-    if (typeof employerId !== 'number' || typeof flames !== 'number') {
+    if (!employerIdValue || typeof flames !== 'number') {
       return NextResponse.json({ message: 'Invalid request data' }, { status: 400 })
     }
 
-    const employer = await employerStorage.findById(employerId)
+    const employer = await employerStorage.findById(employerIdValue)
     if (!employer) {
       return NextResponse.json({ message: 'Employer not found' }, { status: 404 })
     }
@@ -29,7 +31,7 @@ export async function POST(req: NextRequest) {
     }
 
     const updatedEmployer = { ...employer, phoenixFlames: newFlames }
-    await employerStorage.update(employerId, updatedEmployer)
+    await employerStorage.update(employerIdValue, updatedEmployer)
 
     return NextResponse.json(
       { message: `Phoenix Flames updated successfully. New count: ${newFlames}` },

@@ -17,17 +17,18 @@ export async function DELETE(req: Request) {
     if (!idParam) {
       return NextResponse.json({ error: 'Missing employer id' }, { status: 400 })
     }
-    const id = Number(idParam)
-    if (isNaN(id)) {
+    const employerIdValue = idParam.trim()
+
+    if (!employerIdValue) {
       return NextResponse.json({ error: 'Invalid employer id' }, { status: 400 })
     }
 
-    const employer = await employerStorage.findById(id)
+    const employer = await employerStorage.findById(employerIdValue)
     if (!employer) {
       return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
     }
 
-    const success = await employerStorage.delete(id)
+    const success = await employerStorage.delete(employerIdValue)
     if (!success) {
       return NextResponse.json({ error: 'Failed to delete employer' }, { status: 500 })
     }

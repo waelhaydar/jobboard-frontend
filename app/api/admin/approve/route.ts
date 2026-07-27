@@ -13,10 +13,10 @@ export async function POST(req: Request) {
     }
 
     const form = await req.formData()
-    const id = Number(form.get('id')?.toString())
-    if (!id) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
+    const idValue = form.get('id')?.toString().trim()
+    if (!idValue) return NextResponse.json({ error: 'Missing id' }, { status: 400 })
 
-    const emp = await employerStorage.findById(id)
+    const emp = await employerStorage.findById(idValue)
     if (!emp) return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
 
     const updatedEmp = {
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       rejectedAt: null,
     }
     
-    await employerStorage.update(id, updatedEmp)
+    await employerStorage.update(idValue, updatedEmp)
 
     await notificationStorage.create({
       title: 'Account approved',

@@ -14,20 +14,22 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json().catch(() => ({}))
-    const employerId = Number(body?.employerId)
+    const employerId = body?.employerId
     const featured = body?.featured
+    const employerIdValue =
+      typeof employerId === 'number' ? employerId : typeof employerId === 'string' ? employerId.trim() : null
 
-    if (!Number.isFinite(employerId) || typeof featured !== 'boolean') {
+    if (!employerIdValue || typeof featured !== 'boolean') {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 })
     }
 
-    const employer = await employerStorage.findById(employerId)
+    const employer = await employerStorage.findById(employerIdValue)
     if (!employer) {
       return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
     }
 
     const updatedEmployer = { ...employer, featured }
-    await employerStorage.update(employerId, updatedEmployer)
+    await employerStorage.update(employerIdValue, updatedEmployer)
 
     return NextResponse.json({ 
       employer: {

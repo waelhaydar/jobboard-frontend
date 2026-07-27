@@ -4,7 +4,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 type PendingEmployerRow = {
-  id: number
+  id: string
   companyName: string
   email: string
   createdAt: string
@@ -33,11 +33,11 @@ export default function PendingEmployersTable({ employers }: PendingEmployersTab
   const [query, setQuery] = useState('')
   const [sizeFilter, setSizeFilter] = useState('all')
   const [ageFilter, setAgeFilter] = useState<'all' | '7' | '30'>('all')
-  const [pendingRejection, setPendingRejection] = useState<{ id: number; companyName: string } | null>(null)
+  const [pendingRejection, setPendingRejection] = useState<{ id: string; companyName: string } | null>(null)
   const [rejectionReason, setRejectionReason] = useState('')
   const [rejectionError, setRejectionError] = useState<string | null>(null)
   const [isSubmittingRejection, setIsSubmittingRejection] = useState(false)
-  const [approvingId, setApprovingId] = useState<number | null>(null)
+  const [approvingId, setApprovingId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const rejectionTextareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -81,7 +81,7 @@ export default function PendingEmployersTable({ employers }: PendingEmployersTab
     })
   }, [ageFilter, employerList, query, sizeFilter])
 
-  const handleApprove = async (id: number) => {
+  const handleApprove = async (id: string) => {
     if (approvingId) return
     try {
       setApprovingId(id)
@@ -104,7 +104,7 @@ export default function PendingEmployersTable({ employers }: PendingEmployersTab
     }
   }
 
-  const openRejectionModal = (id: number, companyName: string) => {
+  const openRejectionModal = (id: string, companyName: string) => {
     setPendingRejection({ id, companyName })
     setRejectionReason('')
     setRejectionError(null)

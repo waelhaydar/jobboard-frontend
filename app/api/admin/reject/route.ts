@@ -13,10 +13,10 @@ export async function POST(req: Request) {
     }
 
     const form = await req.formData()
-    const id = Number(form.get('id')?.toString())
+    const idValue = form.get('id')?.toString().trim()
     const reason = form.get('reason')?.toString().trim()
 
-    if (!id) {
+    if (!idValue) {
       return NextResponse.json({ error: 'Missing id' }, { status: 400 })
     }
     if (!reason) {
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Rejection reason must be 1000 characters or fewer' }, { status: 400 })
     }
 
-    const employer = await employerStorage.findById(id)
+    const employer = await employerStorage.findById(idValue)
     if (!employer) {
       return NextResponse.json({ error: 'Employer not found' }, { status: 404 })
     }
@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       rejectedAt: new Date().toISOString(),
     }
     
-    await employerStorage.update(id, updatedEmployer)
+    await employerStorage.update(idValue, updatedEmployer)
 
     await notificationStorage.create({
       title: 'Employer application rejected',

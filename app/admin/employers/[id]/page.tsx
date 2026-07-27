@@ -19,8 +19,8 @@ export default async function AdminEmployerDetailPage({
     redirect('/auth/login')
   }
 
-  const employerId = Number(params.id)
-  if (!Number.isFinite(employerId)) {
+  const employerId = params.id
+  if (!employerId) {
     redirect('/admin/employers')
   }
 
@@ -31,7 +31,7 @@ export default async function AdminEmployerDetailPage({
 
   // Get jobs for this employer
   const allJobs = await jobStorage.findAll()
-  const employerJobs = allJobs.filter(job => job.employerId === employerId)
+  const employerJobs = allJobs.filter(job => String(job.employerId) === String(employerId))
 
   // Get applications for this employer's jobs
   const allApplications = await applicationStorage.findAll()
