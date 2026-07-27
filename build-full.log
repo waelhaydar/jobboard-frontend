@@ -1,0 +1,268 @@
+﻿
+> nextjs-jobboard-starter@1.0.0 build
+> next build
+
+  Ôû▓ Next.js 14.2.32
+  - Environments: .env.local, .env
+
+   Creating an optimized production build ...
+ Ô£ô Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+Warning: TT: undefined function: 32
+node.exe : (node:17844) [DEP0005] DeprecationWarning: Buffer() is deprecated 
+due to security and usability issues. Please use the Buffer.alloc(), 
+Buffer.allocUnsafe(), or Buffer.from() methods instead.
+At line:1 char:1
++ & "C:\Program Files\A_P_P\nodejs/node.exe" "C:\Program Files\A_P_P\no ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:17844) [D...ethods instead. 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ ÔÜá Using edge runtime on a page currently disables static generation for 
+that page
+   Generating static pages (0/61) ...
+Error fetching Phoenix Flames data: n [Error]: Dynamic server usage: Route 
+/api/admin/phoenix-flames-data couldn't be rendered statically because it used 
+`cookies`. See more info here: 
+https://nextjs.org/docs/messages/dynamic-server-error
+    at l (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\.next\server\chunks
+\8948.js:1:37220)
+    at Module.p (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\.next\server
+\app\api\applications\update-status\route.js:1:7758)
+    at u (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\.next\server\app\ap
+i\admin\phoenix-flames-data\route.js:1:1984)
+    at C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_modules\next\dist
+\compiled\next-server\app-route.runtime.prod.js:6:38417
+    at C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_modules\next\dist
+\server\lib\trace\tracer.js:140:36
+    at NoopContextManager.with (C:\Users\waell\Desktop\Jobboard\jobboard-fronte
+nd\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:7062)
+    at ContextAPI.with (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_
+modules\next\dist\compiled\@opentelemetry\api\index.js:1:518)
+    at NoopTracer.startActiveSpan (C:\Users\waell\Desktop\Jobboard\jobboard-fro
+ntend\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18093)
+    at ProxyTracer.startActiveSpan (C:\Users\waell\Desktop\Jobboard\jobboard-fr
+ontend\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18854)
+    at C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_modules\next\dist
+\server\lib\trace\tracer.js:122:103 {
+  description: "Route /api/admin/phoenix-flames-data couldn't be rendered 
+statically because it used `cookies`. See more info here: 
+https://nextjs.org/docs/messages/dynamic-server-error",
+  digest: 'DYNAMIC_SERVER_USAGE'
+}
+   Generating static pages (15/61) 
+Error fetching phoenix flames: n [Error]: Dynamic server usage: Route 
+/api/employer/flames couldn't be rendered statically because it used 
+`headers`. See more info here: 
+https://nextjs.org/docs/messages/dynamic-server-error
+    at l (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\.next\server\chunks
+\8948.js:1:37220)
+    at f (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\.next\server\chunks
+\4599.js:2:1624)
+    at s (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\.next\server\chunks
+\2115.js:25:20511)
+    at l (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\.next\server\app\ap
+i\employer\flames\route.js:1:2230)
+    at C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_modules\next\dist
+\compiled\next-server\app-route.runtime.prod.js:6:38417
+    at C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_modules\next\dist
+\server\lib\trace\tracer.js:140:36
+    at NoopContextManager.with (C:\Users\waell\Desktop\Jobboard\jobboard-fronte
+nd\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:7062)
+    at ContextAPI.with (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_
+modules\next\dist\compiled\@opentelemetry\api\index.js:1:518)
+    at NoopTracer.startActiveSpan (C:\Users\waell\Desktop\Jobboard\jobboard-fro
+ntend\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18093)
+    at ProxyTracer.startActiveSpan (C:\Users\waell\Desktop\Jobboard\jobboard-fr
+ontend\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18854)
+    at C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_modules\next\dist
+\server\lib\trace\tracer.js:122:103
+    at NoopContextManager.with (C:\Users\waell\Desktop\Jobboard\jobboard-fronte
+nd\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:7062)
+    at ContextAPI.with (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_
+modules\next\dist\compiled\@opentelemetry\api\index.js:1:518)
+    at NextTracerImpl.trace (C:\Users\waell\Desktop\Jobboard\jobboard-frontend\
+node_modules\next\dist\server\lib\trace\tracer.js:122:28)
+    at C:\Users\waell\Desktop\Jobboard\jobboard-frontend\node_modules\next\dist
+\compiled\next-server\app-route.runtime.prod.js:6:29925
+    at AsyncLocalStorage.run 
+(node:internal/async_local_storage/async_context_frame:63:14) {
+  description: "Route /api/employer/flames couldn't be rendered statically 
+because it used `headers`. See more info here: 
+https://nextjs.org/docs/messages/dynamic-server-error",
+  digest: 'DYNAMIC_SERVER_USAGE'
+}
+{"error":{"description":"Route /_not-found couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.694Z"}
+{"error":{"description":"Route /_not-found couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.727Z"}
+{"error":{"description":"Route /auth/forgot-password couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.748Z"}
+{"error":{"description":"Route /auth/forgot-password couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.783Z"}
+{"error":{"description":"Route /admin/contacts couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.770Z"}
+{"error":{"description":"Route /admin/contacts couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.810Z"}
+{"error":{"description":"Route /candidate/profile couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.774Z"}
+{"error":{"description":"Route /candidate/profile couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.812Z"}
+{"error":{"description":"Route /contact couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.890Z"}
+{"error":{"description":"Route /contact couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.945Z"}
+{"error":{"description":"Route /chess couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.889Z"}
+{"error":{"description":"Route /chess couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:10.937Z"}
+   Generating static pages (30/61) 
+{"error":{"description":"Route /payment couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.012Z"}
+{"error":{"description":"Route /payment couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.017Z"}
+{"error":{"description":"Route /database couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.019Z"}
+{"error":{"description":"Route /database couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.023Z"}
+{"error":{"description":"Route /auth/login couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.022Z"}
+{"error":{"description":"Route /auth/login couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.027Z"}
+{"error":{"description":"Route /cookie-policy couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.023Z"}
+{"error":{"description":"Route /cookie-policy couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.027Z"}
+{"error":{"description":"Route /pricing couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.028Z"}
+{"error":{"description":"Route /pricing couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.033Z"}
+{"error":{"description":"Route /refund-policy couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.030Z"}
+{"error":{"description":"Route /refund-policy couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.035Z"}
+Warning: TT: undefined function: 32
+(node:19144) [DEP0005] DeprecationWarning: Buffer() is deprecated due to 
+security and usability issues. Please use the Buffer.alloc(), 
+Buffer.allocUnsafe(), or Buffer.from() methods instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"error":{"description":"Route /terms couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.763Z"}
+{"error":{"description":"Route /terms couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.766Z"}
+{"error":{"description":"Route /auth/reset-password couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.771Z"}
+{"error":{"description":"Route /auth/reset-password couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.774Z"}
+{"error":{"description":"Route /auth/verify couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.772Z"}
+{"error":{"description":"Route /auth/verify couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.775Z"}
+{"error":{"description":"Route /admin/data couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.772Z"}
+{"error":{"description":"Route /admin/data couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.775Z"}
+{"error":{"description":"Route /admin/news couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.779Z"}
+{"error":{"description":"Route /admin/news couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.782Z"}
+{"error":{"description":"Route /privacy-policy couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.782Z"}
+{"error":{"description":"Route /privacy-policy couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.791Z"}
+{"error":{"description":"Route /ats-check couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.847Z"}
+{"error":{"description":"Route /ats-check couldn't be rendered statically because it used `cookies`. See more info here: https://nextjs.org/docs/messages/dynamic-server-error","digest":"DYNAMIC_SERVER_USAGE"},"level":"error","message":"Failed to resolve server auth context","timestamp":"2026-07-27T13:35:12.874Z"}
+   Generating static pages (45/61) 
+ Ô£ô Generating static pages (61/61)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                Size     First Load JS
+Ôöî ãÆ /                                                      49.2 kB         145 kB
+Ôö£ ãÆ /_not-found                                            184 B          87.5 kB
+Ôö£ ãÆ /admin                                                 2.56 kB        99.2 kB
+Ôö£ ãÆ /admin/candidates                                      1.86 kB        98.5 kB
+Ôö£ ãÆ /admin/contacts                                        184 B          87.5 kB
+Ôö£ ãÆ /admin/data                                            1.45 kB        88.7 kB
+Ôö£ ãÆ /admin/database                                        4.62 kB         111 kB
+Ôö£ ãÆ /admin/employers                                       5.21 kB         115 kB
+Ôö£ ãÆ /admin/employers/[id]                                  2.33 kB         108 kB
+Ôö£ ãÆ /admin/jobs                                            1.86 kB        98.5 kB
+Ôö£ ãÆ /admin/news                                            5.09 kB         102 kB
+Ôö£ ãÆ /api/admin/approve                                     0 B                0 B
+Ôö£ ãÆ /api/admin/delete/[entity]/[id]                        0 B                0 B
+Ôö£ ãÆ /api/admin/deleteApplication                           0 B                0 B
+Ôö£ ãÆ /api/admin/deleteEmployer                              0 B                0 B
+Ôö£ ãÆ /api/admin/deleteJob                                   0 B                0 B
+Ôö£ ãÆ /api/admin/deleteNotification                          0 B                0 B
+Ôö£ ãÆ /api/admin/deleteUser                                  0 B                0 B
+Ôö£ ãÆ /api/admin/employers/feature                           0 B                0 B
+Ôö£ ãÆ /api/admin/employers/update-flames                     0 B                0 B
+Ôö£ ãÆ /api/admin/getApplications                             0 B                0 B
+Ôö£ ãÆ /api/admin/getEmployers                                0 B                0 B
+Ôö£ ãÆ /api/admin/getJobs                                     0 B                0 B
+Ôö£ ãÆ /api/admin/getNotifications                            0 B                0 B
+Ôö£ ãÆ /api/admin/getUsers                                    0 B                0 B
+Ôö£ ãÆ /api/admin/news                                        0 B                0 B
+Ôö£ ãÆ /api/admin/news/upload                                 0 B                0 B
+Ôö£ ãÆ /api/admin/phoenix-flames-data                         0 B                0 B
+Ôö£ ãÆ /api/admin/reject                                      0 B                0 B
+Ôö£ ãÆ /api/admin/settings                                    0 B                0 B
+Ôö£ ãÆ /api/application                                       0 B                0 B
+Ôö£ ãÆ /api/application/status                                0 B                0 B
+Ôö£ ãÆ /api/applications                                      0 B                0 B
+Ôö£ ãÆ /api/applications/download-cv                          0 B                0 B
+Ôö£ ãÆ /api/applications/update-status                        0 B                0 B
+Ôö£ ãÆ /api/auth/[...nextauth]                                0 B                0 B
+Ôö£ ãÆ /api/auth/forgot-password                              0 B                0 B
+Ôö£ ãÆ /api/auth/login                                        0 B                0 B
+Ôö£ ãÆ /api/auth/logout                                       0 B                0 B
+Ôö£ ãÆ /api/auth/register                                     0 B                0 B
+Ôö£ ãÆ /api/auth/register-employer                            0 B                0 B
+Ôö£ ãÆ /api/auth/reset-password                               0 B                0 B
+Ôö£ ãÆ /api/auth/verify-code                                  0 B                0 B
+Ôö£ ãÆ /api/auth/verify-employer                              0 B                0 B
+Ôö£ ãÆ /api/auth/verify-reset-token                           0 B                0 B
+Ôö£ ãÆ /api/calls/token                                       0 B                0 B
+Ôö£ ãÆ /api/candidate/application-status                      0 B                0 B
+Ôö£ ãÆ /api/candidate/apply                                   0 B                0 B
+Ôö£ ãÆ /api/candidate/profile                                 0 B                0 B
+Ôö£ ãÆ /api/candidate/resumes                                 0 B                0 B
+Ôö£ ãÆ /api/candidate/upload-resume                           0 B                0 B
+Ôö£ Ôùï /api/chess                                             0 B                0 B
+Ôö£ ãÆ /api/contact                                           0 B                0 B
+Ôö£ ãÆ /api/contracts/[contractId]/sign                       0 B                0 B
+Ôö£ Ôùï /api/debug/db                                          0 B                0 B
+Ôö£ ãÆ /api/employer/application-hire/[applicationId]         0 B                0 B
+Ôö£ ãÆ /api/employer/applications                             0 B                0 B
+Ôö£ ãÆ /api/employer/applications/[jobtitle]/[candidatename]  0 B                0 B
+Ôö£ ãÆ /api/employer/flames                                   0 B                0 B
+Ôö£ ãÆ /api/employer/jobs                                     0 B                0 B
+Ôö£ ãÆ /api/employer/jobs/[id]                                0 B                0 B
+Ôö£ ãÆ /api/employer/jobs/[id]/state                          0 B                0 B
+Ôö£ ãÆ /api/employer/jobs/update-status                       0 B                0 B
+Ôö£ ãÆ /api/employer/payment                                  0 B                0 B
+Ôö£ ãÆ /api/employer/profile                                  0 B                0 B
+Ôö£ ãÆ /api/employer/register                                 0 B                0 B
+Ôö£ ãÆ /api/employer/status                                   0 B                0 B
+Ôö£ ãÆ /api/employer/verify-code                              0 B                0 B
+Ôö£ ãÆ /api/interviews                                        0 B                0 B
+Ôö£ ãÆ /api/jobs/[jobId]                                      0 B                0 B
+Ôö£ ãÆ /api/jobs/[jobId]/increment-views                      0 B                0 B
+Ôö£ Ôùï /api/news                                              0 B                0 B
+Ôö£ ãÆ /api/notifications/mark-read                           0 B                0 B
+Ôö£ Ôùï /api/notifications/poll                                0 B                0 B
+Ôö£ ãÆ /api/payment                                           0 B                0 B
+Ôö£ ãÆ /api/scoreboard                                        0 B                0 B
+Ôö£ ãÆ /api/test                                              0 B                0 B
+Ôö£ ãÆ /ats-check                                             4.52 kB         117 kB
+Ôö£ ãÆ /auth/forgot-password                                  1.1 kB         88.4 kB
+Ôö£ ãÆ /auth/login                                            1.15 kB        92.4 kB
+Ôö£ ãÆ /auth/reset-password                                   1.39 kB        88.7 kB
+Ôö£ ãÆ /auth/verify                                           1.05 kB        88.3 kB
+Ôö£ ãÆ /calls/[callId]                                        184 B          87.5 kB
+Ôö£ ãÆ /candidate/profile                                     5.69 kB         102 kB
+Ôö£ ãÆ /chess                                                 17.3 kB         105 kB
+Ôö£ ãÆ /contact                                               1.57 kB        94.1 kB
+Ôö£ ãÆ /contracts/[contractId]                                184 B          87.5 kB
+Ôö£ ãÆ /cookie-policy                                         184 B          87.5 kB
+Ôö£ ãÆ /data                                                  184 B          87.5 kB
+Ôö£ ãÆ /database                                              1.4 kB         88.7 kB
+Ôö£ ãÆ /employer                                              184 B          87.5 kB
+Ôö£ ãÆ /employer/applications                                 2.03 kB        89.3 kB
+Ôö£ ãÆ /employer/applications/[jobtitle]                      6.08 kB         111 kB
+Ôö£ ãÆ /employer/applications/[jobtitle]/[candidatename]      6.58 kB         128 kB
+Ôö£ ãÆ /employer/archived                                     184 B          87.5 kB
+Ôö£ ãÆ /employer/create-job                                   1.21 kB        93.8 kB
+Ôö£ ãÆ /employer/edit-job/[jobId]                             184 B          87.5 kB
+Ôö£ ãÆ /employer/hidden                                       184 B          87.5 kB
+Ôö£ ãÆ /employer/join                                         4.17 kB        91.5 kB
+Ôö£ ãÆ /employer/profile                                      5.63 kB        92.9 kB
+Ôö£ Ôùï /icon.svg                                              0 B                0 B
+Ôö£ ãÆ /jobs                                                  6.6 kB          111 kB
+Ôö£ ãÆ /jobs/[jobId]                                          15.1 kB         129 kB
+Ôö£ ãÆ /jobs/[jobId]/thank-you                                3.32 kB        99.3 kB
+Ôö£ ãÆ /mailbox                                               184 B          87.5 kB
+Ôö£ ãÆ /opengraph-image                                       0 B                0 B
+Ôö£ ãÆ /payment                                               1.57 kB        88.9 kB
+Ôö£ ãÆ /pricing                                               5.49 kB         110 kB
+Ôö£ ãÆ /privacy-policy                                        184 B          87.5 kB
+Ôö£ ãÆ /refund-policy                                         184 B          87.5 kB
+Ôö£ Ôùï /sitemap.xml                                           0 B                0 B
+Ôöö ãÆ /terms                                                 184 B          87.5 kB
++ First Load JS shared by all                              87.3 kB
+  Ôö£ chunks/2117-c9e77126db719d23.js                        31.6 kB
+  Ôö£ chunks/fd9d1056-99fa35ef89615e3a.js                    53.6 kB
+  Ôöö other shared chunks (total)                            2.05 kB
+
+
+Ôùï  (Static)   prerendered as static content
+ãÆ  (Dynamic)  server-rendered on demand
+

@@ -3,6 +3,8 @@ import { verifyToken } from '../../../../lib/auth'
 import { employerStorage } from '../../../../lib/jsonStorage'
 import { cookies } from 'next/headers'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET(req: NextRequest) {
   try {
     const token = cookies().get('token')?.value

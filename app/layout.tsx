@@ -4,6 +4,8 @@ import Header from '../components/Header'
 import ClientWrapper from '../components/ClientWrapper'
 import { ApplicationFormProvider } from '../components/ApplicationFormContext'
 
+export const dynamic = 'force-dynamic'
+
 // Preloader components removed
 import nextDynamic from 'next/dynamic'
 import type { Metadata, Viewport } from 'next'
