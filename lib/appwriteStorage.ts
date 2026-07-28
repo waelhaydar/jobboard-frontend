@@ -31,9 +31,12 @@ export class AppwriteStorage<T extends Record<string, any> = any> {
 
   async findAll(): Promise<T[]> {
     try {
+      // Appwrite default limit is 25, max per page is 5000
+      // Use a high limit to get all documents in one request
       const response = await databases.listDocuments(
         DATABASE_ID,
-        this.collectionId
+        this.collectionId,
+        [Query.limit(5000)]
       );
       return response.documents.map(fromAppwriteDoc) as T[];
     } catch (error) {
@@ -58,7 +61,7 @@ export class AppwriteStorage<T extends Record<string, any> = any> {
 
   async findMany(filter: Partial<T>): Promise<T[]> {
     try {
-      const queries: string[] = [];
+      const queries: string[] = [Query.limit(5000)];
       for (const [key, value] of Object.entries(filter)) {
         if (key === 'id' || key === '$id') continue; // skip id in filter (use findById)
         queries.push(Query.equal(key, value));
@@ -130,7 +133,7 @@ export class AppwriteStorage<T extends Record<string, any> = any> {
 }
 
 // Initialize storage instances
-export const adminStorage = new AppwriteStorage('admins'); // Wait, did we create admins collection? Oops!
+export const adminStorage = new AppwriteStorage('admins');
 export const candidateStorage = new AppwriteStorage('candidates');
 export const employerStorage = new AppwriteStorage('employers', {
   approved: false,
@@ -145,7 +148,7 @@ export const jobStorage = new AppwriteStorage('jobs', {
 export const applicationStorage = new AppwriteStorage('applications', {
   status: 'pending'
 });
-export const interviewStorage = new AppwriteStorage('interviews'); // Did we create this?
+export const interviewStorage = new AppwriteStorage('interviews');
 export const contractStorage = new AppwriteStorage('contracts');
 export const notificationStorage = new AppwriteStorage('notifications', {
   read: false
