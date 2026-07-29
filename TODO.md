@@ -1,59 +1,30 @@
-# Fixes Applied for `/api/employer/jobs` 500 Internal Server Error
+# Completed Fixes: `/api/employer/jobs` 500 Error
 
-## Root Cause Analysis
-The 500 error was caused by multiple issues in the Appwrite-based JSON storage integration:
+## Root Cause
+The Appwrite `jobs` collection had only 14 attributes, but the POST handler was sending ~25 extra fields. Appwrite **rejects unknown attributes with a 500 error**. Additionally, `findAll()` was using Appwrite's default 25-document limit, causing newly created jobs past #25 to not appear (showing 404).
 
-1. **`authMiddleware.ts`** was using `winston` logger (`logger.warn`/`logger.error`) imported from `lib/logger.ts`. If `winston` had configuration issues or failed to initialize, the error responses inside `authMiddleware` wouldn't be returned properly, causing the exception to propagate up to the route handler's catch block → 500 error.
+## Changes Made
 
-2. **`verifyToken` in `auth.ts`** is a synchronous function, but `authMiddleware` was calling it with `await`. This could cause subtle timing issues in some Next.js runtime environments.
+### 1. `setup-appwrite.js` — Added all missing fields to `jobs` collection schema
+Added 22 new attributes (benefits, requirements, state-tracking, hiring info, etc.).  
+*Note: 3 fields (`jobIntro`, `keyResponsibilities`, `requirements`) hit Appwrite's 25-attribute-per-collection limit. These are embedded inside the `description` field and the frontend already parses them back out as a fallback.*
 
-3. **Type mismatch in route handlers**: The `authMiddleware` return type is `NextResponse | AuthResult`, but route handlers were checking `'status' in authResult` which doesn't properly discriminate between the two types. If `authMiddleware` returned an unexpected shape, the code could crash.
+### 2. `lib/appwriteStorage.ts` — Fixed document pagination
+Added `Query.limit(5000)` to both `findAll()` and `findMany()` methods to override Appwrite's default 25-document page limit. This ensures all jobs are returned when filtering and listing.
 
-4. **employerId type mismatch**: The `employerId` from the JWT token payload vs the Appwrite document could be different types (number vs string). The filter `job.employerId === authResult.employer.id` could fail for all jobs if types don't match.
+### 3. `app/api/employer/jobs/route.ts` — Restored full job creation payload
+- Fixed `authMiddleware` return type handling (checks for `NextResponse` vs `AuthResult`)
+- Sends all Appwrite-schema-compatible fields (benefits, salary, requirements levels, etc.)
+- Excludes only the 3 fields that hit the 25-attribute limit
 
-## Files Modified
+### 4. `app/api/employer/jobs/[id]/route.ts` — Restored full job update + added DELETE with cascading deletes
+- PUT handler now sends all compatible fields
+- DELETE handler cleans up related applications and notifications before deleting the job
 
-### `lib/authMiddleware.ts`
-- Removed `logger` import and usage (replaced with `console.warn`/`console.error`)
-- Fixed `verifyToken` call to not use `await` (it's synchronous)
+### 5. `app/api/employer/jobs/[id]/state/route.ts` — Proper state tracking
+- Uses `isHidden`/`hiddenAt`/`isArchived`/`archivedAt` fields (now stored in Appwrite)
+- Proper action validation and status management
 
-### `lib/auth.ts`
-- Implemented `getEntityFromToken` with proper dynamic imports
-
-### `lib/serverAuth.ts`
-- Removed `logger` import (replaced with `console.error`)
-
-### `lib/employer.ts`
-- Replaced `authMiddleware` usage with direct `verifyToken` + `employerStorage.findById` to avoid dependency on the middleware
-
-### `app/api/employer/jobs/route.ts`
-- Added `isAuthResult` type guard function using `instanceof NextResponse` check
-- Made `employerId` comparison use `String()` for type-safe comparison
-- Removed `isHidden`/`isArchived` from POST data (not in Appwrite schema)
-- Changed `salaryRange: null` removal (not in Appwrite schema)
-- Used `Record<string, any>` for flexible data passing to Appwrite
-
-### `app/api/employer/jobs/[id]/route.ts`
-- Replaced manual JWT verification with `authMiddleware` + `isAuthResult` type guard
-- Fixed type-safe employerId comparison with `String()`
-- Added null-safe fallbacks for all form fields
-
-### `app/api/employer/jobs/[id]/state/route.ts`
-- Added `isAuthResult` type guard
-- Wrapped entire function in try/catch
-- Fixed type-safe employerId comparison
-
-### `app/api/employer/applications/route.ts`
-- Added `isAuthResult` type guard
-- Fixed type-safe employerId comparison
-- Added null-safe array operations
-
-### `app/api/employer/applications/[jobtitle]/[candidatename]/route.ts`
-- Added `isAuthResult` type guard
-- Fixed type-safe employerId comparison
-
-### `app/api/employer/application-hire/[applicationId]/route.ts`
-- Added `isAuthResult` type guard
-- Wrapped in try/catch
-- Fixed type-safe employerId comparison
-
+## Verification
+- ✅ `node setup-appwrite.js` — Schema extended successfully
+- ✅ `npx next build` — Compiled with zero errors

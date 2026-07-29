@@ -14,7 +14,6 @@ export async function GET(req: Request) {
   try {
     const authResult = await authMiddleware(req as any)
     
-    // Check if authMiddleware returned a NextResponse (error)
     if (authResult instanceof NextResponse) {
       return authResult
     }
@@ -37,7 +36,6 @@ export async function POST(req: Request) {
   try {
     const authResult = await authMiddleware(req as any)
     
-    // Check if authMiddleware returned a NextResponse (error)
     if (authResult instanceof NextResponse) {
       return authResult
     }
@@ -58,29 +56,38 @@ export async function POST(req: Request) {
     const twoWeeksFromNow = new Date()
     twoWeeksFromNow.setDate(twoWeeksFromNow.getDate() + 14)
 
-    // Get employer ID as string for Appwrite compatibility
     const employerId = String(authResult.employer.id)
 
-    // IMPORTANT: Appwrite "jobs" collection schema ONLY allows these attributes:
-    //   title, description, location, salary, salaryType, jobType, category,
-    //   experience, employerId, status, applicationsCount, slug, endDate, createdAt
-    //
-    // Sending ANY field not in this list will cause Appwrite to return 500.
-
+    // Note: jobIntro, keyResponsibilities, requirements are embedded inside 'description'
+    // since Appwrite has a 25-attribute-per-collection limit these 3 fields are excluded
     const jobData: Record<string, any> = {
       title,
-      description,
       slug,
+      description,
       location: form.get('location')?.toString() || '',
+      jobType: form.get('jobType')?.toString() || 'FULL_TIME',
       salary: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : 0,
       salaryType: 'MONTHLY',
-      jobType: form.get('jobType')?.toString() || 'FULL_TIME',
-      category: form.get('category')?.toString() || 'FOOD_RETAIL',
+      vacancies: form.get('vacancies') ? parseInt(form.get('vacancies') as string) : 1,
       experience: form.get('experience')?.toString() || 'ENTRY_LEVEL',
-      employerId,
-      status: 'ACTIVE',
+      applicantLimit: 100,
       applicationsCount: 0,
       endDate: twoWeeksFromNow.toISOString(),
+      employerId,
+      hiringFrom: form.get('hiringFrom')?.toString() || '',
+      basicMonthlySalaryUSD: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : 0,
+      transportation: form.get('transportation')?.toString() === 'true',
+      accommodation: form.get('accommodation')?.toString() === 'true',
+      freeMeals: form.get('freeMeals')?.toString() === 'true',
+      bonuses: form.get('bonuses')?.toString() === 'true',
+      companyCar: form.get('companyCar')?.toString() === 'true',
+      visaProvided: form.get('visaProvided')?.toString() === 'true',
+      annualTicket: form.get('annualTicket')?.toString() === 'true',
+      category: form.get('category')?.toString() || 'FOOD_RETAIL',
+      requiredYearsExperience: form.get('requiredYearsExperience') ? parseInt(form.get('requiredYearsExperience') as string) : 0,
+      requiredEducationLevel: form.get('requiredEducationLevel')?.toString() || 'HIGH_SCHOOL',
+      requiredCareerLevel: form.get('requiredCareerLevel')?.toString() || 'ENTRY_LEVEL',
+      status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     }
 
