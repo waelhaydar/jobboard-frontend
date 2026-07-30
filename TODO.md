@@ -1,30 +1,32 @@
-# Completed Fixes: `/api/employer/jobs` 500 Error
+# Fixes Applied
 
-## Root Cause
-The Appwrite `jobs` collection had only 14 attributes, but the POST handler was sending ~25 extra fields. Appwrite **rejects unknown attributes with a 500 error**. Additionally, `findAll()` was using Appwrite's default 25-document limit, causing newly created jobs past #25 to not appear (showing 404).
+## 1. `/api/employer/jobs` 500 Error (Job Creation/Update)
+- **Root Cause:** Appwrite has a 25-attribute-per-collection limit. The `jobs` collection was hitting this limit, so `jobIntro`, `keyResponsibilities`, and `requirements` fields couldn't be added as separate attributes.
+- **Fix:** Removed these 3 fields from the POST/PUT payloads. They are still embedded inside the `description` field, and the frontend form already has fallback parsing logic to extract them from `description` when reading back.
+- **Files changed:**
+  - `app/api/employer/jobs/route.ts` — POST handler, stripped `jobIntro`/`keyResponsibilities`/`requirements` from Appwrite payload
+  - `app/api/employer/jobs/[id]/route.ts` — PUT handler, same stripping
 
-## Changes Made
+## 2. 404 on Job Detail Page After Creation
+- **Root Cause:** Appwrite's `listDocuments` defaults to returning only 25 documents per page. Jobs beyond the 25th weren't found.
+- **Fix:** Added `Query.limit(5000)` to `findAll()` and `findMany()` in `lib/appwriteStorage.ts`.
 
-### 1. `setup-appwrite.js` — Added all missing fields to `jobs` collection schema
-Added 22 new attributes (benefits, requirements, state-tracking, hiring info, etc.).  
-*Note: 3 fields (`jobIntro`, `keyResponsibilities`, `requirements`) hit Appwrite's 25-attribute-per-collection limit. These are embedded inside the `description` field and the frontend already parses them back out as a fallback.*
+## 3. Appwrite Schema Extended
+- Added missing fields to `jobs` collection: `isHidden`, `hiddenAt`, `isArchived`, `archivedAt`, `hiringFrom`, `hiringForCompany`, `basicMonthlySalaryUSD`, `transportation`, `accommodation`, `freeMeals`, `bonuses`, `companyCar`, `visaProvided`, `annualTicket`, `requiredYearsExperience`, `requiredEducationLevel`, `requiredCareerLevel`, `vacancies`, `applicantLimit`, `views`
+- Added missing fields to `candidates` collection: `dob`, `lastJobPosition`, `lastJobLocation`, `resumeUrl`
+- **File:** `setup-appwrite.js`
 
-### 2. `lib/appwriteStorage.ts` — Fixed document pagination
-Added `Query.limit(5000)` to both `findAll()` and `findMany()` methods to override Appwrite's default 25-document page limit. This ensures all jobs are returned when filtering and listing.
+## 4. `/api/auth/register` 500 Error (Candidate Registration)
+- **Root Cause 1:** Missing `createdAt` field in the `pendingCandidates.create()` call — Appwrite schema requires it.
+- **Root Cause 2:** Was passing `id: normalizedEmail` as a custom document ID — Appwrite IDs can't contain `@` or `.` characters.
+- **Fix:** Removed the custom `id`, added `createdAt: new Date().toISOString()`.
+- **File:** `app/api/auth/register/route.ts`
 
-### 3. `app/api/employer/jobs/route.ts` — Restored full job creation payload
-- Fixed `authMiddleware` return type handling (checks for `NextResponse` vs `AuthResult`)
-- Sends all Appwrite-schema-compatible fields (benefits, salary, requirements levels, etc.)
-- Excludes only the 3 fields that hit the 25-attribute limit
+## 5. `/api/auth/verify-code` 500 Error (Email Verification)
+- **Root Cause:** Was using `findById(normalizedEmail)` and `delete(normalizedEmail)` to look up by email, but documents are created with auto-generated Appwrite IDs.
+- **Fix:** Changed to `findAll()` + `find()` by email, then use the actual document `id` for delete/update.
+- **File:** `app/api/auth/verify-code/route.ts`
 
-### 4. `app/api/employer/jobs/[id]/route.ts` — Restored full job update + added DELETE with cascading deletes
-- PUT handler now sends all compatible fields
-- DELETE handler cleans up related applications and notifications before deleting the job
-
-### 5. `app/api/employer/jobs/[id]/state/route.ts` — Proper state tracking
-- Uses `isHidden`/`hiddenAt`/`isArchived`/`archivedAt` fields (now stored in Appwrite)
-- Proper action validation and status management
-
-## Verification
-- ✅ `node setup-appwrite.js` — Schema extended successfully
-- ✅ `npx next build` — Compiled with zero errors
+## 6. Job State Management (Hide/Archive/Unhide/Unarchive)
+- Fixed `PATCH /api/employer/jobs/[id]/state/route.ts` to properly use `isHidden`/`isArchived`/`hiddenAt`/`archivedAt` fields that now exist in the schema.
+- **File:** `app/api/employer/jobs/[id]/state/route.ts`

@@ -45,12 +45,12 @@ export async function POST(req: Request) {
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000) // 15 minutes
 
   await pendingCandidates.create({
-    id: normalizedEmail,
     email: normalizedEmail,
     password,
     verificationCodeHash: codeHash,
     verificationExpiresAt: expiresAt.toISOString(),
     attempts: 0,
+    createdAt: new Date().toISOString(),
   })
 
   try {
@@ -83,4 +83,3 @@ export async function POST(req: Request) {
 function generateVerificationCode() {
   return Math.floor(100000 + Math.random() * 900000).toString()
 }
-

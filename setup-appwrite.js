@@ -1,7 +1,6 @@
 import { Client, Databases, ID, Permission, Role } from 'node-appwrite';
 import 'dotenv/config';
 
-// Initialize Appwrite client
 const client = new Client()
   .setEndpoint(process.env.APPWRITE_ENDPOINT || '')
   .setProject(process.env.APPWRITE_PROJECT_ID || '')
@@ -13,18 +12,15 @@ async function setupAppwrite() {
   console.log('🚀 Setting up Appwrite...');
 
   try {
-    // Step 1: Use existing database from .env
     const DATABASE_ID = process.env.APPWRITE_DATABASE_ID;
     if (!DATABASE_ID) {
       throw new Error('APPWRITE_DATABASE_ID not set in .env');
     }
     console.log(`Using database ID: ${DATABASE_ID}`);
 
-    // Step 2: Define collections and attributes
     const COLLECTIONS = {
       admins: {
-        id: 'admins',
-        name: 'Admins',
+        id: 'admins', name: 'Admins',
         attributes: [
           { key: 'email', type: 'string', required: true, size: 255 },
           { key: 'password', type: 'string', required: true, size: 255 },
@@ -32,20 +28,22 @@ async function setupAppwrite() {
         ]
       },
       candidates: {
-        id: 'candidates',
-        name: 'Candidates',
+        id: 'candidates', name: 'Candidates',
         attributes: [
           { key: 'email', type: 'string', required: true, size: 255 },
           { key: 'password', type: 'string', required: true, size: 255 },
           { key: 'name', type: 'string', required: false, size: 255 },
           { key: 'address', type: 'string', required: false, size: 1000 },
           { key: 'mobileNumber', type: 'string', required: false, size: 50 },
+          { key: 'dob', type: 'string', required: false, size: 100 },
+          { key: 'lastJobPosition', type: 'string', required: false, size: 500 },
+          { key: 'lastJobLocation', type: 'string', required: false, size: 500 },
+          { key: 'resumeUrl', type: 'string', required: false, size: 1000 },
           { key: 'createdAt', type: 'datetime', required: true },
         ],
       },
       employers: {
-        id: 'employers',
-        name: 'Employers',
+        id: 'employers', name: 'Employers',
         attributes: [
           { key: 'companyName', type: 'string', required: true, size: 255 },
           { key: 'email', type: 'string', required: true, size: 255 },
@@ -72,8 +70,7 @@ async function setupAppwrite() {
         ],
       },
       jobs: {
-        id: 'jobs',
-        name: 'Jobs',
+        id: 'jobs', name: 'Jobs',
         attributes: [
           { key: 'title', type: 'string', required: true, size: 500 },
           { key: 'description', type: 'string', required: true, size: 10000 },
@@ -89,9 +86,6 @@ async function setupAppwrite() {
           { key: 'slug', type: 'string', required: true, size: 500 },
           { key: 'endDate', type: 'datetime', required: true },
           { key: 'createdAt', type: 'datetime', required: true },
-          { key: 'jobIntro', type: 'string', required: false, size: 5000 },
-          { key: 'keyResponsibilities', type: 'string', required: false, size: 10000 },
-          { key: 'requirements', type: 'string', required: false, size: 10000 },
           { key: 'vacancies', type: 'integer', required: false },
           { key: 'applicantLimit', type: 'integer', required: false },
           { key: 'isHidden', type: 'boolean', required: false },
@@ -115,8 +109,7 @@ async function setupAppwrite() {
         ],
       },
       applications: {
-        id: 'applications',
-        name: 'Applications',
+        id: 'applications', name: 'Applications',
         attributes: [
           { key: 'jobId', type: 'string', required: true, size: 255 },
           { key: 'employerId', type: 'string', required: true, size: 255 },
@@ -130,8 +123,7 @@ async function setupAppwrite() {
         ],
       },
       notifications: {
-        id: 'notifications',
-        name: 'Notifications',
+        id: 'notifications', name: 'Notifications',
         attributes: [
           { key: 'title', type: 'string', required: true, size: 500 },
           { key: 'body', type: 'string', required: true, size: 5000 },
@@ -143,8 +135,7 @@ async function setupAppwrite() {
         ],
       },
       news: {
-        id: 'news',
-        name: 'News',
+        id: 'news', name: 'News',
         attributes: [
           { key: 'title', type: 'string', required: true, size: 500 },
           { key: 'content', type: 'string', required: true, size: 10000 },
@@ -156,15 +147,13 @@ async function setupAppwrite() {
         ],
       },
       settings: {
-        id: 'settings',
-        name: 'Settings',
+        id: 'settings', name: 'Settings',
         attributes: [
           { key: 'cryptoCurrenciesCount', type: 'integer', required: true },
         ],
       },
       pendingCandidates: {
-        id: 'pendingCandidates',
-        name: 'Pending Candidates',
+        id: 'pendingCandidates', name: 'Pending Candidates',
         attributes: [
           { key: 'email', type: 'string', required: true, size: 255 },
           { key: 'password', type: 'string', required: true, size: 255 },
@@ -175,8 +164,7 @@ async function setupAppwrite() {
         ],
       },
       pendingEmployers: {
-        id: 'pendingEmployers',
-        name: 'Pending Employers',
+        id: 'pendingEmployers', name: 'Pending Employers',
         attributes: [
           { key: 'companyName', type: 'string', required: true, size: 255 },
           { key: 'email', type: 'string', required: true, size: 255 },
@@ -193,8 +181,7 @@ async function setupAppwrite() {
         ],
       },
       interviews: {
-        id: 'interviews',
-        name: 'Interviews',
+        id: 'interviews', name: 'Interviews',
         attributes: [
           { key: 'candidateId', type: 'string', required: true, size: 255 },
           { key: 'employerId', type: 'string', required: true, size: 255 },
@@ -205,8 +192,7 @@ async function setupAppwrite() {
         ]
       },
       contracts: {
-        id: 'contracts',
-        name: 'Contracts',
+        id: 'contracts', name: 'Contracts',
         attributes: [
           { key: 'candidateId', type: 'string', required: true, size: 255 },
           { key: 'employerId', type: 'string', required: true, size: 255 },
@@ -217,8 +203,7 @@ async function setupAppwrite() {
         ]
       },
       payments: {
-        id: 'payments',
-        name: 'Payments',
+        id: 'payments', name: 'Payments',
         attributes: [
           { key: 'employerId', type: 'string', required: true, size: 255 },
           { key: 'amount', type: 'integer', required: true },
@@ -228,8 +213,7 @@ async function setupAppwrite() {
         ]
       },
       cvData: {
-        id: 'cvData',
-        name: 'CV Data',
+        id: 'cvData', name: 'CV Data',
         attributes: [
           { key: 'candidateId', type: 'string', required: true, size: 255 },
           { key: 'filePath', type: 'string', required: true, size: 1000 },
@@ -238,8 +222,7 @@ async function setupAppwrite() {
         ]
       },
       jobViews: {
-        id: 'jobViews',
-        name: 'Job Views',
+        id: 'jobViews', name: 'Job Views',
         attributes: [
           { key: 'jobId', type: 'string', required: true, size: 255 },
           { key: 'viewerIp', type: 'string', required: false, size: 255 },
@@ -248,7 +231,6 @@ async function setupAppwrite() {
       }
     };
 
-    // Step 3: Create collections and attributes
     for (const [key, collection] of Object.entries(COLLECTIONS)) {
       let col;
       try {
@@ -257,9 +239,7 @@ async function setupAppwrite() {
       } catch (err) {
         console.log(`📁 Creating collection: ${collection.name}...`);
         col = await databases.createCollection(
-          DATABASE_ID,
-          collection.id,
-          collection.name,
+          DATABASE_ID, collection.id, collection.name,
           [
             Permission.read(Role.any()),
             Permission.create(Role.any()),
@@ -270,39 +250,17 @@ async function setupAppwrite() {
         console.log(`✅ Collection ${collection.name} created`);
       }
 
-      // Create attributes
       for (const attr of collection.attributes) {
         try {
           console.log(`  📝 Creating attribute ${attr.key}...`);
           if (attr.type === 'string') {
-            await databases.createStringAttribute(
-              DATABASE_ID,
-              collection.id,
-              attr.key,
-              attr.size,
-              attr.required
-            );
+            await databases.createStringAttribute(DATABASE_ID, collection.id, attr.key, attr.size, attr.required);
           } else if (attr.type === 'integer') {
-            await databases.createIntegerAttribute(
-              DATABASE_ID,
-              collection.id,
-              attr.key,
-              attr.required
-            );
+            await databases.createIntegerAttribute(DATABASE_ID, collection.id, attr.key, attr.required);
           } else if (attr.type === 'boolean') {
-            await databases.createBooleanAttribute(
-              DATABASE_ID,
-              collection.id,
-              attr.key,
-              attr.required
-            );
+            await databases.createBooleanAttribute(DATABASE_ID, collection.id, attr.key, attr.required);
           } else if (attr.type === 'datetime') {
-            await databases.createDatetimeAttribute(
-              DATABASE_ID,
-              collection.id,
-              attr.key,
-              attr.required
-            );
+            await databases.createDatetimeAttribute(DATABASE_ID, collection.id, attr.key, attr.required);
           }
           console.log(`  ✅ Attribute ${attr.key} created`);
         } catch (attrErr) {
