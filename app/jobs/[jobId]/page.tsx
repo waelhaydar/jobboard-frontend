@@ -7,14 +7,14 @@ import { Job, Application, Employer, Candidate } from '../../../lib/types'
 
 interface JobPageProps {
   params: {
-    jobId: string // This will now be the slug
+    jobId: string
   }
 }
 
 export default async function JobPage({ params }: JobPageProps) {
   try {
     console.log(`Fetching job for slug: ${params.jobId}`)
-    
+
     const [jobs, employers, applications] = await Promise.all([
       jobStorage.findAll(),
       employerStorage.findAll(),
@@ -33,21 +33,24 @@ export default async function JobPage({ params }: JobPageProps) {
     const token = cookies().get('token')?.value
     const data = verifyToken(token)
     let entity = null
-    
+
     if (data) {
       if (data.type === 'admin') {
-        entity = { type: 'admin', admin: { id: data.id } }
+        entity = { type: 'admin', admin: { id: String(data.id) } }
       } else if (data.type === 'employer') {
-        const employer = employers.find(e => e.id === Number(data.id))
+        // Appwrite IDs are strings, so compare as strings
+        const employer = employers.find(e => String(e.id) === String(data.id))
         entity = { type: 'employer', employer }
       } else if (data.type === 'candidate') {
-        entity = { type: 'candidate', candidate: { id: data.id } }
+        entity = { type: 'candidate', candidate: { id: String(data.id) } }
       }
     }
 
     const isLoggedIn = !!entity
 
-    const isOwner = entity && entity.type === 'employer' && entity.employer?.id === job.employerId
+    // Compare employer IDs as strings (Appwrite stores IDs as strings)
+    const employerIdFromToken = entity?.employer?.id
+    const isOwner = entity && entity.type === 'employer' && String(employerIdFromToken) === String(job.employerId)
     const isAdmin = entity?.type === 'admin'
     const canViewRestrictedJob = isOwner || isAdmin
 
@@ -59,12 +62,11 @@ export default async function JobPage({ params }: JobPageProps) {
     const canViewApplications = isOwner || isAdmin
 
     // Get application count
-    const jobApplications = applications.filter(app => app.jobId === job.id)
+    const jobApplications = applications.filter(app => String(app.jobId) === String(job.id))
     const applicationCount = jobApplications.length
 
     let jobApplicationsWithCandidates = []
     if (canViewApplications) {
-      // Mock candidate data for applications since we don't have full candidate storage integration
       jobApplicationsWithCandidates = jobApplications.map(app => ({
         ...app,
         candidate: {
@@ -78,8 +80,8 @@ export default async function JobPage({ params }: JobPageProps) {
       }))
     }
 
-    // Get employer info
-    const employer = employers.find(e => e.id === job.employerId)
+    // Get employer info (compare as strings)
+    const employer = employers.find(e => String(e.id) === String(job.employerId))
     const jobWithEmployer = {
       ...job,
       employer: employer || { companyName: 'Unknown Company', imageUrl: null }
@@ -87,17 +89,17 @@ export default async function JobPage({ params }: JobPageProps) {
 
     // Get related jobs
     const relatedJobs = jobs
-      .filter(j => 
-        j.category === job.category && 
-        j.id !== job.id && 
-        j.status === 'ACTIVE' && 
-        !j.isHidden && 
+      .filter(j =>
+        j.category === job.category &&
+        String(j.id) !== String(job.id) &&
+        j.status === 'ACTIVE' &&
+        !j.isHidden &&
         !j.isArchived
       )
       .slice(0, 3)
       .map(j => ({
         ...j,
-        employer: employers.find(e => e.id === j.employerId) || { companyName: 'Unknown Company', imageUrl: null }
+        employer: employers.find(e => String(e.id) === String(j.employerId)) || { companyName: 'Unknown Company', imageUrl: null }
       }))
 
     return (

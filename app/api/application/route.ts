@@ -84,9 +84,10 @@ export async function POST(req) {
     const userId = authResult.user.id;
     const formData = await req.formData();
 
-    // Extract form data
+// Extract form data
     const jobId = formData.get('jobId');
-    const employerId = parseInt(formData.get('employerId'));
+    // Appwrite IDs are strings like "66a6..." — do NOT parseInt, keep as string
+    const employerId = formData.get('employerId');
     const resumeFile = formData.get('resume');
     const recaptchaToken = formData.get('recaptchaToken');
 
