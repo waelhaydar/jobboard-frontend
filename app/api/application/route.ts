@@ -124,8 +124,8 @@ export async function POST(req) {
       }, { status: 404 });
     }
 
-    // Verify job belongs to employer
-    if (job.employerId !== employerId) {
+    // Verify job belongs to employer (compare as strings since Appwrite stores IDs as strings)
+    if (String(job.employerId) !== String(employerId)) {
       return NextResponse.json({ 
         success: false,
         error: 'Invalid employer for this job' 
