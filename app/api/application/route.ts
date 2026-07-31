@@ -84,13 +84,14 @@ export async function POST(req) {
     const userId = authResult.user.id;
     const formData = await req.formData();
 
-// Extract form data
+    // Extract form data
     const jobId = formData.get('jobId');
     // Appwrite IDs are strings like "66a6..." — do NOT parseInt, keep as string
     const employerId = formData.get('employerId');
     const resumeFile = formData.get('resume');
     const recaptchaToken = formData.get('recaptchaToken');
 
+    // Verify reCAPTCHA in production only
     if (process.env.RECAPTCHA_SECRET_KEY) {
       const tokenString = typeof recaptchaToken === 'string' ? recaptchaToken : null;
       const forwardedFor = req.headers.get('x-forwarded-for');
@@ -147,10 +148,10 @@ export async function POST(req) {
     }
 
     let resumePath = null;
+    let fileBuffer = null;
+    let filename = null;
 
-    let fileBuffer, filename;
-
-    if (resumeFile) {
+    if (resumeFile && typeof resumeFile === 'object' && 'arrayBuffer' in resumeFile) {
       // Validate file
       if (resumeFile.size > 5 * 1024 * 1024) {
         return NextResponse.json({
@@ -190,9 +191,8 @@ export async function POST(req) {
         await candidateStorage.update(userId, { ...candidate, resumeUrl: resumePath });
       }
     } else {
-      // Use existing resume
+      // Use existing resume from candidate profile
       const candidate = await candidateStorage.findById(userId);
-
       if (!candidate?.resumeUrl) {
         return NextResponse.json({
           success: false,
@@ -201,9 +201,32 @@ export async function POST(req) {
       }
 
       resumePath = candidate.resumeUrl;
-      const filePath = path.join(process.cwd(), 'public', resumePath);
-      fileBuffer = await fs.readFile(filePath);
-      filename = path.basename(resumePath);
+
+      // Handle base64 data URLs (stored by upload-resume API)
+      if (resumePath.startsWith('data:')) {
+        const base64Match = resumePath.match(/^data:[^;]+;base64,(.+)$/);
+        if (base64Match) {
+          fileBuffer = Buffer.from(base64Match[1], 'base64');
+          filename = `resume-${Date.now()}.pdf`;
+        } else {
+          return NextResponse.json({
+            success: false,
+            error: 'Invalid resume format.'
+          }, { status: 400 });
+        }
+      } else {
+        // Handle file path on disk
+        const filePath = path.join(process.cwd(), 'public', resumePath);
+        try {
+          fileBuffer = await fs.readFile(filePath);
+          filename = path.basename(resumePath);
+        } catch (err) {
+          return NextResponse.json({
+            success: false,
+            error: 'Resume file not found on server.'
+          }, { status: 400 });
+        }
+      }
     }
 
     const baseApplicationData: any = {
@@ -243,16 +266,14 @@ export async function POST(req) {
 
     const application = await applicationStorage.create(baseApplicationData);
 
-    const resumeArrayBuffer = fileBuffer
-      ? fileBuffer.buffer.slice(fileBuffer.byteOffset, fileBuffer.byteOffset + fileBuffer.byteLength)
-      : null
-
-    if (resumeArrayBuffer) {
+    // Parse CV in background if we have file data
+    if (fileBuffer && fileBuffer.length > 0) {
+      const arrayBufferForParsing = fileBuffer.buffer.slice(fileBuffer.byteOffset, fileBuffer.byteOffset + fileBuffer.byteLength);
       const safeFilename = filename || (resumePath ? path.basename(resumePath) : 'resume.pdf')
       processApplicationAnalysis({
         applicationId: application.id,
         job,
-        resumeArrayBuffer,
+        resumeArrayBuffer: arrayBufferForParsing,
         resumeFileName: safeFilename,
       }).catch((err) => {
         console.error('Background application analysis failed', err)
