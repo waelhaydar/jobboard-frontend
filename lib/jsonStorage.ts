@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { PostgresStorage } from './postgresStorage';
 
 const dataDirectory = path.join(process.cwd(), 'data');
 const operationQueues = new Map<string, Promise<void>>();
@@ -164,37 +165,47 @@ export class JsonStorage<T extends Record<string, any> = any> {
   }
 }
 
-export const adminStorage = new JsonStorage('admins');
-export const candidateStorage = new JsonStorage('candidates');
-export const employerStorage = new JsonStorage('employers', {
+function createStorage<T extends Record<string, any> = any>(
+  collectionId: string,
+  defaultValues: Record<string, any> = {},
+): JsonStorage<T> | PostgresStorage<T> {
+  if (process.env.DATABASE_URL || process.env.NODE_ENV === 'production') {
+    return new PostgresStorage<T>(collectionId, defaultValues);
+  }
+  return new JsonStorage<T>(collectionId, defaultValues);
+}
+
+export const adminStorage = createStorage('admins');
+export const candidateStorage = createStorage('candidates');
+export const employerStorage = createStorage('employers', {
   approved: false,
   approvalStatus: 'pending',
   phoenixFlames: 0,
   featured: false,
 });
-export const jobStorage = new JsonStorage('jobs', {
+export const jobStorage = createStorage('jobs', {
   status: 'active',
   applicationsCount: 0,
 });
-export const applicationStorage = new JsonStorage('applications', {
+export const applicationStorage = createStorage('applications', {
   status: 'pending',
 });
-export const interviewStorage = new JsonStorage('interviews');
-export const contractStorage = new JsonStorage('contracts');
-export const notificationStorage = new JsonStorage('notifications', {
+export const interviewStorage = createStorage('interviews');
+export const contractStorage = createStorage('contracts');
+export const notificationStorage = createStorage('notifications', {
   read: false,
 });
-export const paymentStorage = new JsonStorage('payments');
-export const newsStorage = new JsonStorage('news');
-export const cvDataStorage = new JsonStorage('cvData');
-export const pendingCandidateStorage = new JsonStorage('pendingCandidates', {
+export const paymentStorage = createStorage('payments');
+export const newsStorage = createStorage('news');
+export const cvDataStorage = createStorage('cvData');
+export const pendingCandidateStorage = createStorage('pendingCandidates', {
   attempts: 0,
 });
-export const pendingEmployerStorage = new JsonStorage('pendingEmployers', {
+export const pendingEmployerStorage = createStorage('pendingEmployers', {
   attempts: 0,
 });
-export const jobViewStorage = new JsonStorage('jobViews');
-export const settingsStorage = new JsonStorage('settings', {
+export const jobViewStorage = createStorage('jobViews');
+export const settingsStorage = createStorage('settings', {
   cryptoCurrenciesCount: 5,
 });
 

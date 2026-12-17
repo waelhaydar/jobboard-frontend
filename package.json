@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "db:import-json": "node scripts/import-json-to-postgres.mjs"
   },
   "dependencies": {
     "@faker-js/faker": "^10.0.0",
@@ -60,6 +61,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "20.11.30",
     "@types/nodemailer": "^7.0.3",
+    "@types/pg": "^8.23.1",
     "@types/react": "18.3.3",
     "@types/react-dom": "18.3.0",
     "autoprefixer": "^10.4.21",
