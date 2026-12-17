@@ -8,15 +8,6 @@ import { useAuthModal } from './AuthModalContext'
 import { useRecaptchaSiteKey } from '../lib/useRecaptchaSiteKey'
 import { Lock } from 'lucide-react'
 
-declare global {
-  interface Window {
-    grecaptcha?: {
-      ready: (cb: () => void) => void
-      execute: (siteKey: string, options: { action: string }) => Promise<string>
-    }
-  }
-}
-
 interface SignInSignUpModalProps {
   isSignedIn: boolean;
   isModalOpen: boolean;
@@ -67,15 +58,16 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
   useEffect(() => {
     if (!recaptchaSiteKey) return
 
-    const scriptId = 'google-recaptcha-script'
+    const scriptId = 'google-recaptcha-enterprise-script'
     const existingScript = document.getElementById(scriptId) as HTMLScriptElement | null
 
     const handleReady = () => {
-      if (!window.grecaptcha) return
-      window.grecaptcha.ready(() => setRecaptchaReady(true))
+      const recaptcha = window.grecaptcha?.enterprise
+      if (!recaptcha) return
+      recaptcha.ready(() => setRecaptchaReady(true))
     }
 
-    if (window.grecaptcha) {
+    if (window.grecaptcha?.enterprise) {
       handleReady()
       return
     }
@@ -87,7 +79,7 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
 
     const script = document.createElement('script')
     script.id = scriptId
-    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`
+    script.src = `https://www.google.com/recaptcha/enterprise.js?render=${recaptchaSiteKey}`
     script.async = true
     script.defer = true
     script.onload = handleReady
@@ -142,13 +134,14 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
 
   const requestRecaptchaToken = async () => {
     if (!recaptchaSiteKey) return null
-    if (!window.grecaptcha) {
+    const recaptcha = window.grecaptcha?.enterprise
+    if (!recaptcha) {
       setError('Verification challenge is still loading. Please try again.')
       return null
     }
     try {
       setIsRequestingCaptcha(true)
-      const token = await window.grecaptcha.execute(recaptchaSiteKey, {
+      const token = await recaptcha.execute(recaptchaSiteKey, {
         action: isSignIn ? 'login' : 'register',
       })
       return token

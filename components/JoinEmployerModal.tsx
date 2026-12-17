@@ -67,15 +67,16 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   useEffect(() => {
     if (!recaptchaSiteKey) return
 
-    const scriptId = 'google-recaptcha-script'
+    const scriptId = 'google-recaptcha-enterprise-script'
     const existingScript = document.getElementById(scriptId) as HTMLScriptElement | null
 
     const handleReady = () => {
-      if (!(window as any).grecaptcha) return
-      ;(window as any).grecaptcha.ready(() => setRecaptchaReady(true))
+      const recaptcha = window.grecaptcha?.enterprise
+      if (!recaptcha) return
+      recaptcha.ready(() => setRecaptchaReady(true))
     }
 
-    if ((window as any).grecaptcha) {
+    if (window.grecaptcha?.enterprise) {
       handleReady()
       return
     }
@@ -87,7 +88,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
 
     const script = document.createElement('script')
     script.id = scriptId
-    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`
+    script.src = `https://www.google.com/recaptcha/enterprise.js?render=${recaptchaSiteKey}`
     script.async = true
     script.defer = true
     script.onload = handleReady
@@ -100,7 +101,8 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   }, [recaptchaSiteKey])
 
   const requestRecaptchaToken = async () => {
-    if (!recaptchaSiteKey || !(window as any).grecaptcha) {
+    const recaptcha = window.grecaptcha?.enterprise
+    if (!recaptchaSiteKey || !recaptcha) {
       setError('reCAPTCHA is not available. Please refresh and try again.')
       return null
     }
@@ -108,8 +110,8 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
     try {
       setIsRequestingCaptcha(true)
       return await new Promise<string | null>((resolve) => {
-        ;(window as any).grecaptcha.ready(() => {
-          ;(window as any).grecaptcha
+        recaptcha.ready(() => {
+          recaptcha
             .execute(recaptchaSiteKey, { action: 'employer_register' })
             .then((token: string) => resolve(token))
             .catch((captchaError: unknown) => {

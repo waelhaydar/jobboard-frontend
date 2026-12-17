@@ -1,56 +1,91 @@
-const RECAPTCHA_VERIFY_URL = 'https://www.google.com/recaptcha/api/siteverify'
+const RECAPTCHA_ENTERPRISE_PROJECT_ID = 'newddd-1797509153898'
+const RECAPTCHA_ENTERPRISE_URL = `https://recaptchaenterprise.googleapis.com/v1/projects/${RECAPTCHA_ENTERPRISE_PROJECT_ID}/assessments`
+const MINIMUM_RISK_SCORE = 0.5
 
-type RecaptchaResponse = {
-  success: boolean
-  challenge_ts?: string
-  hostname?: string
-  score?: number
-  action?: string
-  'error-codes'?: string[]
+type EnterpriseAssessmentResponse = {
+  tokenProperties?: {
+    valid?: boolean
+    invalidReason?: string
+    action?: string
+  }
+  riskAnalysis?: {
+    score?: number
+    reasons?: string[]
+  }
 }
 
-export async function verifyRecaptchaToken(token?: string | null, remoteIp?: string | null) {
+export async function verifyRecaptchaToken(
+  token?: string | null,
+  expectedAction?: string,
+  remoteIp?: string | null,
+  userAgent?: string | null,
+) {
   if (process.env.NODE_ENV !== 'production') {
-    console.warn('Skipping reCAPTCHA verification in non-production environment.')
+    console.warn('Skipping reCAPTCHA Enterprise verification in non-production environment.')
     return true
   }
 
-  if (!token) {
+  if (!token || !expectedAction) {
     return false
   }
 
-  const secret = process.env.RECAPTCHA_SECRET_KEY
-  if (!secret) {
-    console.warn('RECAPTCHA_SECRET_KEY is not set. Skipping verification.')
+  const apiKey = process.env.RECAPTCHA_ENTERPRISE_API_KEY
+  const siteKeyEnv = 'NEXT_PUBLIC_RECAPTCHA_SITE_KEY'
+  const siteKey = process.env.RECAPTCHA_SITE_KEY || process.env[siteKeyEnv]
+  if (!apiKey || !siteKey) {
+    console.error('reCAPTCHA Enterprise is not configured: API key or site key is missing.')
     return false
-  }
-
-  const params = new URLSearchParams()
-  params.append('secret', secret)
-  params.append('response', token)
-  if (remoteIp) {
-    params.append('remoteip', remoteIp)
   }
 
   try {
-    const res = await fetch(RECAPTCHA_VERIFY_URL, {
+    const response = await fetch(`${RECAPTCHA_ENTERPRISE_URL}?key=${encodeURIComponent(apiKey)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params,
+      headers: { 'Content-Type': 'application/json' },
+      cache: 'no-store',
+      body: JSON.stringify({
+        event: {
+          token,
+          siteKey,
+          expectedAction,
+          ...(remoteIp ? { userIpAddress: remoteIp } : {}),
+          ...(userAgent ? { userAgent } : {}),
+        },
+      }),
     })
 
-    if (!res.ok) {
-      console.error('ReCAPTCHA verification HTTP error', res.status, res.statusText)
+    if (!response.ok) {
+      console.error('reCAPTCHA Enterprise assessment request failed', response.status)
       return false
     }
 
-    const data = (await res.json()) as RecaptchaResponse
-    if (!data.success) {
-      console.warn('ReCAPTCHA verification failed', data['error-codes'])
+    const assessment = (await response.json()) as EnterpriseAssessmentResponse
+    const tokenProperties = assessment?.tokenProperties
+    if (!tokenProperties?.valid) {
+      console.warn('reCAPTCHA Enterprise token is invalid', tokenProperties?.invalidReason)
+      return false
     }
-    return Boolean(data.success)
+
+    if (tokenProperties.action !== expectedAction) {
+      console.warn('reCAPTCHA Enterprise action mismatch', {
+        expectedAction,
+        receivedAction: tokenProperties.action,
+      })
+      return false
+    }
+
+    const score = assessment.riskAnalysis?.score
+    if (typeof score !== 'number' || score < MINIMUM_RISK_SCORE) {
+      console.warn('reCAPTCHA Enterprise risk score was below the minimum', {
+        score,
+        minimum: MINIMUM_RISK_SCORE,
+        reasons: assessment.riskAnalysis?.reasons,
+      })
+      return false
+    }
+
+    return true
   } catch (error) {
-    console.error('ReCAPTCHA verification error', error)
+    console.error('reCAPTCHA Enterprise assessment error', error)
     return false
   }
 }

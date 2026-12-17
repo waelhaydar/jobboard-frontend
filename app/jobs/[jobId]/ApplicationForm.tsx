@@ -5,16 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useApplicationForm } from '../../../components/ApplicationFormContext'
 import { useRecaptchaSiteKey } from '../../../lib/useRecaptchaSiteKey'
 
-const RECAPTCHA_SCRIPT_ID = 'google-recaptcha-script'
-
-declare global {
-  interface Window {
-    grecaptcha?: {
-      ready: (cb: () => void) => void
-      execute: (siteKey: string, options: { action: string }) => Promise<string>
-    }
-  }
-}
+const RECAPTCHA_SCRIPT_ID = 'google-recaptcha-enterprise-script'
 
 // Types
 interface Resume {
@@ -388,11 +379,12 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
 
     const existingScript = document.getElementById(RECAPTCHA_SCRIPT_ID) as HTMLScriptElement | null
     const handleReady = () => {
-      if (!window.grecaptcha) return
-      window.grecaptcha.ready(() => setRecaptchaReady(true))
+      const recaptcha = window.grecaptcha?.enterprise
+      if (!recaptcha) return
+      recaptcha.ready(() => setRecaptchaReady(true))
     }
 
-    if (window.grecaptcha) {
+    if (window.grecaptcha?.enterprise) {
       handleReady()
       return
     }
@@ -404,10 +396,10 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
 
     const script = document.createElement('script')
     script.id = RECAPTCHA_SCRIPT_ID
-    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`
+    script.src = `https://www.google.com/recaptcha/enterprise.js?render=${recaptchaSiteKey}`
     script.async = true
     script.defer = true
-    script.onload = () => setRecaptchaReady(true)
+    script.onload = handleReady
     script.onerror = () => {
       console.error('Failed to load reCAPTCHA script')
       setRecaptchaReady(false)
@@ -536,13 +528,15 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   }, [setEmail, validateEmail, setValidationError, clearError])
 
   const executeRecaptcha = useCallback(async () => {
-    if (!recaptchaSiteKey || typeof window === 'undefined' || !window.grecaptcha) {
+    if (!recaptchaSiteKey || typeof window === 'undefined') {
       return null
     }
+    const recaptcha = window.grecaptcha?.enterprise
+    if (!recaptcha) return null
 
     return new Promise<string>((resolve, reject) => {
-      window.grecaptcha.ready(() => {
-        window.grecaptcha
+      recaptcha.ready(() => {
+        recaptcha
           .execute(recaptchaSiteKey, { action: 'submit_application' })
           .then(resolve)
           .catch(reject)

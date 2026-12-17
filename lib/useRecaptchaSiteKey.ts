@@ -2,6 +2,17 @@
 
 import { useEffect, useState } from 'react'
 
+declare global {
+  interface Window {
+    grecaptcha?: {
+      enterprise?: {
+        ready: (callback: () => void) => void
+        execute: (siteKey: string, options: { action: string }) => Promise<string>
+      }
+    }
+  }
+}
+
 const buildTimeSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || ''
 
 export function useRecaptchaSiteKey() {

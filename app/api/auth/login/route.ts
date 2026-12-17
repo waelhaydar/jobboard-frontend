@@ -19,7 +19,12 @@ export async function POST(req: Request){
     headerList.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     undefined
 
-  const captchaValid = await verifyRecaptchaToken(captchaToken, remoteIp)
+  const captchaValid = await verifyRecaptchaToken(
+    captchaToken,
+    'login',
+    remoteIp,
+    headerList.get('user-agent'),
+  )
   if (!captchaValid) {
     return NextResponse.json({ error: 'CAPTCHA verification failed. Please try again.' }, { status: 400 })
   }

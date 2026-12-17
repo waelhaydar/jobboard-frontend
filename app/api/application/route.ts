@@ -91,21 +91,23 @@ export async function POST(req) {
     const resumeFile = formData.get('resume');
     const recaptchaToken = formData.get('recaptchaToken');
 
-    // Verify reCAPTCHA in production only
-    if (process.env.RECAPTCHA_SECRET_KEY) {
-      const tokenString = typeof recaptchaToken === 'string' ? recaptchaToken : null;
-      const forwardedFor = req.headers.get('x-forwarded-for');
-      const remoteIp = forwardedFor?.split(',')[0]?.trim() ?? null;
-      const recaptchaValid = await verifyRecaptchaToken(tokenString, remoteIp);
-      if (!recaptchaValid) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: 'reCAPTCHA verification failed. Please try again.',
-          },
-          { status: 400 },
-        );
-      }
+    const tokenString = typeof recaptchaToken === 'string' ? recaptchaToken : null;
+    const forwardedFor = req.headers.get('x-forwarded-for');
+    const remoteIp = forwardedFor?.split(',')[0]?.trim() ?? null;
+    const recaptchaValid = await verifyRecaptchaToken(
+      tokenString,
+      'submit_application',
+      remoteIp,
+      req.headers.get('user-agent'),
+    );
+    if (!recaptchaValid) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'reCAPTCHA verification failed. Please try again.',
+        },
+        { status: 400 },
+      );
     }
 
     // Validate required fields
