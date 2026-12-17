@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Building, Mail, Lock, ArrowRight, CheckCircle, AlertCircle } from 'lucide-react'
+import { useRecaptchaSiteKey } from '../../../lib/useRecaptchaSiteKey'
 
 export default function Join() {
   const [companyName, setCompanyName] = useState('')
@@ -12,7 +13,7 @@ export default function Join() {
   const [success, setSuccess] = useState('')
   const [recaptchaReady, setRecaptchaReady] = useState(false)
   const [isRequestingCaptcha, setIsRequestingCaptcha] = useState(false)
-  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+  const { recaptchaSiteKey, isRecaptchaConfigLoading } = useRecaptchaSiteKey()
   const [loading, setLoading] = useState(false)
   const [showVerificationStep, setShowVerificationStep] = useState(false)
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
@@ -151,6 +152,11 @@ export default function Join() {
     setVerificationCode('')
     setLoading(true)
     try {
+      if (isRecaptchaConfigLoading) {
+        setError('Verification challenge is still loading. Please wait a moment.')
+        setLoading(false)
+        return
+      }
       if (!recaptchaSiteKey) {
         setError('reCAPTCHA is not configured. Please try again later.')
         setLoading(false)

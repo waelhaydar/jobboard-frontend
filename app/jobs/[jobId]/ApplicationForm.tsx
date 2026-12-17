@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { useApplicationForm } from '../../../components/ApplicationFormContext'
+import { useRecaptchaSiteKey } from '../../../lib/useRecaptchaSiteKey'
 
-const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
 const RECAPTCHA_SCRIPT_ID = 'google-recaptcha-script'
 
 declare global {
@@ -358,7 +358,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   const [isFormDirty, setIsFormDirty] = useState(false)
   const [uploadingResume, setUploadingResume] = useState(false)
   const [uploadSuccess, setUploadSuccess] = useState(false)
-  const [recaptchaReady, setRecaptchaReady] = useState(!RECAPTCHA_SITE_KEY)
+  const [recaptchaReady, setRecaptchaReady] = useState(false)
 
   const [extractedName, setExtractedName] = useState<string>('')
   const [extractedPhone, setExtractedPhone] = useState<string>('')
@@ -366,6 +366,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
 
   // Hooks
   const router = useRouter()
+  const { recaptchaSiteKey, isRecaptchaConfigLoading } = useRecaptchaSiteKey()
   const { setIsInApplicationForm, confirmLeaveApplication, setJobSlug } = useApplicationForm()
   const { errors, validateEmail, validateFile, clearError, setError: setValidationError } = useFormValidation()
   const { resumes, loading: resumesLoading, fetchResumes } = useResumeManagement()
@@ -381,18 +382,29 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   }, [jobSlug])
 
   useEffect(() => {
-    if (!RECAPTCHA_SITE_KEY || typeof window === 'undefined') {
+    if (!recaptchaSiteKey || typeof window === 'undefined') {
       return
     }
 
-    if (document.getElementById(RECAPTCHA_SCRIPT_ID)) {
-      setRecaptchaReady(true)
+    const existingScript = document.getElementById(RECAPTCHA_SCRIPT_ID) as HTMLScriptElement | null
+    const handleReady = () => {
+      if (!window.grecaptcha) return
+      window.grecaptcha.ready(() => setRecaptchaReady(true))
+    }
+
+    if (window.grecaptcha) {
+      handleReady()
       return
+    }
+
+    if (existingScript) {
+      existingScript.addEventListener('load', handleReady)
+      return () => existingScript.removeEventListener('load', handleReady)
     }
 
     const script = document.createElement('script')
     script.id = RECAPTCHA_SCRIPT_ID
-    script.src = `https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`
+    script.src = `https://www.google.com/recaptcha/api.js?render=${recaptchaSiteKey}`
     script.async = true
     script.defer = true
     script.onload = () => setRecaptchaReady(true)
@@ -406,7 +418,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       script.onload = null
       script.onerror = null
     }
-  }, [])
+  }, [recaptchaSiteKey])
 
   // Memoized values
   const processedResumes = useMemo(() => {
@@ -524,19 +536,19 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
   }, [setEmail, validateEmail, setValidationError, clearError])
 
   const executeRecaptcha = useCallback(async () => {
-    if (!RECAPTCHA_SITE_KEY || typeof window === 'undefined' || !window.grecaptcha) {
+    if (!recaptchaSiteKey || typeof window === 'undefined' || !window.grecaptcha) {
       return null
     }
 
     return new Promise<string>((resolve, reject) => {
       window.grecaptcha.ready(() => {
         window.grecaptcha
-          .execute(RECAPTCHA_SITE_KEY, { action: 'submit_application' })
+          .execute(recaptchaSiteKey, { action: 'submit_application' })
           .then(resolve)
           .catch(reject)
       })
     })
-  }, [])
+  }, [recaptchaSiteKey])
 
   const parseCv = async (file: File): Promise<ParsedCVData | null> => {
     try {
@@ -628,6 +640,11 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
     setLoading(true)
 
     try {
+      if (isRecaptchaConfigLoading) {
+        setError('reCAPTCHA configuration is still loading. Please try again.')
+        return
+      }
+
       let resumePath: string | null = null
       let isNewResume = false
 
@@ -664,7 +681,7 @@ export default function ApplicationForm({ jobId, employerId, jobSlug }: Applicat
       }
 
       let recaptchaToken: string | null = null
-      if (RECAPTCHA_SITE_KEY) {
+      if (recaptchaSiteKey) {
         if (!recaptchaReady) {
           setError('reCAPTCHA is still loading. Please wait a moment and try again.')
           setLoading(false)

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Portal from './Portal'
 import ForgotPasswordModal from './auth/ForgotPasswordModal'
 import { useAuthModal } from './AuthModalContext'
+import { useRecaptchaSiteKey } from '../lib/useRecaptchaSiteKey'
 import { Lock } from 'lucide-react'
 
 declare global {
@@ -43,7 +44,7 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
   const [pendingEmail, setPendingEmail] = useState<string | null>(null)
   const [verificationCode, setVerificationCode] = useState('')
   const [verificationMessage, setVerificationMessage] = useState('')
-  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+  const { recaptchaSiteKey, isRecaptchaConfigLoading } = useRecaptchaSiteKey()
   const [recaptchaReady, setRecaptchaReady] = useState(false)
   const [isRequestingCaptcha, setIsRequestingCaptcha] = useState(false)
   const { closeModal: closeAuthModal, openForgotPassword } = useAuthModal()
@@ -177,19 +178,29 @@ const SignInSignUpModal: React.FC<SignInSignUpModalProps> = ({
       return
     }
 
+    if (isRecaptchaConfigLoading) {
+      setError('Verification challenge is initializing. Please wait a moment.')
+      setIsLoading(false)
+      return
+    }
+
+    if (!recaptchaSiteKey) {
+      setError('Verification is not configured. Please try again later.')
+      setIsLoading(false)
+      return
+    }
+
     try {
       let captchaToken: string | null = null
-      if (recaptchaSiteKey) {
-        if (!recaptchaReady) {
-          setError('Verification challenge is still initializing. Please wait a moment.')
-          setIsLoading(false)
-          return
-        }
-        captchaToken = await requestRecaptchaToken()
-        if (!captchaToken) {
-          setIsLoading(false)
-          return
-        }
+      if (!recaptchaReady) {
+        setError('Verification challenge is still initializing. Please wait a moment.')
+        setIsLoading(false)
+        return
+      }
+      captchaToken = await requestRecaptchaToken()
+      if (!captchaToken) {
+        setIsLoading(false)
+        return
       }
 
       const payload = { email, password, captchaToken }

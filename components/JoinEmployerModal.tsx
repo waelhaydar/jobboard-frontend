@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Portal from './Portal'
+import { useRecaptchaSiteKey } from '../lib/useRecaptchaSiteKey'
 import { Building } from 'lucide-react'
 
 interface JoinEmployerModalProps {
@@ -23,7 +24,7 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
   const [isVerifying, setIsVerifying] = useState(false)
   const [recaptchaReady, setRecaptchaReady] = useState(false)
   const [isRequestingCaptcha, setIsRequestingCaptcha] = useState(false)
-  const recaptchaSiteKey = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY
+  const { recaptchaSiteKey, isRecaptchaConfigLoading } = useRecaptchaSiteKey()
   const firstInputRef = useRef<HTMLInputElement>(null)
   const modalRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
@@ -130,6 +131,11 @@ export default function JoinEmployerModal({ isOpen, setIsOpen }: JoinEmployerMod
     setLoading(true)
     
     try {
+      if (isRecaptchaConfigLoading) {
+        setError('Verification challenge is still loading. Please wait a moment.')
+        setLoading(false)
+        return
+      }
       if (!recaptchaSiteKey) {
         setError('reCAPTCHA is not configured. Please try again later.')
         setLoading(false)
