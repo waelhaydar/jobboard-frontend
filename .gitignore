@@ -2,6 +2,7 @@ node_modules
 .env
 .next
 /public/resumes
+/data/
 
 .vercel
 .env*.local

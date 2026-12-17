@@ -58,12 +58,13 @@ export async function POST(req: Request) {
 
     const employerId = String(authResult.employer.id)
 
-    // Note: jobIntro, keyResponsibilities, requirements are embedded inside 'description'
-    // since Appwrite has a 25-attribute-per-collection limit these 3 fields are excluded
     const jobData: Record<string, any> = {
       title,
       slug,
       description,
+      jobIntro: form.get('jobIntro')?.toString() || '',
+      keyResponsibilities: form.get('keyResponsibilities')?.toString() || '',
+      requirements: form.get('requirements')?.toString() || '',
       location: form.get('location')?.toString() || '',
       jobType: form.get('jobType')?.toString() || 'FULL_TIME',
       salary: form.get('basicMonthlySalaryUSD') ? parseInt(form.get('basicMonthlySalaryUSD') as string) : 0,

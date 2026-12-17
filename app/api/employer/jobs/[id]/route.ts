@@ -36,12 +36,13 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: 'Title and description are required' }, { status: 400 })
     }
 
-    // Note: jobIntro, keyResponsibilities, requirements are embedded inside 'description'
-    // since Appwrite has a 25-attribute-per-collection limit these 3 fields are excluded
     const updatedJob: Record<string, any> = {
       ...job,
       title,
       description,
+      jobIntro: formData.get('jobIntro')?.toString() ?? job.jobIntro ?? '',
+      keyResponsibilities: formData.get('keyResponsibilities')?.toString() ?? job.keyResponsibilities ?? '',
+      requirements: formData.get('requirements')?.toString() ?? job.requirements ?? '',
       location: (formData.get('location') as string) || job.location || '',
       jobType: (formData.get('jobType') as string) || job.jobType || 'FULL_TIME',
       category: (formData.get('category') as string) || job.category || 'FOOD_RETAIL',
